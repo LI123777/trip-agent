@@ -1,0 +1,2 @@
+{"id":"E001","split":"dev","request":{"city":"北京","days":3,"budget_cny":2500,"interests":["历史","美食"],"constraints":["不早起"]},"expected":{"min_pois_per_day":2,"max_pois_per_day":4,"must_city":"北京"}}
+{"id":"E002","split":"test","request":{"city":"成都","days":2,"budget_cny":1200,"interests":["美食"],"constraints":[]},"expected":{"min_pois_per_day":2,"max_pois_per_day":4,"must_city":"成都"}}

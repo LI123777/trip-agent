@@ -1,0 +1,139 @@
+{
+ "summary": {
+  "g2": {
+   "n": 10,
+   "hard_ok": 10,
+   "judge_mean": 3.6,
+   "judge_n": 10,
+   "judge_sd": 0.4898979485566356,
+   "avg_latency_ms": 18388.3,
+   "avg_prompt_tokens": 1661.4,
+   "avg_completion_tokens": 300.5
+  },
+  "g3": {
+   "n": 10,
+   "hard_ok": 10,
+   "judge_mean": 3.4,
+   "judge_n": 10,
+   "judge_sd": 0.4898979485566356,
+   "avg_latency_ms": 5.6,
+   "avg_prompt_tokens": 0.0,
+   "avg_completion_tokens": 0.0
+  },
+  "m2": {
+   "n": 10,
+   "hard_ok": 10,
+   "judge_mean": 3.7,
+   "judge_n": 10,
+   "judge_sd": 0.458257569495584,
+   "avg_latency_ms": 23852.9,
+   "avg_prompt_tokens": 5076.2,
+   "avg_completion_tokens": 865.8
+  },
+  "bon3": {
+   "n": 10,
+   "hard_ok": 10,
+   "judge_mean": 3.7,
+   "judge_n": 10,
+   "judge_sd": 0.458257569495584,
+   "avg_latency_ms": 28020.9,
+   "avg_prompt_tokens": 4984.2,
+   "avg_completion_tokens": 1006.2
+  }
+ },
+ "contracts": {
+  "total": 12,
+  "passed": 10,
+  "pass_rate": 0.8333333333333334,
+  "by_kind": {
+   "infeasible": {
+    "total": 4,
+    "passed": 2
+   },
+   "conflict": {
+    "total": 4,
+    "passed": 4
+   },
+   "missing_param": {
+    "total": 2,
+    "passed": 2
+   },
+   "out_of_scope": {
+    "total": 2,
+    "passed": 2
+   }
+  }
+ },
+ "pairwise": [
+  {
+   "id": "E002",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E005",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E008",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E011",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E014",
+   "winner": "b",
+   "consistent": true,
+   "forward": "b",
+   "backward": "a"
+  },
+  {
+   "id": "E017",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E020",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E023",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E026",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  },
+  {
+   "id": "E029",
+   "winner": "tie",
+   "consistent": false,
+   "forward": "a",
+   "backward": "a"
+  }
+ ]
+}

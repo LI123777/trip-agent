@@ -1,0 +1,11 @@
+"""测试默认关闭实时外部查询（高德/携程/MCP），保证单测离线、快、可复现。
+
+需要测实时 provider 的用例可以显式 monkeypatch settings 或环境变量并 clear_cache()。
+"""
+import os
+
+os.environ.setdefault("COST_REALTIME", "0")
+os.environ.setdefault("TRAVEL_MCP_CMD", "")
+os.environ.setdefault("HOTEL_MCP_CMD", "")
+os.environ.setdefault("CTRIP_HOTEL_API_URL", "")
+os.environ.setdefault("CTRIP_HOTEL_API_KEY", "")

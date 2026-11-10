@@ -1,0 +1,54 @@
+{
+ "meta": {
+  "generated_at": "2026-11-10T10:33:37.795664+00:00",
+  "city": "北京",
+  "pair_count": 5,
+  "note": "GCJ-02 vs WGS-84 坐标偏移，仅作量级参考",
+  "osrm": "router.project-osrm.org（公共 demo，限流）",
+  "mae_min": 7.6,
+  "median_abs_error_min": 7.9,
+  "max_abs_error_min": 13.4
+ },
+ "records": [
+  {
+   "city": "北京",
+   "source": "北京嘉德艺术中心",
+   "target": "什刹海",
+   "estimated_min": 10,
+   "osrm_min": 5.5,
+   "abs_error_min": 4.5
+  },
+  {
+   "city": "北京",
+   "source": "UCCA尤伦斯当代艺术中心",
+   "target": "地坛公园",
+   "estimated_min": 25,
+   "osrm_min": 11.6,
+   "abs_error_min": 13.4
+  },
+  {
+   "city": "北京",
+   "source": "北海公园-九龙壁",
+   "target": "中央礼品文物管理中心",
+   "estimated_min": 14,
+   "osrm_min": 6.1,
+   "abs_error_min": 7.9
+  },
+  {
+   "city": "北京",
+   "source": "北海公园",
+   "target": "天安门广场",
+   "estimated_min": 9,
+   "osrm_min": 7.3,
+   "abs_error_min": 1.7
+  },
+  {
+   "city": "北京",
+   "source": "庆丰公园",
+   "target": "故宫博物院",
+   "estimated_min": 19,
+   "osrm_min": 8.5,
+   "abs_error_min": 10.5
+  }
+ ]
+}

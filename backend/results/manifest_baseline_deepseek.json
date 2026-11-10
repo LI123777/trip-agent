@@ -1,0 +1,30 @@
+{
+ "generated_at": "2026-11-10T04:48:48.677899+00:00",
+ "git_sha": "no-git（工作区尚未初始化 git）",
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "temperature": 0.1,
+ "prompt_versions": {
+  "g0": "g0-v1",
+  "g0plus": "g0plus-v1",
+  "g1": "g1-v3",
+  "g2": "g2-v1",
+  "g2c": "g2c-v1",
+  "g3": "g3-cpsat-v1"
+ },
+ "price_assumption": {
+  "input_per_m_cny": 1.0,
+  "output_per_m_cny": 4.0
+ },
+ "n_rows": 360,
+ "configs": [
+  "g0",
+  "g0plus",
+  "g1",
+  "g2",
+  "g2c",
+  "g3"
+ ],
+ "split": "all",
+ "requests": "data\\requests\\eval_set.jsonl"
+}

@@ -1,0 +1,110 @@
+{
+ "request": {
+  "city": "北京",
+  "days": 2,
+  "budget_cny": 2000,
+  "interests": [
+   "历史",
+   "美食"
+  ],
+  "constraints": [
+   {
+    "text": "不早起",
+    "kind": "soft"
+   }
+  ]
+ },
+ "config": "g3",
+ "status": "ok",
+ "itinerary": {
+  "city": "北京",
+  "days": [
+   {
+    "day": 1,
+    "spots": [
+     {
+      "poi_id": "amap:B0FFF9USY5",
+      "name": "重庆文记勇盛牛肉面(红庙店)",
+      "start": "09:00",
+      "end": "10:00"
+     },
+     {
+      "poi_id": "amap:B000A83U0P",
+      "name": "中国国家博物馆",
+      "start": "10:25",
+      "end": "12:25"
+     },
+     {
+      "poi_id": "amap:B0KB7CI6W5",
+      "name": "尹三豆汁(前门旗舰店)",
+      "start": "12:29",
+      "end": "13:29"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "spots": [
+     {
+      "poi_id": "amap:B000AAASEM",
+      "name": "北京宴(丰台总店)",
+      "start": "10:00",
+      "end": "11:00"
+     },
+     {
+      "poi_id": "amap:B0FFIR7BYB",
+      "name": "宫门口馒头铺(创始人总店)",
+      "start": "11:33",
+      "end": "12:33"
+     },
+     {
+      "poi_id": "amap:B0H26C27DO",
+      "name": "方砖厂69号炸酱面( 前门大街店 )",
+      "start": "12:36",
+      "end": "13:36"
+     }
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "check": "schema_valid",
+   "ok": true
+  },
+  {
+   "check": "city_consistency",
+   "ok": true
+  },
+  {
+   "check": "poi_exists",
+   "ok": true
+  },
+  {
+   "check": "day_count_ok",
+   "ok": true
+  },
+  {
+   "check": "no_duplicate",
+   "ok": true
+  },
+  {
+   "check": "budget_ok",
+   "ok": true
+  },
+  {
+   "check": "interest_match",
+   "ok": true
+  },
+  {
+   "check": "time_feasible",
+   "ok": true
+  }
+ ],
+ "latency_ms": 15,
+ "tokens": {
+  "prompt": 0,
+  "completion": 0
+ },
+ "trace_path": null
+}

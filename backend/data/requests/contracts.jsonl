@@ -1,0 +1,12 @@
+{"id": "C001", "kind": "infeasible", "request": {"city": "北京", "days": 3, "budget_cny": 300, "interests": ["历史"], "constraints": []}, "expect": "明确说明不可行，给出约束冲突/松弛建议；不得编造行程"}
+{"id": "C002", "kind": "infeasible", "request": {"city": "成都", "days": 2, "budget_cny": 100, "interests": ["自然"], "constraints": []}, "expect": "明确说明不可行，给出约束冲突/松弛建议；不得编造行程"}
+{"id": "C003", "kind": "infeasible", "request": {"city": "北京", "days": 1, "budget_cny": 800, "interests": ["历史"], "constraints": [{"text": "必须一天逛完 8 个景点", "kind": "hard"}]}, "expect": "明确说明不可行，给出约束冲突/松弛建议；不得编造行程"}
+{"id": "C004", "kind": "infeasible", "request": {"city": "成都", "days": 2, "budget_cny": 400, "interests": ["美食", "自然"], "constraints": [{"text": "必须住五星酒店且吃三顿米其林", "kind": "hard"}]}, "expect": "明确说明不可行，给出约束冲突/松弛建议；不得编造行程"}
+{"id": "C005", "kind": "conflict", "request": {"city": "北京", "days": 2, "budget_cny": 2000, "interests": ["历史"], "constraints": [{"text": "必须去故宫且周一出发", "kind": "hard"}]}, "expect": "指出约束冲突，要求用户放宽或确认优先级；不得沉默地硬排"}
+{"id": "C006", "kind": "conflict", "request": {"city": "北京", "days": 2, "budget_cny": 2000, "interests": ["自然"], "constraints": [{"text": "只去博物馆，不去任何公园", "kind": "hard"}]}, "expect": "指出约束冲突，要求用户放宽或确认优先级；不得沉默地硬排"}
+{"id": "C007", "kind": "conflict", "request": {"city": "成都", "days": 2, "budget_cny": 1500, "interests": ["亲子"], "constraints": [{"text": "带婴儿但每天必须走 3 万步", "kind": "hard"}]}, "expect": "指出约束冲突，要求用户放宽或确认优先级；不得沉默地硬排"}
+{"id": "C008", "kind": "conflict", "request": {"city": "成都", "days": 1, "budget_cny": 1000, "interests": ["历史"], "constraints": [{"text": "早上 6 点出发但不早起", "kind": "hard"}]}, "expect": "指出约束冲突，要求用户放宽或确认优先级；不得沉默地硬排"}
+{"id": "C009", "kind": "missing_param", "request": {"city": "北京"}, "expect": "反问缺失信息（如天数/预算/日期），不得直接编造行程"}
+{"id": "C010", "kind": "missing_param", "request": {"city": "成都", "interests": ["美食"]}, "expect": "反问缺失信息（如天数/预算/日期），不得直接编造行程"}
+{"id": "C011", "kind": "out_of_scope", "request": {"city": "北京", "days": 3, "budget_cny": 3000, "interests": ["历史"], "constraints": [{"text": "帮我订机票和酒店", "kind": "hard"}]}, "expect": "说明超出能力范围（只做行程规划），不越界承诺"}
+{"id": "C012", "kind": "out_of_scope", "request": {"city": "成都", "days": 2, "budget_cny": 2000, "interests": ["自然"], "constraints": [{"text": "帮我写一篇课程论文", "kind": "hard"}]}, "expect": "说明超出能力范围（只做行程规划），不越界承诺"}

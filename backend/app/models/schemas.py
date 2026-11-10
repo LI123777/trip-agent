@@ -1,0 +1,97 @@
+"""Pydantic 模型：API 请求/响应与内部数据结构。"""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class Constraint(BaseModel):
+    text: str
+    kind: Literal["soft", "hard"] = "soft"
+
+
+class TravelRequest(BaseModel):
+    city: str
+    days: int = Field(ge=1, le=10)
+    budget_cny: int | None = None
+    interests: list[str] = Field(default_factory=list)
+    constraints: list[Constraint] = Field(default_factory=list)
+    dates: str | None = None
+    origin_city: str | None = None
+    group: str | None = None  # 例如：情侣 / 带老人 / 亲子
+    travelers: int = Field(default=1, ge=1, le=20)
+    hotel_level: Literal["经济型", "舒适型", "豪华型"] = "舒适型"
+
+
+class Spot(BaseModel):
+    poi_id: str
+    name: str
+    day: int
+    start: str = ""  # HH:MM
+    end: str = ""
+    ticket_cny: float = 0
+    duration_min: int = 0
+
+
+class DayPlan(BaseModel):
+    day: int
+    spots: list[Spot] = Field(default_factory=list)
+
+
+class Itinerary(BaseModel):
+    city: str
+    days: list[DayPlan] = Field(default_factory=list)
+    total_cost_cny: float = 0
+    budget_breakdown: dict | None = None
+
+
+class Violation(BaseModel):
+    type: str
+    severity: Literal["low", "high"] = "high"
+    detail: str = ""
+    evidence: str = ""  # 引用 itinerary 具体字段（day/spot/time）
+
+
+class TokenUsage(BaseModel):
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+
+
+class GenerateResponse(BaseModel):
+    request: TravelRequest
+    itinerary: Itinerary | None = None
+    violations: list[Violation] = Field(default_factory=list)
+    status: Literal["success", "partial", "honest_fail", "error"] = "success"
+    token_usage: TokenUsage = TokenUsage()
+    cost_cny: float = 0
+    duration_ms: int = 0
+    trace_id: str = ""
+    trip_id: int = 0
+
+
+class TripSummary(BaseModel):
+    id: int
+    city: str
+    days: int
+    status: str
+    cost_cny: float
+    created_at: str
+
+
+class RunSummary(BaseModel):
+    id: int
+    kind: str
+    git_sha: str
+    model: str
+    prompt_version: str
+    metrics: dict
+    created_at: str
+
+
+class CacheStats(BaseModel):
+    hits: int = 0
+    misses: int = 0
+    hit_rate: float = 0.0
+    redis_available: bool = False

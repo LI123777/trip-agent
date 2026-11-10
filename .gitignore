@@ -1,0 +1,37 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+
+# 数据与产物（可复现的不进仓库）
+backend/data/chroma/
+backend/data/fixtures/
+backend/data/raw/
+backend/data/matrices/
+backend/data/poi_old/
+backend/data/build_all_cities.log
+backend/data/app.db
+backend/data/app.db-wal
+backend/data/app.db-shm
+backend/data/vision/images/
+backend/data/vision_eval/images/
+backend/results/figs/
+backend/results/traces/
+backend/results/_vision_test/
+
+# 前端
+frontend/node_modules/
+frontend/dist/
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+
+# pytest / 临时产物
+.pytest_cache/
+pytest-cache-files-*/
+*.log
+backend/results/traces/
+backend/results/_vision_test/

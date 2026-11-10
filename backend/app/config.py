@@ -1,0 +1,74 @@
+"""全局配置：所有环境变量集中在这里。"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = BACKEND_DIR.parent
+DATA_DIR = BACKEND_DIR / "data"
+RESULTS_DIR = BACKEND_DIR / "results"
+FIXTURES_DIR = DATA_DIR / "fixtures"
+PROMPTS_DIR = Path(__file__).resolve().parent / "llm" / "prompts"
+
+# 根目录 .env（docker compose 也在根目录读它）
+load_dotenv(PROJECT_DIR / ".env")
+
+
+def _abs_path(raw: str, base: Path = PROJECT_DIR) -> str:
+    """相对路径统一按项目根解析，避免从不同 cwd 启动时索引写到错误位置。"""
+    path = Path(raw)
+    return str(path if path.is_absolute() else (base / path).resolve())
+
+
+def _sqlite_url(raw: str) -> str:
+    prefix = "sqlite:///"
+    if raw.startswith(prefix):
+        relative = raw[len(prefix):]
+        if relative and not Path(relative).is_absolute():
+            return prefix + _abs_path(relative)
+    return raw
+
+
+@dataclass(frozen=True)
+class Settings:
+    # LLM 可用任意 OpenAI 兼容服务：默认智谱 GLM（成本低），也兼容旧 DeepSeek 环境变量
+    model_name: str = field(default_factory=lambda: os.getenv("LLM_MODEL") or os.getenv("MODEL_NAME", "glm-4-flash"))
+    llm_api_key: str = field(default_factory=lambda: os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", ""))
+    llm_base_url: str = field(
+        default_factory=lambda: os.getenv("LLM_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+    )
+    vision_model: str = field(default_factory=lambda: os.getenv("VISION_MODEL", ""))
+    thinking_mode: str = field(default_factory=lambda: os.getenv("THINKING_MODE", "enabled"))
+    deepseek_api_key: str = field(default_factory=lambda: os.getenv("DEEPSEEK_API_KEY", ""))
+    deepseek_base_url: str = field(default_factory=lambda: os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"))
+
+    embedding_api_key: str = field(default_factory=lambda: os.getenv("EMBEDDING_API_KEY", ""))
+    embedding_base_url: str = field(default_factory=lambda: os.getenv("EMBEDDING_BASE_URL", "https://api.siliconflow.cn/v1"))
+    embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3"))
+
+    redis_url: str = field(default_factory=lambda: os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+    database_url: str = field(
+        default_factory=lambda: _sqlite_url(os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'app.db'}"))
+    )
+    chroma_dir: str = field(default_factory=lambda: _abs_path(os.getenv("CHROMA_DIR", str(DATA_DIR / "chroma"))))
+    amap_api_key: str = field(default_factory=lambda: os.getenv("AMAP_API_KEY", ""))
+    qweather_host: str = field(default_factory=lambda: os.getenv("QWEATHER_HOST", ""))
+    qweather_api_key: str = field(default_factory=lambda: os.getenv("QWEATHER_API_KEY", ""))
+    prompt_version: str = field(default_factory=lambda: os.getenv("PROMPT_VERSION", "v1"))
+
+    # 实时价格/路费 provider（可选；不配置则自动用高德路径/估算降级）
+    cost_realtime: bool = field(default_factory=lambda: os.getenv("COST_REALTIME", "1").lower() not in ("0", "false", "no"))
+    ctrip_hotel_api_url: str = field(default_factory=lambda: os.getenv("CTRIP_HOTEL_API_URL", ""))
+    ctrip_hotel_api_key: str = field(default_factory=lambda: os.getenv("CTRIP_HOTEL_API_KEY", ""))
+    travel_mcp_cmd: str = field(default_factory=lambda: os.getenv("TRAVEL_MCP_CMD", ""))
+    hotel_mcp_cmd: str = field(default_factory=lambda: os.getenv("HOTEL_MCP_CMD") or os.getenv("CTRIP_MCP_CMD", ""))
+    travel_mcp_tool: str = field(default_factory=lambda: os.getenv("TRAVEL_MCP_TOOL", "travel_cost"))
+    hotel_mcp_tool: str = field(default_factory=lambda: os.getenv("HOTEL_MCP_TOOL", "search_hotels"))
+    mcp_timeout_sec: float = field(default_factory=lambda: float(os.getenv("MCP_TIMEOUT_SEC", "6")))
+
+
+settings = Settings()

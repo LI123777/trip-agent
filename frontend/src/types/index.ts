@@ -1,0 +1,135 @@
+export interface Constraint {
+  text: string
+  kind?: 'soft' | 'hard'
+}
+
+export interface TravelRequest {
+  city: string
+  days: number
+  budget_cny?: number | null
+  interests: string[]
+  constraints: Constraint[]
+  dates?: string | null
+  origin_city?: string | null
+  group?: string | null
+  travelers?: number
+  hotel_level?: '经济型' | '舒适型' | '豪华型'
+}
+
+export interface Spot {
+  poi_id: string
+  name: string
+  day: number
+  start: string
+  end: string
+  ticket_cny: number
+  duration_min: number
+  lat?: number | null
+  lon?: number | null
+  category?: string
+  rating?: number | null
+  tags?: string[]
+}
+
+export interface DayPlan {
+  day: number
+  spots: Spot[]
+}
+
+export interface BudgetBreakdown {
+  tickets: number
+  hotel: number
+  hotel_level: string
+  hotel_nights: number
+  hotel_rooms: number
+  hotel_price_per_night?: number
+  hotel_source?: string
+  hotel_source_label?: string
+  hotel_options?: Array<{ name?: string; level?: string; price_per_night?: number; total?: number; source?: string }>
+  hotel_note?: string
+  meals: number
+  local_transport: number
+  intercity_transport: number
+  intercity_mode: string
+  intercity_origin?: string | null
+  intercity_distance_km?: number | null
+  intercity_note?: string
+  intercity_source?: string
+  intercity_source_label?: string
+  intercity_reference?: Record<string, number | string>
+  travelers: number
+  total: number
+  budget_cny?: number | null
+  within_budget: boolean
+  assumptions?: Record<string, string>
+}
+
+export interface Itinerary {
+  city: string
+  days: DayPlan[]
+  total_cost_cny: number
+  budget_breakdown?: BudgetBreakdown | null
+}
+
+export interface Violation {
+  type: string
+  severity: 'low' | 'high'
+  detail: string
+  evidence: string
+}
+
+export interface CheckResult {
+  check: string
+  ok: boolean
+  error_type?: string
+  detail?: string
+}
+
+export interface GenerateResponse {
+  request: TravelRequest
+  itinerary: Itinerary | null
+  violations: Violation[]
+  status: 'success' | 'partial' | 'honest_fail' | 'error'
+  token_usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number }
+  cost_cny: number
+  duration_ms: number
+  trip_id: number
+}
+
+export interface TripDetail {
+  id: number
+  request: TravelRequest
+  itinerary: Itinerary
+  violations: Violation[]
+  checks: CheckResult[]
+  token_usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number }
+  status: string
+  cost_cny: number
+  duration_ms: number
+  created_at: string
+}
+
+export interface TripSummary {
+  id: number
+  city: string
+  days: number
+  status: string
+  cost_cny: number
+  created_at: string
+}
+
+export interface GuideHit {
+  id?: string
+  text: string
+  metadata?: {
+    city?: string
+    source?: string
+    chunk_id?: number
+    platform?: string
+    source_url?: string
+    title?: string
+    note?: string
+  }
+  score?: number
+  sources?: string[]
+}

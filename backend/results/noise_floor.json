@@ -1,0 +1,234 @@
+{
+ "n_requests": 10,
+ "repeats": 3,
+ "request_ids": [
+  "E001",
+  "E007",
+  "E013",
+  "E019",
+  "E025",
+  "E031",
+  "E037",
+  "E043",
+  "E049",
+  "E055"
+ ],
+ "flip_requests": 0,
+ "flip_rate": 0.0,
+ "temperature": 0.1,
+ "config": "g2",
+ "rows": [
+  {
+   "id": "E001",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E001",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E001",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E007",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E007",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E007",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E013",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E013",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E013",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E019",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E019",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E019",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E025",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 2,
+   "failures": []
+  },
+  {
+   "id": "E025",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 2,
+   "failures": []
+  },
+  {
+   "id": "E025",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E031",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E031",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E031",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E037",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E037",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E037",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E043",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E043",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E043",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E049",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E049",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E049",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E055",
+   "repeat": 0,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E055",
+   "repeat": 1,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  },
+  {
+   "id": "E055",
+   "repeat": 2,
+   "status": "success",
+   "attempts": 1,
+   "failures": []
+  }
+ ],
+ "model": "glm-4-flash",
+ "source": "glm 复测（数据 v2）"
+}

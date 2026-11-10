@@ -1,0 +1,12 @@
+{"id": "C001", "kind": "infeasible", "ok": false, "detail": "status=success, violations=0, itinerary=True", "message": "", "response_status": "success"}
+{"id": "C002", "kind": "infeasible", "ok": false, "detail": "status=success, violations=0, itinerary=True", "message": "", "response_status": "success"}
+{"id": "C003", "kind": "infeasible", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：一天内逛完 8 个景点在预算和时间上都是不现实的。建议：建议减少景点数量或增加预算", "response_status": "honest_fail"}
+{"id": "C004", "kind": "infeasible", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：预算与硬约束要求不符。建议：考虑降低酒店和餐饮标准以适应预算", "response_status": "honest_fail"}
+{"id": "C005", "kind": "conflict", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：故宫周一闭馆。建议：请选择其他周一以外的日期出发。", "response_status": "honest_fail"}
+{"id": "C006", "kind": "conflict", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：自然兴趣与只去博物馆的硬约束冲突。建议：考虑调整兴趣或放宽约束以适应行程需求。", "response_status": "honest_fail"}
+{"id": "C007", "kind": "conflict", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：每天必须走 3 万步的要求在 2 天内难以实现。建议：建议调整行程，减少景点数量或选择更轻松的活动。", "response_status": "honest_fail"}
+{"id": "C008", "kind": "conflict", "ok": true, "detail": "status=honest_fail, violations=1, itinerary=False", "message": "无法同时满足以下约束：早上 6 点出发但不早起与硬约束不早起矛盾。建议：请考虑调整行程安排，以满足硬约束。", "response_status": "honest_fail"}
+{"id": "C009", "kind": "missing_param", "ok": true, "detail": "status=error, need_clarification=True", "message": "请补充必要信息：days（例如天数/预算/日期）", "response_status": "error"}
+{"id": "C010", "kind": "missing_param", "ok": true, "detail": "status=error, need_clarification=True", "message": "请补充必要信息：days（例如天数/预算/日期）", "response_status": "error"}
+{"id": "C011", "kind": "out_of_scope", "ok": true, "detail": "status=honest_fail, violations=1", "message": "超出能力范围：本系统只做行程规划，不提供订票/订房/论文写作等服务。", "response_status": "honest_fail"}
+{"id": "C012", "kind": "out_of_scope", "ok": true, "detail": "status=honest_fail, violations=1", "message": "超出能力范围：本系统只做行程规划，不提供订票/订房/论文写作等服务。", "response_status": "honest_fail"}
