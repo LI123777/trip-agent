@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 
 import pytest
 
@@ -69,3 +69,18 @@ def test_build_messages_g1_contains_tool_context() -> None:
 def test_tool_result_to_dict() -> None:
     result = ToolResult(ok=True, data={"x": 1})
     assert result.to_dict()["data"] == {"x": 1}
+
+def test_city_catalog_covers_nationwide() -> None:
+    from app.poi_catalog import load_city_catalog
+    cities = load_city_catalog()
+    assert len(cities) >= 300
+    names = {item["city"] for item in cities}
+    assert {"北京", "上海", "广州", "洛阳", "桂林"} <= names
+    local_count = sum(1 for item in cities if item.get("local"))
+    assert local_count == 58
+
+
+def test_non_local_city_pois_offline_returns_empty() -> None:
+    from app.tools.poi_search import load_city_pois
+    assert load_city_pois("开封") == []
+

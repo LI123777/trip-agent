@@ -1,4 +1,4 @@
-# trip-agent（智旅云图式行程规划 Agent）
+﻿# trip-agent（智旅云图式行程规划 Agent）
 
 > 一句话：LLM 负责偏好与文案，CP-SAT 负责可行性；60 条评测 + 六组对照 + 多智能体/多模态实验臂 +
 > 58 城多城市覆盖 + V1 截图评测。
@@ -28,6 +28,9 @@
   查询失败自动降级，`GET /integrations/status` 可查配置。
 - 2026-11-11：**酒店具体到名称**：抓取 58 城 **1339 家高德酒店名录**（经济/舒适/豪华，评分/地址/照片），
   前端可自动推荐或指定具体酒店；行程/费用/导出都显示酒店名；结果页增加酒店卡与预算进度条。
+- 2026-11-11：**全国城市覆盖**：城市目录扩展为 **372 个地级市**（31 省级区域 + 港澳台）；
+  原有 58 城为“本地就绪”（POI/酒店/交通矩阵/攻略），其余城市首次选中时按需在线拉取高德 POI/酒店并缓存；
+  本地攻略仍只覆盖原 58 城（10 城小红书摘要 + 48 城本地 POI 攻略 + 通用指南），其余城市回退通用。
 - 计划文档：工作区根目录 智旅云图-整合版7天计划.md、智旅云图-全栈工程化扩展（前端·Docker·Redis·Chroma·SQLite）.md
 
 ## 环境（conda）
@@ -59,30 +62,34 @@ cd D:\agent_program\trip-agent
 # 1) 外部服务自检（LLM/视觉/高德/和风天气/Embedding）
 python scripts\check_services.py
 
-# 2) 数据（已跑过；重跑会覆盖全部 58 城 POI / 交通矩阵 / 城市覆盖报告；约 8–12 分钟）
+# 2) 城市目录（全国 372 城；本地 58 城标记 local=true）
+python backend\scripts\build_city_catalog.py
+
+# 3) 本地数据（已跑过；重跑会覆盖本地 58 城 POI / 酒店 / 交通矩阵；约 8–12 分钟）
 python backend\scripts\build_all_cities.py
 # 或只重建单城：python backend\scripts\fetch_pois.py --cities 青岛
 
-# 3) 攻略索引（小红书摘要 + 通用指南，Chroma）
-python backend\scripts\import_xhs_guides.py   # data/xhs_notes.json -> data/guides/xhs_*.md
+# 4) 攻略索引（58 城本地攻略 + 通用指南，Chroma）
+python backend\scripts\import_xhs_guides.py       # 小红书摘要（10 城）
+python backend\scripts\build_local_guides.py      # 其余 48 城本地 POI 攻略
 python backend\scripts\ingest_guides.py
 
-# 4) 评测集 + 六组对照（G0/G0+/G1/G2/G2c/G3）
+# 5) 评测集 + 六组对照（G0/G0+/G1/G2/G2c/G3）
 python backend\scripts\make_eval_set.py
 cd backend
 python -m app.eval.runner --configs g0 g0plus g1 g2 g2c g3 --split all --concurrency 6 --requests data/requests/eval_set.jsonl
 
-# 5) 噪声底（10 条 dev × 3 次重跑）
+# 6) 噪声底（10 条 dev × 3 次重跑）
 python scripts\noise_floor.py
 
-# 6) D6 实验：多智能体 vs best-of-3、LLM judge、契约集
+# 7) D6 实验：多智能体 vs best-of-3、LLM judge、契约集
 python scripts\run_d6.py
 
-# 7) V1 截图评测（10 张自造截图，GLM-4V-Flash）
+# 8) V1 截图评测（10 张自造截图，GLM-4V-Flash）
 python scripts\make_vision_eval.py
 python scripts\run_vision_eval.py
 
-# 8) 演示一条请求（G3 零 LLM 成本，或 --config g2 走 Agent 循环）
+# 9) 演示一条请求（G3 零 LLM 成本，或 --config g2 走 Agent 循环）
 python backend\scripts\demo.py --config g3
 ```
 
@@ -98,7 +105,7 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 核心端点：`POST /trip/generate?engine=g3|g2|g2c`、`GET /trip/{id}`、`GET /trips`、`GET /trip/{id}/export.md`、
-`GET /cities`（58 城目录/POI 数）、`GET /hotels`（城市酒店名录：真实名称/评分/估算价）、
+`GET /cities`（全国 372 城目录/本地标记/POI 酒店数）、`GET /hotels`（城市酒店名录：真实名称/评分/估算价）、
 `GET /guides/search`（RAG）、`GET /weather`、`GET /integrations/status`（费用数据源）、
 `GET /eval/summary`。详见 `docs/api.md`。
 
@@ -125,8 +132,9 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ### RAG（攻略检索）
 
 ```powershell
-python backend/scripts/import_xhs_guides.py   # 小红书公开笔记摘要 + 原文链接 -> guides/xhs_*.md
-python backend/scripts/ingest_guides.py       # 55 个 chunk（10 城小红书 + 通用）-> Chroma（bge-m3 embedding）
+python backend/scripts/import_xhs_guides.py   # 10 城小红书摘要 + 原文链接 -> guides/xhs_*.md
+python backend/scripts/build_local_guides.py  # 其余 48 城本地 POI 攻略
+python backend/scripts/ingest_guides.py       # 391 个 chunk（58 城本地 + 通用）-> Chroma（bge-m3 embedding）
 ```
 
 混合检索：向量（0.6）+ 词法（0.4）+ 城市过滤 + 去重；无 embedding/Chroma 时自动降级词法；
@@ -160,7 +168,8 @@ npm run typecheck
 ```
 
 三页（iOS 风格卡片 + 固定毛玻璃导航）：
-- **Home**：城市选择（58 城按省份分组）/ 日期 / 预算 / 同行人 / **出发城市、同行人数、酒店档次** /
+- **Home**：城市搜索 + 省份分组选择（全国 372 城；本地 58 城标记，非本地城市首次生成会在线拉取数据）/
+  日期 / 预算 / 同行人 / **出发城市、同行人数、酒店档次** /
   **具体酒店选择（自动推荐或指定名称，显示评分/距离/价格）** / 兴趣与约束 chips / 截图自动填表 / G3·G2 引擎；
 - **Result**：行程概览、8 类硬断言校验、**费用明细（门票/酒店/餐饮/市内交通/城际路费/合计 vs 预算 + 进度条）**、
   **酒店卡片（名称/星级/地址/电话/照片/同档备选）**、天气、RAG 攻略引用（小红书来源 + 原文链接）、
@@ -225,15 +234,17 @@ docker compose down
 - CP-SAT 选点时只把「门票」作为变量，先扣除酒店/餐饮/交通固定费用，再在剩余预算内选点。
 - 纪律：以上是**可解释估算**，不是实时酒店/机票报价；真实价格需接机酒 API，当前实现不做实时查询。
 
-## 多城市覆盖（数据 v3）
+## 全国城市覆盖（372 城）
 
-- **58 城**：22 省 × 2 + 5 自治区 × 2 + 4 直辖市 × 1（`backend/data/cities.json`），每个城市独立 POI 文件
-  （`data/poi/{adcode}.json`）与交通矩阵（`data/matrices/{adcode}.json`）；酒店名录
-  `data/hotels/{adcode}.json`（58 城共 **1339 家**，含评分/地址/照片）。
-- 数据规模：**3759 个 POI**；**242,248 条有向矩阵边**；小城市受高德检索配额影响为 47–68 条/城。
-- 覆盖自检 `backend/scripts/city_coverage.py`：每城一条标准请求（3 天 / 2500 元 / 历史+美食，带「不早起」软约束）
-  跑 G3 + 8 类硬断言 → **58/58 通过**，单城求解 6–20ms，结果见 `backend/results/city_coverage.md`。
-- 前端城市下拉按省份分组（31 个省级区域），`GET /cities` 返回城市/POI 数/类别分布。
+- 城市目录：`backend/data/cities.json`，**372 个地级市**（34 个省级区域，含港澳台；直辖市按单城计）；
+  来源高德行政区划 API，脚本 `scripts/build_city_catalog.py`。
+- **本地就绪 58 城**（`cities_local.json`）：有本地 POI、酒店、交通矩阵、攻略，生成毫秒级；
+- **其余 314 城**：首次选中时按需在线抓取高德 POI（6 次请求）与酒店（3 次请求）并缓存到磁盘；
+  首次约 5–15 秒，之后与本地城一致（交通矩阵回退 haversine 估算）；
+- 城市列表 API `GET /cities` 返回 `local_data / poi_count / hotel_count`；前端支持城市搜索与“非本地”提示；
+- 覆盖自检 `city_coverage.py` 仍只对本地 58 城做 G3 硬断言：**58/58 通过**（每城 3 天/2500 元/舒适型）。
+- 本地攻略范围：**只有原 58 城**（10 城小红书摘要 + 48 城本地 POI 自动攻略 + 通用指南）；
+  其余 314 城没有专属本地攻略，RAG 自动回退通用指南（符合“本地攻略只含之前的 58 个城市”）。
 
 ## V1 截图评测（10 张自造截图，GLM-4V-Flash）
 
@@ -281,7 +292,9 @@ docker compose down
 ## 已知局限
 - 交通矩阵为 haversine × 道路系数估算（OSRM 抽样 MAE 7.6 分钟，5 对；坐标偏移只作量级参考），不是真实路径规划
 - `duration_min` / `ticket_cny` 为启发式假设（`assumed_fields` 已标注）
-- 主评测仍为 60 条、北京/成都两城；58 城只做了 G3 覆盖自检（每城 1 条），未做全城市质量评测
+- 主评测仍为 60 条、北京/成都两城；本地 58 城只做了 G3 覆盖自检（每城 1 条），未做全城市质量评测
+- 全国其余 314 城依赖按需在线抓取：首次生成需要联网 + 高德配额，POI 只取 40 条/城，数据深度弱于本地 58 城
+- 本地攻略只有 58 城（10 小红书 + 48 本地 POI + 通用）；其余城市仅通用指南
 - 语义 Critic（G2c）成本高（p95 18s）、软约束判定不稳定，当前性价比低
 - 多智能体（M2）无显著收益；pairwise judge 位置偏置严重（换序一致率 1/10），当前不可用
 - 契约集自动生成，infeasible 类有 2 条标签错误（"预算 300/100 元"其实可行），需人工复核
@@ -291,7 +304,9 @@ docker compose down
 - 实时 provider 未纳入 60 条主评测，只做功能/降级测试；社区 12306 MCP 可能受风控限制
 - 小红书攻略为**公开笔记摘要整理**（非正文抓取；登录/版权/反爬限制），链接可能失效；当前覆盖 10 个热门城市，其余城市回退通用指南
 - 预算硬断言新口径（门票+酒店+餐饮+交通）尚未重跑 60×6 组主评测；上表 100% 仍为旧口径（门票 ≤ 预算）
-- 主评测仍为 60 条、北京/成都两城；58 城只做了 G3 覆盖自检（每城 1 条），未做全城市质量评测
+- 主评测仍为 60 条、北京/成都两城；本地 58 城只做了 G3 覆盖自检（每城 1 条），未做全城市质量评测
+- 全国其余 314 城依赖按需在线抓取：首次生成需要联网 + 高德配额，POI 只取 40 条/城，数据深度弱于本地 58 城
+- 本地攻略只有 58 城（10 小红书 + 48 本地 POI + 通用）；其余城市仅通用指南
 - 语义 Critic（G2c）成本高（p95 18s）、软约束判定不稳定，当前性价比低
 - 多智能体（M2）无显著收益；pairwise judge 位置偏置严重（换序一致率 1/10），当前不可用
 - 契约集自动生成，infeasible 类有 2 条标签错误（"预算 300/100 元"其实可行），需人工复核
@@ -319,3 +334,5 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
+

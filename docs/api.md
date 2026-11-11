@@ -17,8 +17,8 @@ Base URL：`http://127.0.0.1:8000`（开发）；Docker Compose 下前端通过 
 | GET | `/guides/search?q=故宫预约&city=北京` | RAG 攻略检索（Chroma 向量 + 词法混合） |
 | GET | `/eval/summary` | 返回 `results/summary_baseline.md` + manifest |
 | GET | `/eval/runs` | 评测 run 记录（DB） |
-| GET | `/cities` | 58 城目录：省份分组、adcode、POI 数、类别分布（前端城市选择器） |
-| GET | `/hotels?city=北京&level=舒适型&nights=2&travelers=2` | 城市酒店名录：真实名称/档次/评分/地址/电话/照片/估算价，支持 `hotel_name` 回显 |
+| GET | `/cities` | **全国 372 城**目录：省份分组、adcode、`local_data`（本地 58 城）、POI/酒店数；非本地城市按需抓取 |
+| GET | `/hotels?city=北京&level=舒适型&nights=2&travelers=2` | 城市酒店名录：真实名称/档次/评分/地址/电话/照片/估算价，支持 `hotel_name` 回显（非本地城市自动在线抓取） |
 | GET | `/guides/search` | 小红书攻略摘要 + 通用指南混合检索（带 platform/source_url 溯源） |
 | GET | `/integrations/status` | 费用数据源状态：携程/MCP 是否配置、降级策略、缓存 TTL |
 | POST | `/vision/intake` | 截图 intake：GLM-4V-Flash → 结构化 request（含 evidence/confidence/澄清） |

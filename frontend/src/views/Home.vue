@@ -2,9 +2,9 @@
   <section class="home-page">
     <div class="hero">
       <div class="hero-badges">
-        <span class="hero-badge">58 城</span>
+        <span class="hero-badge">全国 {{ cityCount }} 城</span>
+        <span class="hero-badge">本地数据 {{ localTotal }} 城</span>
         <span class="hero-badge">8 类硬断言</span>
-        <span class="hero-badge">G3 免费毫秒级</span>
         <span class="hero-badge">小红书攻略</span>
       </div>
       <h1>让 AI 帮你排一段可行的旅程</h1>
@@ -20,12 +20,15 @@
       <div class="ios-card__header"><span>📍 目的地与日期</span><span class="ios-muted">{{ dayCount }} 天</span></div>
       <div class="form-grid form-grid--3">
         <div>
-          <label class="ios-label">省份 / 城市</label>
-          <select v-model="city" class="ios-select">
-            <optgroup v-for="(cities, province) in provinces" :key="province" :label="province">
+          <label class="ios-label">省份 / 城市（全国）</label>
+          <input v-model="citySearch" class="ios-input" placeholder="搜索城市，如 洛阳 / 桂林" />
+          <select v-model="city" class="ios-select" style="margin-top: 6px">
+            <optgroup v-for="(cities, province) in filteredProvinces" :key="province" :label="province">
               <option v-for="item in cities" :key="item" :value="item">{{ item }}</option>
             </optgroup>
           </select>
+          <p v-if="filteredCityCount === 0" class="ios-muted" style="margin: 6px 0 0">没有匹配的城市</p>
+          <p v-else-if="!isLocalCity" class="city-hint">该城市暂无本地数据，首次生成会在线拉取 POI/酒店（约 5–15 秒）。</p>
         </div>
         <div>
           <label class="ios-label">开始日期</label>
@@ -169,12 +172,27 @@ const popularCities = ['北京', '成都', '西安', '杭州', '青岛', '厦门
 
 const provinces = ref<Record<string, string[]>>({})
 const city = ref('北京')
+const citySearch = ref('')
+const localCities = ref<Set<string>>(new Set())
+const localTotal = ref(0)
 const originCity = ref('')
 const travelers = ref(2)
 const hotelLevel = ref<'经济型' | '舒适型' | '豪华型'>('舒适型')
 const hotelName = ref('')
 const cityCount = computed(() => Object.values(provinces.value).flat().length)
 const allCities = computed(() => Object.values(provinces.value).flat())
+const filteredProvinces = computed(() => {
+  const keyword = citySearch.value.trim()
+  if (!keyword) return provinces.value
+  const filtered: Record<string, string[]> = {}
+  for (const [province, cities] of Object.entries(provinces.value)) {
+    const matched = cities.filter((item) => item.includes(keyword))
+    if (matched.length) filtered[province] = matched
+  }
+  return filtered
+})
+const filteredCityCount = computed(() => Object.values(filteredProvinces.value).flat().length)
+const isLocalCity = computed(() => localCities.value.has(city.value))
 const today = new Date()
 const startDate = ref(formatDate(new Date(today.getTime() + 2 * 86400000)))
 const endDate = ref(formatDate(new Date(today.getTime() + 4 * 86400000)))
@@ -306,10 +324,14 @@ onMounted(async () => {
   try {
     const catalog = await fetchCities()
     provinces.value = catalog.provinces
+    localTotal.value = catalog.local_total
+    localCities.value = new Set(catalog.cities.filter((item) => item.local_data).map((item) => item.city))
     const all = Object.values(catalog.provinces).flat()
     if (!all.includes(city.value) && all.length) city.value = all[0]
   } catch {
     provinces.value = { 北京: ['北京'], 四川: ['成都'] }
+    localCities.value = new Set(['北京', '成都'])
+    localTotal.value = 2
   }
 })
 </script>
@@ -324,6 +346,7 @@ onMounted(async () => {
 .popular-cities { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .popular-chip { border: 1px solid #e5e7eb; background: #fff; color: #3c3c43; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 .popular-chip--active { border-color: var(--ios-blue); color: var(--ios-blue); background: #eff6ff; }
+.city-hint { margin: 6px 0 0; font-size: 12px; color: var(--ios-orange); line-height: 1.5; }
 .form-grid { display: grid; gap: 12px; }
 .form-grid--3 { grid-template-columns: repeat(3, 1fr); }
 .chip-block { margin-top: 16px; }

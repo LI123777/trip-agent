@@ -21,12 +21,18 @@ except Exception:  # noqa: BLE001
     pass
 
 from app.checks.itinerary import run_all  # noqa: E402
-from app.poi_catalog import load_city_catalog  # noqa: E402
 from app.optimizer.cpsat_scheduler import schedule  # noqa: E402
 from app.tools.poi_search import load_city_pois, select_candidates  # noqa: E402
 
 DATA_DIR = PROJECT / "data"
 RESULTS_DIR = PROJECT / "results"
+
+
+def load_local_cities() -> list[dict]:
+    path = DATA_DIR / "cities_local.json"
+    if not path.exists():
+        path = DATA_DIR / "cities.json"
+    return list(json.loads(path.read_text(encoding="utf-8")).get("cities") or [])
 
 
 def request_for(city: str) -> dict:
@@ -42,7 +48,7 @@ def request_for(city: str) -> dict:
 def main() -> int:
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     records = []
-    for entry in load_city_catalog():
+    for entry in load_local_cities():
         city = entry["city"]
         pois = load_city_pois(city)
         request = request_for(city)

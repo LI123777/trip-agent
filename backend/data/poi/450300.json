@@ -34,7 +34,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030506W0W",
@@ -50,9 +50,9 @@
   "typecode": "110202",
   "amap_type": "风景名胜;风景名胜;国家级景点",
   "open": "07:00",
-  "close": "18:00",
+  "close": "21:00",
   "open_source": "amap",
-  "open_raw": "07:00-18:00",
+  "open_raw": "07:00-21:00",
   "duration_min": 120,
   "ticket_cny": 50,
   "rating": 4.8,
@@ -71,7 +71,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFFV91CN",
@@ -108,7 +108,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030506XWH",
@@ -142,7 +142,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0HGXHYZES",
@@ -177,7 +177,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0JDOUF1H3",
@@ -211,7 +211,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030507T9Q",
@@ -247,7 +247,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0IBRC1ZM5",
@@ -281,7 +281,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0305095FK",
@@ -315,7 +315,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B030507SVW",
@@ -351,7 +351,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0305097KU",
@@ -387,7 +387,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0G10DFHOX",
@@ -421,7 +421,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0305001D2",
@@ -458,7 +458,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030505166",
@@ -496,7 +496,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030501FFB",
@@ -534,7 +534,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFFFUA8P",
@@ -572,7 +572,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030506JEE",
@@ -611,7 +611,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFG6RK2W",
@@ -647,7 +647,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0H2P5OU3A",
@@ -682,7 +682,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030506N1S",
@@ -716,7 +716,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFHNK1MQ",
@@ -752,7 +752,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030507HDH",
@@ -789,7 +789,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFFOZR8C",
@@ -824,7 +824,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0J36ZFSCL",
@@ -859,7 +859,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B03050W8OE",
@@ -895,7 +895,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFHJISV7",
@@ -929,7 +929,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B03050663D",
@@ -965,7 +965,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFJH27UR",
@@ -1001,7 +1001,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFHJBEQH",
@@ -1036,41 +1036,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
- },
- {
-  "id": "amap:B0FFHVEBNG",
-  "source": "amap",
-  "source_id": "B0FFHVEBNG",
-  "name": "世纪阳光(东兴广场店)",
-  "city": "桂林",
-  "adname": "临桂区",
-  "address": "西城南路1号花样年·花生唐6F层",
-  "lat": 25.22967,
-  "lon": 110.176906,
-  "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
-  "open": "10:00",
-  "close": "21:00",
-  "open_source": "amap",
-  "open_raw": "10:00-21:00",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.5,
-  "business_area": "",
-  "tel": "0773-5583199;19144209771",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "中餐",
-   "美食"
-  ],
-  "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B030509429",
@@ -1105,7 +1071,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0KUJH7GNG",
@@ -1139,7 +1105,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0305094GB",
@@ -1173,42 +1139,42 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
-  "id": "amap:B0L0LU9W3U",
+  "id": "amap:B0MAXMKOCI",
   "source": "amap",
-  "source_id": "B0L0LU9W3U",
-  "name": "方记一品干锅",
+  "source_id": "B0MAXMKOCI",
+  "name": "柒点螺蛳粉",
   "city": "桂林",
   "adname": "临桂区",
-  "address": "花生唐1-22",
-  "lat": 25.228868,
-  "lon": 110.176411,
+  "address": "西城大道新城国奥小区锦绣路6栋3号",
+  "lat": 25.237306,
+  "lon": 110.177593,
   "category": "food",
-  "typecode": "050000",
-  "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
-  "open": "10:00",
-  "close": "24:00",
+  "typecode": "050100",
+  "amap_type": "餐饮服务;中餐厅;中餐厅",
+  "open": "09:30",
+  "close": "21:00",
   "open_source": "amap",
-  "open_raw": "10:00-24:00",
+  "open_raw": "09:30-21:00",
   "duration_min": 60,
   "ticket_cny": 0,
   "rating": 4.5,
   "business_area": "",
-  "tel": "15044314991",
+  "tel": "17736677383",
   "tags": [
    "餐饮服务",
-   "餐饮相关场所",
-   "餐饮相关",
-   "干锅",
+   "中餐厅",
+   "米粉",
+   "特色米粉",
    "美食"
   ],
   "assumed_fields": [
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0G27SC7OO",
@@ -1245,7 +1211,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0KGMZSCXF",
@@ -1285,7 +1251,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFG6RK2U",
@@ -1322,7 +1288,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFG1Q6G1",
@@ -1358,7 +1324,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B030505B6A",
@@ -1394,41 +1360,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
- },
- {
-  "id": "amap:B0GU51WGG0",
-  "source": "amap",
-  "source_id": "B0GU51WGG0",
-  "name": "小媳妇油茶(东兴广场店)",
-  "city": "桂林",
-  "adname": "临桂区",
-  "address": "临桂镇西城南路1号花样年花样城1幢东兴广场2层L201-L203号",
-  "lat": 25.229534,
-  "lon": 110.176898,
-  "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
-  "open": "09:00",
-  "close": "22:00",
-  "open_source": "amap",
-  "open_raw": "09:00-22:00",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.4,
-  "business_area": "",
-  "tel": "0773-5360318",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "中餐",
-   "美食"
-  ],
-  "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFH2GVVG",
@@ -1464,7 +1396,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B030509HKN",
@@ -1498,7 +1430,43 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0L3AOYXW8",
+  "source": "amap",
+  "source_id": "B0L3AOYXW8",
+  "name": "桂林园林植物园全民健身体育公园",
+  "city": "桂林",
+  "adname": "象山区",
+  "address": "万正·西区国际C区南侧110米",
+  "lat": 25.254459,
+  "lon": 110.273533,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "07:00",
+  "close": "22:30",
+  "open_source": "amap",
+  "open_raw": "07:00-22:30",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 4.3,
+  "business_area": "翠竹路",
+  "tel": "",
+  "tags": [
+   "风景名胜",
+   "公园广场",
+   "公园",
+   "城市公园",
+   "park",
+   "自然"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B030507UR6",
@@ -1534,7 +1502,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFG6KVTP",
@@ -1569,7 +1537,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFG1Q8VH",
@@ -1603,7 +1571,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFHOL5R5",
@@ -1638,7 +1606,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFFP4LFL",
@@ -1674,7 +1642,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFK3H9RT",
@@ -1709,7 +1677,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B03050379D",
@@ -1746,7 +1714,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFLNAT75",
@@ -1782,7 +1750,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFGPJKXU",
@@ -1816,7 +1784,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0LKNZPJJ4",
@@ -1851,7 +1819,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0H6ZRTI1M",
@@ -1887,7 +1855,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0I2RCVLH8",
@@ -1923,7 +1891,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0L2K7GSCO",
@@ -1957,7 +1925,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFIC6OR3",
@@ -1995,7 +1963,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFIWPX4X",
@@ -2030,7 +1998,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFHVMC1T",
@@ -2066,7 +2034,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0IUS7B09H",
@@ -2102,7 +2070,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0JGA9BVUU",
@@ -2138,7 +2106,42 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0J6PU4EC3",
+  "source": "amap",
+  "source_id": "B0J6PU4EC3",
+  "name": "塔斯汀中国汉堡(桂林市城南万达店)",
+  "city": "桂林",
+  "adname": "临桂区",
+  "address": "西城南路1号东兴广场1层",
+  "lat": 25.229076,
+  "lon": 110.175774,
+  "category": "food",
+  "typecode": "050300",
+  "amap_type": "餐饮服务;快餐厅;快餐厅",
+  "open": "09:00",
+  "close": "20:00",
+  "open_source": "amap",
+  "open_raw": "09:00-20:00",
+  "duration_min": 60,
+  "ticket_cny": 0,
+  "rating": 3.9,
+  "business_area": "",
+  "tel": "18078366779",
+  "tags": [
+   "餐饮服务",
+   "快餐厅",
+   "小吃快餐",
+   "美食",
+   "历史"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFG2H11D",
@@ -2172,7 +2175,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFHNJLWV",
@@ -2206,7 +2209,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0J16MSOVV",
@@ -2242,43 +2245,43 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
-  "id": "amap:B0FFF4GU5U",
+  "id": "amap:B0FFIS1AHU",
   "source": "amap",
-  "source_id": "B0FFF4GU5U",
-  "name": "西山公园-桂林西湖",
+  "source_id": "B0FFIS1AHU",
+  "name": "绝味鸭脖(桂林临桂花生唐店)",
   "city": "桂林",
-  "adname": "秀峰区",
-  "address": "西山公园内(东南角)",
-  "lat": 25.281111,
-  "lon": 110.280724,
-  "category": "park",
-  "typecode": "110000",
-  "amap_type": "风景名胜;风景名胜相关;旅游景点",
-  "open": "00:00",
-  "close": "23:59",
+  "adname": "临桂区",
+  "address": "西城南路1号花样年福朋喜来登酒店1层",
+  "lat": 25.22898,
+  "lon": 110.175117,
+  "category": "food",
+  "typecode": "050000",
+  "amap_type": "餐饮服务;餐饮相关场所;餐饮相关",
+  "open": "10:00",
+  "close": "23:00",
   "open_source": "amap",
-  "open_raw": "24小时营业",
-  "duration_min": 90,
+  "open_raw": "10:00-23:00",
+  "duration_min": 60,
   "ticket_cny": 0,
   "rating": 3.9,
-  "business_area": "西山公园",
-  "tel": "0773-2893193",
+  "business_area": "",
+  "tel": "19907830757;4009995917",
   "tags": [
-   "风景名胜",
-   "风景名胜相关",
-   "旅游景点",
-   "公园",
-   "park",
-   "自然"
+   "餐饮服务",
+   "餐饮相关场所",
+   "餐饮相关",
+   "卤味",
+   "鸭脖",
+   "美食"
   ],
   "assumed_fields": [
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B030504B52",
@@ -2312,7 +2315,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0L2NHHHSD",
@@ -2347,7 +2350,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:00.873564+00:00"
+  "collected_at": "2026-11-11T04:33:51.037732+00:00"
  },
  {
   "id": "amap:B0FFKLDGOY",
@@ -2383,6 +2386,6 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  }
 ]

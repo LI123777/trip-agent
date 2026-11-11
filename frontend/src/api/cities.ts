@@ -4,12 +4,15 @@ export interface CityItem {
   province: string
   city: string
   adcode: string
+  local_data: boolean
   poi_count: number
+  hotel_count: number
   categories: Record<string, number>
 }
 
 export interface CityCatalog {
   total: number
+  local_total: number
   provinces: Record<string, string[]>
   cities: CityItem[]
 }

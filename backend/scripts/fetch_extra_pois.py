@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """补充 POI 数据：美食 / 艺术 / 夜景（高德 POI 2.0），合并进各城 POI 库。
 
 用法（conda activate trip-agent 后）：
@@ -21,7 +21,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 BACKEND = PROJECT / "backend"
 DATA_DIR = BACKEND / "data"
 POI_DIR = DATA_DIR / "poi"
-CITIES_FILE = DATA_DIR / "cities.json"
+CITIES_FILE = DATA_DIR / "cities_local.json"
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -249,3 +249,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

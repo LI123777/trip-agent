@@ -55,6 +55,8 @@ def load_meta() -> dict:
 def city_of_stem(stem: str) -> str:
     if stem.startswith("xhs_"):
         return stem[4:]
+    if stem.startswith("local_"):
+        return stem[6:]
     return CITY_BY_STEM.get(stem, stem)
 
 

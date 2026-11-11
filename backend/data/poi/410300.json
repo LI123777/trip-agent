@@ -1,40 +1,5 @@
 [
  {
-  "id": "amap:B0LANMV3E0",
-  "source": "amap",
-  "source_id": "B0LANMV3E0",
-  "name": "应天门",
-  "city": "洛阳",
-  "adname": "老城区",
-  "address": "定鼎南路23号",
-  "lat": 34.676011,
-  "lon": 112.460886,
-  "category": "attraction",
-  "typecode": "110200",
-  "amap_type": "风景名胜;风景名胜;风景名胜",
-  "open": "09:00",
-  "close": "22:30",
-  "open_source": "amap",
-  "open_raw": "09:00-22:30",
-  "duration_min": 120,
-  "ticket_cny": 50,
-  "rating": 4.9,
-  "business_area": "老城",
-  "tel": "0379-65063201",
-  "tags": [
-   "风景名胜",
-   "人文景观",
-   "attraction",
-   "历史",
-   "自然"
-  ],
-  "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
- },
- {
   "id": "amap:B0FFHBEBQ8",
   "source": "amap",
   "source_id": "B0FFHBEBQ8",
@@ -69,7 +34,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0KG0RJ8QS",
@@ -107,7 +72,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B0P5Q2",
@@ -144,7 +109,42 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0LANMV3E0",
+  "source": "amap",
+  "source_id": "B0LANMV3E0",
+  "name": "应天门",
+  "city": "洛阳",
+  "adname": "老城区",
+  "address": "定鼎南路23号",
+  "lat": 34.676011,
+  "lon": 112.460886,
+  "category": "attraction",
+  "typecode": "110200",
+  "amap_type": "风景名胜;风景名胜;风景名胜",
+  "open": "09:00",
+  "close": "22:30",
+  "open_source": "amap",
+  "open_raw": "09:00-22:30",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.8,
+  "business_area": "老城",
+  "tel": "0379-65063201",
+  "tags": [
+   "风景名胜",
+   "人文景观",
+   "attraction",
+   "历史",
+   "自然"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFHUC3GQ",
@@ -182,7 +182,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B01J0M",
@@ -218,7 +218,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B024FD",
@@ -255,7 +255,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B00LMC",
@@ -294,7 +294,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFFCLUHW",
@@ -329,7 +329,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFIRTVVC",
@@ -364,7 +364,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B00X4D",
@@ -402,7 +402,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B02MM7",
@@ -438,7 +438,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B01RA3",
@@ -473,7 +473,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0G0DY5IZX",
@@ -511,7 +511,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B01ONY",
@@ -547,80 +547,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
- },
- {
-  "id": "amap:B0FFI8LLGP",
-  "source": "amap",
-  "source_id": "B0FFI8LLGP",
-  "name": "凯旋门小馆·地道洛阳菜(政和路店)",
-  "city": "洛阳",
-  "adname": "洛龙区",
-  "address": "政和路与厚载门街交叉口西北角",
-  "lat": 34.622088,
-  "lon": 112.461026,
-  "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
-  "open": "10:00",
-  "close": "21:30",
-  "open_source": "amap_split",
-  "open_raw": "10:00-14:30 17:00-21:30",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.7,
-  "business_area": "",
-  "tel": "15837999030",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "中餐",
-   "中式料理",
-   "美食",
-   "历史"
-  ],
-  "assumed_fields": [
-   "close",
-   "duration_min",
-   "open",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
- },
- {
-  "id": "amap:B0L247PBC6",
-  "source": "amap",
-  "source_id": "B0L247PBC6",
-  "name": "宴天下·新食尚(正大店)",
-  "city": "洛阳",
-  "adname": "洛龙区",
-  "address": "开元大道正大广场7楼西厅",
-  "lat": 34.617038,
-  "lon": 112.459354,
-  "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
-  "open": "10:00",
-  "close": "24:00",
-  "open_source": "amap",
-  "open_raw": "10:00-24:00",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.7,
-  "business_area": "正大广场",
-  "tel": "0379-61687777",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "中餐",
-   "地方菜",
-   "美食"
-  ],
-  "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFHBLADR",
@@ -659,44 +586,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
- },
- {
-  "id": "amap:B0JR99LSFA",
-  "source": "amap",
-  "source_id": "B0JR99LSFA",
-  "name": "小秦川·臻宴",
-  "city": "洛阳",
-  "adname": "洛龙区",
-  "address": "开元大道与永泰街交叉口市民之家向南100米",
-  "lat": 34.614895,
-  "lon": 112.449612,
-  "category": "food",
-  "typecode": "050118",
-  "amap_type": "餐饮服务;中餐厅;特色/地方风味餐厅",
-  "open": "11:30",
-  "close": "21:00",
-  "open_source": "amap_split",
-  "open_raw": "11:30-14:00 17:00-21:00",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.7,
-  "business_area": "泉舜广场",
-  "tel": "0379-68616777",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "特色/地方风味餐厅",
-   "特色菜系",
-   "美食"
-  ],
-  "assumed_fields": [
-   "close",
-   "duration_min",
-   "open",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFLK0W1Z",
@@ -732,7 +622,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0HKOHI3AW",
@@ -770,7 +660,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0KDDHAEN3",
@@ -806,7 +696,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0JRLS7LG4",
@@ -840,43 +730,44 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
-  "id": "amap:B0KBN7G90X",
+  "id": "amap:B0FFIQFQI9",
   "source": "amap",
-  "source_id": "B0KBN7G90X",
-  "name": "洛阳宴·新水席(正大店)",
+  "source_id": "B0FFIQFQI9",
+  "name": "海底捞火锅(泉舜店)",
   "city": "洛阳",
   "adname": "洛龙区",
-  "address": "开元大道225号正大广场F3层",
-  "lat": 34.617207,
-  "lon": 112.461226,
+  "address": "牡丹大道166号泉舜购物中心四层",
+  "lat": 34.612232,
+  "lon": 112.453448,
   "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
+  "typecode": "050117",
+  "amap_type": "餐饮服务;中餐厅;火锅店",
   "open": "10:00",
   "close": "22:00",
-  "open_source": "amap",
-  "open_raw": "10:00-22:00",
+  "open_source": "assumed",
+  "open_raw": "09:00-07:00",
   "duration_min": 60,
   "ticket_cny": 0,
   "rating": 4.7,
-  "business_area": "正大广场",
-  "tel": "13663022467;15837999029",
+  "business_area": "泉舜广场",
+  "tel": "0379-65160006;0379-65160008",
   "tags": [
    "餐饮服务",
    "中餐厅",
-   "河南菜",
-   "地方菜",
-   "美食",
-   "自然"
+   "火锅店",
+   "火锅",
+   "美食"
   ],
   "assumed_fields": [
+   "close",
    "duration_min",
+   "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B00FD8",
@@ -911,7 +802,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B01I1B",
@@ -947,7 +838,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B030FA",
@@ -986,7 +877,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0H36UXQ64",
@@ -1023,7 +914,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFLJ2IIY",
@@ -1060,7 +951,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B0OWGA",
@@ -1097,7 +988,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B02660",
@@ -1133,7 +1024,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0I39M0D2I",
@@ -1169,7 +1060,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0L0RU5TAB",
@@ -1207,7 +1098,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0KRMLRMLJ",
@@ -1243,43 +1134,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
- },
- {
-  "id": "amap:B0KKTMNN4N",
-  "source": "amap",
-  "source_id": "B0KKTMNN4N",
-  "name": "大唐盛宴",
-  "city": "洛阳",
-  "adname": "洛龙区",
-  "address": "政和路与永泰街交叉口西南60米",
-  "lat": 34.620756,
-  "lon": 112.44879,
-  "category": "food",
-  "typecode": "050100",
-  "amap_type": "餐饮服务;中餐厅;中餐厅",
-  "open": "12:00",
-  "close": "20:30",
-  "open_source": "amap_split",
-  "open_raw": "12:00-13:30 19:00-20:30",
-  "duration_min": 60,
-  "ticket_cny": 0,
-  "rating": 4.6,
-  "business_area": "",
-  "tel": "",
-  "tags": [
-   "餐饮服务",
-   "中餐厅",
-   "中餐",
-   "美食"
-  ],
-  "assumed_fields": [
-   "close",
-   "duration_min",
-   "open",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFIZGOTC",
@@ -1314,7 +1169,43 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0FFG4SF3C",
+  "source": "amap",
+  "source_id": "B0FFG4SF3C",
+  "name": "方中山胡辣汤(洛阳一店)",
+  "city": "洛阳",
+  "adname": "洛龙区",
+  "address": "长兴街与太康路交叉口龙泰C区1号楼2号商铺",
+  "lat": 34.624867,
+  "lon": 112.458633,
+  "category": "food",
+  "typecode": "050121",
+  "amap_type": "餐饮服务;中餐厅;清真菜馆",
+  "open": "06:30",
+  "close": "13:30",
+  "open_source": "amap",
+  "open_raw": "06:30-13:30",
+  "duration_min": 60,
+  "ticket_cny": 0,
+  "rating": 4.6,
+  "business_area": "",
+  "tel": "17603794444",
+  "tags": [
+   "餐饮服务",
+   "中餐厅",
+   "清真菜馆",
+   "小吃快餐",
+   "美食",
+   "自然"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B00D61",
@@ -1350,7 +1241,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0H64SGHXJ",
@@ -1386,7 +1277,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B01GW9",
@@ -1422,41 +1313,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
- },
- {
-  "id": "amap:B017B023J6",
-  "source": "amap",
-  "source_id": "B017B023J6",
-  "name": "洛阳美术馆",
-  "city": "洛阳",
-  "adname": "西工区",
-  "address": "美术馆路10号",
-  "lat": 34.664194,
-  "lon": 112.455894,
-  "category": "art",
-  "typecode": "140400",
-  "amap_type": "科教文化服务;美术馆;美术馆",
-  "open": "09:00",
-  "close": "17:00",
-  "open_source": "amap",
-  "open_raw": "周二至周日 09:00-17:00(16:30停止入园)节假日以官方通知为准",
-  "duration_min": 90,
-  "ticket_cny": 40,
-  "rating": 4.6,
-  "business_area": "",
-  "tel": "0379-63208568",
-  "tags": [
-   "科教文化服务",
-   "美术馆",
-   "艺术",
-   "历史"
-  ],
-  "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
-  ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0KD5UXNKQ",
@@ -1490,7 +1347,45 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0J3UL15LL",
+  "source": "amap",
+  "source_id": "B0J3UL15LL",
+  "name": "罗二火锅(泉舜店)",
+  "city": "洛阳",
+  "adname": "洛龙区",
+  "address": "长兴街88号润泉苑6号商铺",
+  "lat": 34.613309,
+  "lon": 112.456252,
+  "category": "food",
+  "typecode": "050117",
+  "amap_type": "餐饮服务;中餐厅;火锅店",
+  "open": "10:00",
+  "close": "22:00",
+  "open_source": "assumed",
+  "open_raw": "10:00-01:30",
+  "duration_min": 60,
+  "ticket_cny": 0,
+  "rating": 4.6,
+  "business_area": "泉舜广场",
+  "tel": "13233922625;18037933518",
+  "tags": [
+   "餐饮服务",
+   "中餐厅",
+   "火锅店",
+   "重庆火锅",
+   "重庆特色火锅",
+   "美食"
+  ],
+  "assumed_fields": [
+   "close",
+   "duration_min",
+   "open",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0LRZC3O6E",
@@ -1525,7 +1420,42 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0FFLA72KQ",
+  "source": "amap",
+  "source_id": "B0FFLA72KQ",
+  "name": "麦当劳(洛阳麦当劳泉舜购物中心餐厅)",
+  "city": "洛阳",
+  "adname": "洛龙区",
+  "address": "关林街道展览路兴洛东街交汇处泉舜购物中心1层",
+  "lat": 34.612695,
+  "lon": 112.455646,
+  "category": "food",
+  "typecode": "050302",
+  "amap_type": "餐饮服务;快餐厅;麦当劳",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 60,
+  "ticket_cny": 0,
+  "rating": 4.6,
+  "business_area": "泉舜广场",
+  "tel": "0379-60660068",
+  "tags": [
+   "餐饮服务",
+   "快餐厅",
+   "麦当劳",
+   "西式快餐",
+   "美食"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFJ4A5JF",
@@ -1561,7 +1491,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0HABMOSLH",
@@ -1598,7 +1528,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B0OWV3",
@@ -1634,7 +1564,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B00VJL",
@@ -1668,7 +1598,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0G0NCVXAY",
@@ -1708,7 +1638,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0LBRLIHE0",
@@ -1742,7 +1672,76 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B017B023J6",
+  "source": "amap",
+  "source_id": "B017B023J6",
+  "name": "洛阳美术馆",
+  "city": "洛阳",
+  "adname": "西工区",
+  "address": "美术馆路10号",
+  "lat": 34.664194,
+  "lon": 112.455894,
+  "category": "art",
+  "typecode": "140400",
+  "amap_type": "科教文化服务;美术馆;美术馆",
+  "open": "09:00",
+  "close": "17:00",
+  "open_source": "amap",
+  "open_raw": "周二至周日 09:00-17:00(16:30停止入园)节假日以官方通知为准",
+  "duration_min": 90,
+  "ticket_cny": 40,
+  "rating": 4.5,
+  "business_area": "",
+  "tel": "0379-63208568",
+  "tags": [
+   "科教文化服务",
+   "美术馆",
+   "艺术",
+   "历史"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
+ },
+ {
+  "id": "amap:B0IAN5JE22",
+  "source": "amap",
+  "source_id": "B0IAN5JE22",
+  "name": "马杰山牛肉汤馆",
+  "city": "洛阳",
+  "adname": "洛龙区",
+  "address": "政和路与长兴尚街19号0栋2-104",
+  "lat": 34.621489,
+  "lon": 112.459122,
+  "category": "food",
+  "typecode": "050100",
+  "amap_type": "餐饮服务;中餐厅;中餐厅",
+  "open": "06:00",
+  "close": "15:30",
+  "open_source": "amap",
+  "open_raw": "06:00-15:30",
+  "duration_min": 60,
+  "ticket_cny": 0,
+  "rating": 4.5,
+  "business_area": "",
+  "tel": "13849996465",
+  "tags": [
+   "餐饮服务",
+   "中餐厅",
+   "汤",
+   "美食",
+   "自然"
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0H2JUUW9O",
@@ -1777,7 +1776,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B0PN8X",
@@ -1811,7 +1810,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFGXBMMI",
@@ -1847,7 +1846,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B0P8UC",
@@ -1882,7 +1881,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFLCHZOD",
@@ -1918,7 +1917,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B0P5BD",
@@ -1955,7 +1954,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0ID55QTRJ",
@@ -1991,7 +1990,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0MBHMI1LW",
@@ -2027,7 +2026,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0HA69CUH2",
@@ -2062,7 +2061,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0H25SN64X",
@@ -2098,7 +2097,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFJRT43S",
@@ -2135,7 +2134,7 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B017B00ADC",
@@ -2170,7 +2169,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0LGJRRSXP",
@@ -2204,7 +2203,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0H04SBCYR",
@@ -2240,7 +2239,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0G33BUC1V",
@@ -2275,7 +2274,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFI8R8CX",
@@ -2311,7 +2310,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B017B026BH",
@@ -2345,7 +2344,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0FFI8WS2G",
@@ -2381,7 +2380,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:23:22.366930+00:00"
+  "collected_at": "2026-11-11T04:33:45.638545+00:00"
  },
  {
   "id": "amap:B0FFHOSQO0",
@@ -2415,7 +2414,7 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  },
  {
   "id": "amap:B0I61S7BJY",
@@ -2450,6 +2449,6 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-11T04:33:56.957110+00:00"
  }
 ]

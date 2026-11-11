@@ -10,7 +10,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 10,
+   "solve_ms": 18,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -22,7 +22,7 @@
    "poi_count": 66,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -34,7 +34,7 @@
    "poi_count": 65,
    "ok": true,
    "status": "ok",
-   "solve_ms": 10,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -46,7 +46,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 11,
+   "solve_ms": 12,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -58,7 +58,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -70,7 +70,7 @@
    "poi_count": 60,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -82,7 +82,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -94,7 +94,7 @@
    "poi_count": 67,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -106,7 +106,7 @@
    "poi_count": 67,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -118,7 +118,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -130,7 +130,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -142,7 +142,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -154,7 +154,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -166,7 +166,7 @@
    "poi_count": 62,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -178,7 +178,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -190,7 +190,7 @@
    "poi_count": 56,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -202,7 +202,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -214,7 +214,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -226,7 +226,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -238,7 +238,7 @@
    "poi_count": 67,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -250,7 +250,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -286,7 +286,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -298,7 +298,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 9,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -310,7 +310,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 6,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -334,7 +334,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -346,7 +346,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -358,7 +358,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -370,7 +370,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 6,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -382,7 +382,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -406,7 +406,7 @@
    "poi_count": 60,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -418,7 +418,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 10,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -430,7 +430,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -442,7 +442,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -454,7 +454,7 @@
    "poi_count": 67,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -466,7 +466,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -478,7 +478,7 @@
    "poi_count": 65,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -490,7 +490,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -502,7 +502,7 @@
    "poi_count": 64,
    "ok": true,
    "status": "ok",
-   "solve_ms": 8,
+   "solve_ms": 11,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -514,7 +514,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -526,7 +526,7 @@
    "poi_count": 61,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -538,7 +538,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 4,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -550,7 +550,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -562,7 +562,7 @@
    "poi_count": 64,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -574,7 +574,7 @@
    "poi_count": 36,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -586,7 +586,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -610,7 +610,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -622,7 +622,7 @@
    "poi_count": 57,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 11,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -634,7 +634,7 @@
    "poi_count": 64,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 6,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -646,7 +646,7 @@
    "poi_count": 46,
    "ok": true,
    "status": "ok",
-   "solve_ms": 7,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -658,7 +658,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -670,7 +670,7 @@
    "poi_count": 50,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 7,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -682,7 +682,7 @@
    "poi_count": 68,
    "ok": true,
    "status": "ok",
-   "solve_ms": 5,
+   "solve_ms": 9,
    "days": 3,
    "spots": 9,
    "failed_checks": []
@@ -694,7 +694,7 @@
    "poi_count": 47,
    "ok": true,
    "status": "ok",
-   "solve_ms": 6,
+   "solve_ms": 8,
    "days": 3,
    "spots": 9,
    "failed_checks": []

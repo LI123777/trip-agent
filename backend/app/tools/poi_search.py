@@ -18,9 +18,18 @@ def load_city_pois(city: str) -> list[dict]:
     if filename is None:
         return []
     path = Path(DATA_DIR) / "poi" / filename
-    if not path.exists():
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+    # 全国扩展城市：本地缺失时按需在线抓取并缓存（测试可设 ONLINE_CITY_DATA=0 关闭）
+    try:
+        from app.data.online_fetch import ensure_city_pois
+
+        return ensure_city_pois(city)
+    except Exception:  # noqa: BLE001
         return []
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def select_candidates(pois: list[dict], request: dict, limit: int = 15) -> list[dict]:

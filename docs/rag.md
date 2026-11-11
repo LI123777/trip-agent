@@ -1,17 +1,22 @@
 # RAG（Chroma + guide_search）
 
-## 语料（小红书来源）
+## 语料（58 城本地攻略）
 
-- 来源：`backend/data/xhs_notes.json` —— **小红书公开笔记的摘要整理 + 原文链接**（不做正文抓取：登录/反爬/版权限制；
-  链接可能失效，摘要用于检索与提示，版权归原作者）。
-- 覆盖：北京、成都、西安、杭州、青岛、厦门、长沙、大理、重庆、上海 10 个热门城市；
-  每城 3 节（预约避坑 / 交通路线 / 美食住宿）+ 参考来源链接。
+- **范围**：本地攻略只覆盖原 58 个本地城市（`cities_local.json`）；全国其余城市不建本地攻略，检索回退通用指南。
+- 来源 1（10 城）：`backend/data/xhs_notes.json` —— **小红书公开笔记的摘要整理 + 原文链接**
+  （北京、成都、西安、杭州、青岛、厦门、长沙、大理、重庆、上海；不做正文抓取）。
+- 来源 2（其余 48 城）：`scripts/build_local_guides.py` 用高德本地 POI 真实名称/评分/地址自动整理
+  3 节攻略（必去景点/博物馆艺术/公园美食夜景），标注 `platform=本地数据`。
 - `backend/data/guides/general.md`：通用指南（交通预约/天气备选/带老人亲子/预算节奏），所有城市可用。
-- 生成：`python backend/scripts/import_xhs_guides.py` → `data/guides/xhs_{city}.md`；
-  `_meta.json` 记录每份攻略的 `platform / source_url / title`。
-- 切块：按 `## ` 小节切分（每节一个主题），过长再按 ~320 字二次切分；当前 **55 个 chunk**
-  （10 城 ×5 + 通用 5）。
-- 新城市没有专属攻略时，检索自动回退到「通用」指南，结果页不会空卡片。
+- 生成：
+  ```powershell
+  python backend/scripts/import_xhs_guides.py    # 10 城小红书摘要
+  python backend/scripts/build_local_guides.py   # 其余 48 城本地 POI 攻略
+  python backend/scripts/ingest_guides.py
+  ```
+- 切块：按 `## ` 小节切分，过长再按 ~320 字二次切分；当前 **391 个 chunk**
+  （10 城小红书 + 48 城本地 + 通用）。
+- 非本地城市（如开封）没有专属攻略，检索自动回退到「通用」指南，结果页不会空卡片。
 
 ## 建索引
 

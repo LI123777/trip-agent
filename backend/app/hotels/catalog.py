@@ -21,14 +21,22 @@ from app.utils.cost_model import HOTEL_BASE_PER_NIGHT, city_factor, clamp_hotel_
 HOTEL_DIR = DATA_DIR / "hotels"
 
 
-@lru_cache(maxsize=128)
+@lru_cache(maxsize=512)
 def load_city_hotels(city: str) -> tuple[dict, ...]:
     adcode = city_adcode_map().get(city)
     if not adcode:
         return ()
     path = HOTEL_DIR / f"{adcode}.json"
     if not path.exists():
-        return ()
+        # 全国扩展城市：按需在线抓取酒店（本地 58 城直接读缓存）
+        try:
+            from app.data.online_fetch import ensure_city_hotels
+
+            ensure_city_hotels(city)
+        except Exception:  # noqa: BLE001
+            return ()
+        if not path.exists():
+            return ()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):

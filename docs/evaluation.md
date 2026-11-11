@@ -182,3 +182,12 @@ python scripts\run_d6.py
 - 路费：旅行 MCP（如 12306 社区 server）→ 高德实时驾车路径（真实距离/过路费）+ 火车/飞机估算 → 纯估算；
 - 配置与降级规则见 `docs/integrations.md`；接口 `GET /integrations/status` 可查当前数据源。
 - 主评测表仍基于本地估算口径，实时 provider 只做了功能/降级测试，不与历史结果混用。
+
+## 全国城市目录与按需数据（2026-11-11）
+
+- `data/cities.json`：**372 个地级市**（34 个省级区域，含港澳台），来源高德行政区划 API；
+- `data/cities_local.json`：本地就绪的 **58 城**（有 POI/酒店/矩阵/本地攻略）；
+- 其余 314 城：首次选中时按需在线抓取高德 POI（6 次请求，约 40 条）与酒店（3 次请求），
+  写回 `data/poi/{adcode}.json` / `data/hotels/{adcode}.json` 后与本地城一致（矩阵回退 haversine）；
+- 覆盖自检 `city_coverage.py` 仍只跑本地 58 城：**58/58 通过**（结果见 `results/city_coverage.md`）；
+- 本地攻略严格限定在 58 城；其余城市 RAG 回退通用指南。

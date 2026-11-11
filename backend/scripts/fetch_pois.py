@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """高德 POI 2.0 抓取 → 标准化 POI 库（支持多城市，城市清单见 data/cities.json）。
 
 产出：
@@ -28,7 +28,7 @@ BACKEND = PROJECT / "backend"
 DATA_DIR = BACKEND / "data"
 POI_DIR = DATA_DIR / "poi"
 RAW_DIR = DATA_DIR / "raw"
-CITIES_FILE = DATA_DIR / "cities.json"
+CITIES_FILE = DATA_DIR / "cities_local.json"
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -327,3 +327,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

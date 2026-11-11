@@ -3,7 +3,10 @@
     <div v-for="(hit, index) in uniqueHits" :key="hit.id ?? index" class="guide-item">
       <div class="guide-text">{{ hit.text.slice(0, 180) }}{{ hit.text.length > 180 ? '…' : '' }}</div>
       <div class="guide-meta">
-        <span v-if="hit.metadata?.platform" class="guide-platform">{{ hit.metadata.platform }}</span>
+        <span v-if="hit.metadata?.platform"
+              :class="['guide-platform', hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']">
+          {{ hit.metadata.platform }}
+        </span>
         <span>{{ hit.metadata?.title || hit.metadata?.source || '攻略' }}</span>
         <span v-if="hit.metadata?.city"> · {{ hit.metadata.city }}</span>
         <span v-if="hit.score != null"> · 相关度 {{ hit.score.toFixed(2) }}</span>
@@ -40,6 +43,8 @@ const uniqueHits = computed(() => {
 .guide-item { padding: 10px 12px; border-radius: 10px; background: #f2f2f7; }
 .guide-text { font-size: 13px; line-height: 1.7; color: #3c3c43; }
 .guide-meta { margin-top: 6px; font-size: 11px; color: var(--ios-subtext); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.guide-platform { background: #ffe8e8; color: #d43f3a; border-radius: 4px; padding: 0 5px; font-weight: 600; }
+.guide-platform { border-radius: 4px; padding: 0 5px; font-weight: 600; }
+.guide-platform--xhs { background: #ffe8e8; color: #d43f3a; }
+.guide-platform--local { background: #e0f2fe; color: #0369a1; }
 .guide-link { color: var(--ios-blue); margin-left: 4px; }
 </style>

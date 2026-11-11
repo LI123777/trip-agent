@@ -58,5 +58,293 @@
   "source_url": "https://www.xiaohongshu.com/discovery/item/691d9701000000001e00930f",
   "title": "上海会惩罚每一个不预约的人",
   "note": "公开笔记摘要整理，非原文"
+ },
+ "local_天津.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "天津本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_石家庄.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "石家庄本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_保定.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "保定本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_太原.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "太原本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_大同.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "大同本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_呼和浩特.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "呼和浩特本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_包头.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "包头本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_沈阳.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "沈阳本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_大连.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "大连本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_长春.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "长春本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_吉林.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "吉林本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_哈尔滨.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "哈尔滨本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_齐齐哈尔.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "齐齐哈尔本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_南京.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "南京本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_苏州.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "苏州本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_宁波.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "宁波本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_合肥.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "合肥本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_黄山.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "黄山本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_福州.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "福州本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_南昌.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "南昌本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_九江.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "九江本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_济南.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "济南本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_郑州.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "郑州本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_武汉.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "武汉本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_宜昌.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "宜昌本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_张家界.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "张家界本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_广州.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "广州本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_深圳.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "深圳本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_南宁.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "南宁本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_海口.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "海口本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_三亚.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "三亚本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_乐山.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "乐山本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_贵阳.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "贵阳本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_遵义.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "遵义本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_昆明.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "昆明本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_拉萨.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "拉萨本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_日喀则.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "日喀则本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_延安.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "延安本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_兰州.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "兰州本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_嘉峪关.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "嘉峪关本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_西宁.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "西宁本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_海东.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "海东本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_银川.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "银川本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_吴忠.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "吴忠本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_乌鲁木齐.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "乌鲁木齐本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_喀什.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "喀什本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_洛阳.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "洛阳本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
+ },
+ "local_桂林.md": {
+  "platform": "本地数据",
+  "source_url": "",
+  "title": "桂林本地攻略",
+  "note": "基于高德 POI 自动整理，非实时信息"
  }
 }

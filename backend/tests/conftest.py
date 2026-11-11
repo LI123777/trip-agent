@@ -9,3 +9,4 @@ os.environ.setdefault("TRAVEL_MCP_CMD", "")
 os.environ.setdefault("HOTEL_MCP_CMD", "")
 os.environ.setdefault("CTRIP_HOTEL_API_URL", "")
 os.environ.setdefault("CTRIP_HOTEL_API_KEY", "")
+os.environ.setdefault("ONLINE_CITY_DATA", "0")  # 单测不触发全国城市的按需在线抓取

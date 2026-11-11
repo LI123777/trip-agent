@@ -12,7 +12,7 @@
 | | `backend/app/tools` | poi_search / travel_time / weather / budget_check（统一 `ToolResult`） |
 | | `backend/app/intake` | 截图 → 结构化请求（V1，待实现） |
 | | `backend/app/rag` | Chroma 检索 + guide_search（D9，待实现） |
-| 数据层 | `backend/data` | 城市目录 `cities.json`、POI JSON（`poi/{adcode}.json`，58 城）、交通矩阵（`matrices/{adcode}.json`）、评测集、fixtures 缓存；SQLite / Redis / Chroma |
+| 数据层 | `backend/data` | 城市目录 `cities.json`（全国 372 城）+ `cities_local.json`（本地 58 城）、POI JSON（`poi/{adcode}.json`）、酒店（`hotels/{adcode}.json`）、交通矩阵、评测集、fixtures 缓存；非本地城市按需在线抓取；SQLite / Redis / Chroma |
 | 评测层 | `backend/app/eval` + `backend/scripts` | Runner、judge、统计、报表、数据/评测脚本 |
 
 ## 生成主链路

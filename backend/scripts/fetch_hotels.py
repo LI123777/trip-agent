@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """高德 POI 酒店名录抓取：按档次查真实酒店名称/评分/地址，供前端选择与费用估算。
 
 产出：
@@ -27,7 +27,7 @@ BACKEND = PROJECT / "backend"
 DATA_DIR = BACKEND / "data"
 HOTEL_DIR = DATA_DIR / "hotels"
 RAW_DIR = DATA_DIR / "raw"
-CITIES_FILE = DATA_DIR / "cities.json"
+CITIES_FILE = DATA_DIR / "cities_local.json"
 
 sys.path.insert(0, str(BACKEND))
 
@@ -199,3 +199,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

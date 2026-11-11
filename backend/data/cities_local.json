@@ -1,0 +1,295 @@
+{
+ "note": "已有本地数据的 58 城（POI/酒店/交通矩阵）",
+ "cities": [
+  {
+   "province": "北京",
+   "city": "北京",
+   "adcode": "110000"
+  },
+  {
+   "province": "天津",
+   "city": "天津",
+   "adcode": "120000"
+  },
+  {
+   "province": "上海",
+   "city": "上海",
+   "adcode": "310000"
+  },
+  {
+   "province": "重庆",
+   "city": "重庆",
+   "adcode": "500000"
+  },
+  {
+   "province": "河北",
+   "city": "石家庄",
+   "adcode": "130100"
+  },
+  {
+   "province": "河北",
+   "city": "保定",
+   "adcode": "130600"
+  },
+  {
+   "province": "山西",
+   "city": "太原",
+   "adcode": "140100"
+  },
+  {
+   "province": "山西",
+   "city": "大同",
+   "adcode": "140200"
+  },
+  {
+   "province": "内蒙古",
+   "city": "呼和浩特",
+   "adcode": "150100"
+  },
+  {
+   "province": "内蒙古",
+   "city": "包头",
+   "adcode": "150200"
+  },
+  {
+   "province": "辽宁",
+   "city": "沈阳",
+   "adcode": "210100"
+  },
+  {
+   "province": "辽宁",
+   "city": "大连",
+   "adcode": "210200"
+  },
+  {
+   "province": "吉林",
+   "city": "长春",
+   "adcode": "220100"
+  },
+  {
+   "province": "吉林",
+   "city": "吉林",
+   "adcode": "220200"
+  },
+  {
+   "province": "黑龙江",
+   "city": "哈尔滨",
+   "adcode": "230100"
+  },
+  {
+   "province": "黑龙江",
+   "city": "齐齐哈尔",
+   "adcode": "230200"
+  },
+  {
+   "province": "江苏",
+   "city": "南京",
+   "adcode": "320100"
+  },
+  {
+   "province": "江苏",
+   "city": "苏州",
+   "adcode": "320500"
+  },
+  {
+   "province": "浙江",
+   "city": "杭州",
+   "adcode": "330100"
+  },
+  {
+   "province": "浙江",
+   "city": "宁波",
+   "adcode": "330200"
+  },
+  {
+   "province": "安徽",
+   "city": "合肥",
+   "adcode": "340100"
+  },
+  {
+   "province": "安徽",
+   "city": "黄山",
+   "adcode": "341000"
+  },
+  {
+   "province": "福建",
+   "city": "福州",
+   "adcode": "350100"
+  },
+  {
+   "province": "福建",
+   "city": "厦门",
+   "adcode": "350200"
+  },
+  {
+   "province": "江西",
+   "city": "南昌",
+   "adcode": "360100"
+  },
+  {
+   "province": "江西",
+   "city": "九江",
+   "adcode": "360400"
+  },
+  {
+   "province": "山东",
+   "city": "济南",
+   "adcode": "370100"
+  },
+  {
+   "province": "山东",
+   "city": "青岛",
+   "adcode": "370200"
+  },
+  {
+   "province": "河南",
+   "city": "郑州",
+   "adcode": "410100"
+  },
+  {
+   "province": "河南",
+   "city": "洛阳",
+   "adcode": "410300"
+  },
+  {
+   "province": "湖北",
+   "city": "武汉",
+   "adcode": "420100"
+  },
+  {
+   "province": "湖北",
+   "city": "宜昌",
+   "adcode": "420500"
+  },
+  {
+   "province": "湖南",
+   "city": "长沙",
+   "adcode": "430100"
+  },
+  {
+   "province": "湖南",
+   "city": "张家界",
+   "adcode": "430800"
+  },
+  {
+   "province": "广东",
+   "city": "广州",
+   "adcode": "440100"
+  },
+  {
+   "province": "广东",
+   "city": "深圳",
+   "adcode": "440300"
+  },
+  {
+   "province": "广西",
+   "city": "南宁",
+   "adcode": "450100"
+  },
+  {
+   "province": "广西",
+   "city": "桂林",
+   "adcode": "450300"
+  },
+  {
+   "province": "海南",
+   "city": "海口",
+   "adcode": "460100"
+  },
+  {
+   "province": "海南",
+   "city": "三亚",
+   "adcode": "460200"
+  },
+  {
+   "province": "四川",
+   "city": "成都",
+   "adcode": "510100"
+  },
+  {
+   "province": "四川",
+   "city": "乐山",
+   "adcode": "511100"
+  },
+  {
+   "province": "贵州",
+   "city": "贵阳",
+   "adcode": "520100"
+  },
+  {
+   "province": "贵州",
+   "city": "遵义",
+   "adcode": "520300"
+  },
+  {
+   "province": "云南",
+   "city": "昆明",
+   "adcode": "530100"
+  },
+  {
+   "province": "云南",
+   "city": "大理",
+   "adcode": "532900"
+  },
+  {
+   "province": "西藏",
+   "city": "拉萨",
+   "adcode": "540100"
+  },
+  {
+   "province": "西藏",
+   "city": "日喀则",
+   "adcode": "540200"
+  },
+  {
+   "province": "陕西",
+   "city": "西安",
+   "adcode": "610100"
+  },
+  {
+   "province": "陕西",
+   "city": "延安",
+   "adcode": "610600"
+  },
+  {
+   "province": "甘肃",
+   "city": "兰州",
+   "adcode": "620100"
+  },
+  {
+   "province": "甘肃",
+   "city": "嘉峪关",
+   "adcode": "620200"
+  },
+  {
+   "province": "青海",
+   "city": "西宁",
+   "adcode": "630100"
+  },
+  {
+   "province": "青海",
+   "city": "海东",
+   "adcode": "630200"
+  },
+  {
+   "province": "宁夏",
+   "city": "银川",
+   "adcode": "640100"
+  },
+  {
+   "province": "宁夏",
+   "city": "吴忠",
+   "adcode": "640300"
+  },
+  {
+   "province": "新疆",
+   "city": "乌鲁木齐",
+   "adcode": "650100"
+  },
+  {
+   "province": "新疆",
+   "city": "喀什",
+   "adcode": "653100"
+  }
+ ]
+}
