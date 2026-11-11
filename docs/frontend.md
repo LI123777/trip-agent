@@ -20,7 +20,7 @@ App.vue（紫色横幅：Trip Planner Demo / 智能旅行助手 / 规划·结果
 │                   每天花费（门票/餐饮/交通/住宿/当日合计表格，城际路费计入第 1 天）
 │                   重点景点明细（每天精选 1 个，卡片）
 │                   每日行程（主要景点/地址/餐饮/住宿/交通/备注，可展开）
-└── History.vue   历史行程卡片：查看 / 删除 / 刷新
+└── History.vue   历史行程卡片：查看 / 单条删除 / 多选+全选批量删除 / 刷新
 ```
 
 通用组件：`SideNav`、`CheckList`、`CostPanel`、`WeatherPanel`、`GuideEvidence`、`DayPlanCard`、
@@ -53,6 +53,7 @@ npm run preview -- --host 127.0.0.1 --port 4173   # /api 代理到 8000
 - `backend/results/ui_home.png`：规划页（紫色横幅、全国城市搜索、酒店选择）
 - `backend/results/ui_result.png`：结果页（左侧导航 + 概览/预算/地图/天气/每天花费/重点景点/每日行程）
 - `backend/results/ui_history.png`：历史页
+
 
 
 

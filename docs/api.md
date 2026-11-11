@@ -1,4 +1,4 @@
-# REST API
+﻿# REST API
 
 Base URL：`http://127.0.0.1:8000`（开发）；Docker Compose 下前端通过 nginx `/api/` 反代。
 交互式文档：启动后端后访问 `/docs`（Swagger UI）。
@@ -11,7 +11,8 @@ Base URL：`http://127.0.0.1:8000`（开发）；Docker Compose 下前端通过 
 | POST | `/trip/generate?engine=g3\|g2\|g2c` | 生成行程；`g3` 默认（CP-SAT，毫秒级、免费），`g2`/`g2c` 走 LLM Agent（较慢、按模型计费） |
 | GET | `/trip/{trip_id}` | 行程详情（request/itinerary/violations/token_usage/duration_ms） |
 | GET | `/trips?page=1&size=20` | 历史列表（SQLite） |
-| DELETE | `/trip/{trip_id}` | 删除历史 |
+| DELETE | `/trip/{trip_id}` | 删除单条历史 |
+| POST | `/trips/batch-delete` | 批量删除历史，body `{"ids":[1,2,3]}`，返回 `{"deleted":2,"not_found":[]}` |
 | GET | `/trip/{trip_id}/export.md` | 导出 Markdown |
 | GET | `/weather?city=北京` | 和风天气 7 日预报（Redis 缓存，不可用自动降级） |
 | GET | `/guides/search?q=故宫预约&city=北京` | RAG 攻略检索（Chroma 向量 + 词法混合） |
@@ -108,3 +109,4 @@ curl.exe http://127.0.0.1:8000/cities
 
 - 开发：`cd frontend && npm install && npm run dev`（Vite `:5173`，`/api` 代理到 `:8000`）
 - 生产：`npm run build` → `dist` 由 nginx 提供，`/api/` 反代到 `backend:8000`
+

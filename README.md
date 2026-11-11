@@ -175,7 +175,7 @@ npm run typecheck
 - **Result**：左侧行程导航 + 右侧卡片网格；行程概览、8 类硬断言校验、**预算明细（门票/酒店/餐饮/交通 + 预估总费用）**、**景点图片（高德 POI 照片，重点景点/地图/每日行程展示）**、
   **酒店卡片（名称/星级/地址/电话/照片/同档备选）**、天气、RAG 攻略引用（小红书来源 + 原文链接）、
   地图（无高德 JS Key 时降级点位列表）、每日行程、Markdown 导出、再规划一版；
-- **History**：历史列表 / 查看 / 删除。
+- **History**：历史列表 / 查看详情 / 单条删除 / **多选+全选批量删除**。
 
 `npm run build` 已验证可产出 `dist/`（Vite 6 + Vue 3 + vue-tsc）；`vite preview` 通过 `/api` 代理到 8000 可全链路联调。
 页面截图见 `backend/results/ui_home.png`、`ui_result.png`、`ui_history.png`，设计说明见 `docs/frontend.md`。
@@ -335,6 +335,7 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
 
 
 

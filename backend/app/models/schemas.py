@@ -87,6 +87,10 @@ class TripSummary(BaseModel):
     created_at: str
 
 
+class TripBatchDeleteRequest(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=200)
+
+
 class RunSummary(BaseModel):
     id: int
     kind: str

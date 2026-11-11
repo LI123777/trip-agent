@@ -53,6 +53,32 @@ def test_generate_trip_and_history_and_export() -> None:
         assert deleted.status_code == 200
 
 
+def test_batch_delete_trips() -> None:
+    with TestClient(app) as client:
+        trip_ids = []
+        for _ in range(2):
+            response = client.post("/trip/generate?engine=g3", json=REQUEST)
+            assert response.status_code == 200, response.text
+            trip_ids.append(response.json()["trip_id"])
+
+        missing_id = max(trip_ids) + 99999
+        response = client.post("/trips/batch-delete", json={"ids": trip_ids + [missing_id]})
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["deleted"] == 2
+        assert payload["not_found"] == [missing_id]
+
+        listing = client.get("/trips?page=1&size=50").json()
+        remaining_ids = {item["id"] for item in listing}
+        assert not (set(trip_ids) & remaining_ids)
+
+
+def test_batch_delete_rejects_empty_ids() -> None:
+    with TestClient(app) as client:
+        response = client.post("/trips/batch-delete", json={"ids": []})
+        assert response.status_code == 422
+
+
 def test_eval_summary_reads_results() -> None:
     with TestClient(app) as client:
         response = client.get("/eval/summary")

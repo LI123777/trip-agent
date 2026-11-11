@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.db.session import SessionLocal
 from app.models.db_models import Trip
@@ -37,6 +37,17 @@ class HistoryService:
                 raise AppError(404, "NOT_FOUND", f"trip {trip_id} not found")
             db.delete(trip)
             db.commit()
+
+    async def delete_many(self, ids: list[int]) -> tuple[int, list[int]]:
+        """批量删除；返回 (实际删除数, 不存在的 id 列表)。"""
+        unique_ids = list(dict.fromkeys(ids))
+        with SessionLocal() as db:
+            existing = set(db.scalars(select(Trip.id).where(Trip.id.in_(unique_ids))).all())
+            if existing:
+                db.execute(delete(Trip).where(Trip.id.in_(existing)))
+                db.commit()
+        not_found = [trip_id for trip_id in unique_ids if trip_id not in existing]
+        return len(existing), not_found
 
 
 def get_history_service() -> HistoryService:
