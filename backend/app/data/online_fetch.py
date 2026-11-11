@@ -148,6 +148,15 @@ def _normalize_poi(poi: dict, city: str, category: str, collected_at: str) -> di
         text = raw.strip()
         if text and text not in tags:
             tags.append(text)
+    photos = []
+    for photo in poi.get("photos") or []:
+        url = str(photo.get("url") or "").strip()
+        if not url:
+            continue
+        if url.startswith("http://"):
+            url = "https://" + url[len("http://"):]
+        photos.append({"url": url, "title": photo.get("title") or ""})
+    photos = photos[:3]
     return {
         "id": f"amap:{poi.get('id', '')}",
         "source": "amap",
@@ -171,6 +180,8 @@ def _normalize_poi(poi: dict, city: str, category: str, collected_at: str) -> di
         "business_area": business.get("business_area") or "",
         "tel": business.get("tel") or "",
         "tags": tags[:8],
+        "photo": (photos[0]["url"] if photos else ""),
+        "photos": photos,
         "assumed_fields": ["duration_min", "ticket_cny", "open", "close"] if open_source == "assumed" else ["duration_min", "ticket_cny"],
         "collected_at": collected_at,
     }
@@ -192,7 +203,7 @@ def fetch_city_pois(city: str, adcode: str) -> list[dict]:
             "city_limit": "true",
             "page_size": PAGE_SIZE,
             "page_num": 1,
-            "show_fields": "business",
+            "show_fields": "business,photos",
         })
         time.sleep(REQUEST_SLEEP)
         if body is None:

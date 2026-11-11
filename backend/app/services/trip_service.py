@@ -49,6 +49,8 @@ def _to_itinerary(itinerary: dict | None, request: TravelRequest, poi_map: dict)
             spot.setdefault("category", poi.get("category") or "")
             spot.setdefault("rating", poi.get("rating"))
             spot.setdefault("tags", (poi.get("tags") or [])[:4])
+            spot.setdefault("photo", poi.get("photo") or "")
+            spot.setdefault("photos", [item.get("url") for item in (poi.get("photos") or []) if item.get("url")][:3])
     breakdown = estimate_cost(request.model_dump(), data, poi_map)
     data["budget_breakdown"] = breakdown
     data["total_cost_cny"] = breakdown["total"]
@@ -134,6 +136,8 @@ class TripService:
                     spot.setdefault("category", poi.get("category"))
                     spot.setdefault("rating", poi.get("rating"))
                     spot.setdefault("tags", (poi.get("tags") or [])[:4])
+                    spot.setdefault("photo", poi.get("photo") or "")
+                    spot.setdefault("photos", [item.get("url") for item in (poi.get("photos") or []) if item.get("url")][:3])
             from app.utils.cost_model import estimate_cost
 
             breakdown = estimate_cost(request, itinerary, poi_map)

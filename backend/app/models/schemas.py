@@ -37,6 +37,8 @@ class Spot(BaseModel):
     category: str = ""
     rating: float | None = None
     tags: list[str] = Field(default_factory=list)
+    photo: str = ""
+    photos: list[str] = Field(default_factory=list)
 
 
 class DayPlan(BaseModel):

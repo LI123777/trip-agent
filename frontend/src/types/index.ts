@@ -31,6 +31,8 @@ export interface Spot {
   category?: string
   rating?: number | null
   tags?: string[]
+  photo?: string
+  photos?: string[]
 }
 
 export interface DayPlan {

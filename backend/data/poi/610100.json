@@ -72,7 +72,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/238a416376a52babe31adf7bd0d76990",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/238a416376a52babe31adf7bd0d76990",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/70ee711d5af99e930000002254870976",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/f1e3385d8e924f7c0000002447946068",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D0VWAX",
@@ -111,7 +127,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/f90b753858943d71771aec94e12fa93c",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/f90b753858943d71771aec94e12fa93c",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/c65cb3c266a4d568b67cf50fb7705af3",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/df918c048942db0e3b1a5ae421f0805e",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D048LX",
@@ -147,7 +179,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/c09b518f33c17363603a346f2e054ff7",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/c09b518f33c17363603a346f2e054ff7",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/42afb749d29921f5a542f2f4f56328ff",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/75390ab15e85dce08953f2949a0d2d28",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D06AOS",
@@ -186,7 +234,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/79db7fd7451da35ee939cb797c8f22e9",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/79db7fd7451da35ee939cb797c8f22e9",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/cf8dfe78fc744751c8df581401c2264b",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/9202d90c717b42509292a1431cdf82fe",
+    "title": "西安博物院"
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D0WP6V",
@@ -225,7 +289,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/f858d7753932ea21d02a7990a5bec413",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/f858d7753932ea21d02a7990a5bec413",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/2e1e31967ad8581b8721203e322980cf",
+    "title": "西安城墙"
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/68757b6cc3e1ab435e83e35150572c94",
+    "title": "西安城墙"
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D06484",
@@ -262,7 +342,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/31b765e59af511398d4be0efcecd1598",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/31b765e59af511398d4be0efcecd1598",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/afc03127a286251c0ab55521d0748d3b",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/be25df6f462800762bb42ca1a897eb59",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D09TAA",
@@ -300,7 +396,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://aos-cdn-image.amap.com/sns/ugccomment/3b525983-7154-4c03-9423-6683ecfef221.jpg",
+  "photos": [
+   {
+    "url": "https://aos-cdn-image.amap.com/sns/ugccomment/3b525983-7154-4c03-9423-6683ecfef221.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/ac2ed4de49dc97fe83bf7b5cd008a38b",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/cae1878a9b386a60d8d0260652544890",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D07CMS",
@@ -339,7 +451,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/6a0ee775f907dbd566bc65d211e8bd07",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/6a0ee775f907dbd566bc65d211e8bd07",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/14b3471974cd21c8f2f867d25ac44c20",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/3af50e24b9969cfe7361485c940e3175",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D03PEX",
@@ -378,7 +506,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/62a12f5596a19455be8bddea89f87bb3",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/62a12f5596a19455be8bddea89f87bb3",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/0cfe4d22d29720d3d7730e1ae0585bd4",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/f2bb35105a79341302aaa0a329b29c25",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFK9RKSF",
@@ -414,7 +558,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/f625c1716ca27511173511a6f0f659f7",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/f625c1716ca27511173511a6f0f659f7",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/7f4f41f764b88ea20000002739240763?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFK9RKSF/comment/20260311-3d14d43e126aa1c0078029aa-75PHShlB51i963YGJdwgLJ.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0K0TAYQHI",
@@ -522,7 +682,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/6fc473886c60010fd7cc7edd927a5ea3",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/6fc473886c60010fd7cc7edd927a5ea3",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/00ceb777f037ab966755004290e732bf",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/ce6b3d32ce98d690aa89f7157ddffb70",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFHJTTVL",
@@ -556,7 +732,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/726e38dfe648235a2d87e237ca3bd99b",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/726e38dfe648235a2d87e237ca3bd99b",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/1f8c07baeb8efd3dd46a79ec6da07542",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/745a88f607752e214fbf8965f915c4ce",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D006F1",
@@ -595,7 +787,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/c1efff5e304ae265cded3a64ac6a4dc5",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/c1efff5e304ae265cded3a64ac6a4dc5",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/2cc4edae8fc5bb6ecd1c43a4c5bc9b4c",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/f1fa58217ba4bdad38ab04959c49d7f5",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D11MRO",
@@ -740,7 +948,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/7fe93a8ea8185c31fb0e79711fa3ad6a",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/7fe93a8ea8185c31fb0e79711fa3ad6a",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/cdb115e63076a8e5ba1069cb09f7eca8",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/2dce6ff53fca0956d562dbe487e30f31",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D12PCJ",
@@ -776,7 +1000,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/0c998dee43c5680b5ae7ce3c9055fc22",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/0c998dee43c5680b5ae7ce3c9055fc22",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/473b8b163d83733528534899896352dd",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D12PCJ/comment/content_media_external_images_media_1000026990_ss__1767599022422_19084706.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D026D8",
@@ -815,7 +1055,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/cf0b424e61f5ab9a7c40c4dd0a410758",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/cf0b424e61f5ab9a7c40c4dd0a410758",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/7490ef39e96d35e0884c3d4eed459991",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/070c97f55be9f9829a77638a3c526785",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0MAZ9FFTN",
@@ -887,7 +1143,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/b7b3dbe6b7b83e34ee31c4565cf9952d",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/b7b3dbe6b7b83e34ee31c4565cf9952d",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/e2dec270869d24290000002255460620?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/a57dbf4d8dde97160000003006474903?type=pic",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFHCVRBS",
@@ -963,7 +1235,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/2360f70b424625c90b901b107a170420",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/2360f70b424625c90b901b107a170420",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/52c05f972d82f4a39528cfdb8a4cb191",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/09286d132e2e52b046c6272aa248610d",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFGIKFK3",
@@ -1034,7 +1322,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/7dedc70adc899c410000004663568100?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/7dedc70adc899c410000004663568100?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/db0873b2b469ba948ac8a36c43282fef",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/ee073b39707749af0000003981336229?type=pic",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFF349EE",
@@ -1179,7 +1483,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/dd4f9f57fdc51b278c87f09d5e7d83ff",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/dd4f9f57fdc51b278c87f09d5e7d83ff",
+    "title": "外景图"
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/47fd6e3d2fcede4c07b3338ac7863aaf",
+    "title": "外景图"
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/e0c7d9c65c3368b394850cda9fe9cb23",
+    "title": "外景图"
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D0VW14",
@@ -1215,7 +1535,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/7e73007aaca3c7bf6d8b2c74996bd172",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/7e73007aaca3c7bf6d8b2c74996bd172",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/eebd82756bfcd4f71ca4073ba95f993d",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D0VW14/comment/DD9D9DCF_964F_41DE_86FA_E95EB4A092A1_L0_001_1280_128_1767489469960_60719171.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFL8TGPB",
@@ -1320,7 +1656,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/1651123d7753fc8944a053803fde8501",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/1651123d7753fc8944a053803fde8501",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/768052999e55dd1e0000003135104729?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/1f7cd4cd4dce8c16132576803be9e121",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0L6991IW2",
@@ -1388,7 +1740,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/7c4b38ab02fd09b10000000730788778?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/7c4b38ab02fd09b10000000730788778?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/13f095253c694af70000002526880543?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0JAZ55KRY/comment/content_media_external_images_media_1000165726_ss__1732160978417_42802467.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D09O8Y",
@@ -1462,7 +1830,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/b8e2ab87ada50a64f4697ca58c527097",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/b8e2ab87ada50a64f4697ca58c527097",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/f46a48e6df9855daa5a3bd9522fb7b77",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/d39d883b57deb9595d36d7f9ccd0e2b8",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0K6Z904L4",
@@ -1531,7 +1915,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://aos-comment.amap.com/B0FFG4PUSY/comment/444b11347fa02cf71b309849bcb2cccd_2048_2048_80.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFG4PUSY/comment/444b11347fa02cf71b309849bcb2cccd_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFG4PUSY/headerImg/28b127dcf52322971f6766bed56fa4fe_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFG4PUSY/comment/37ae335203797649aeb781a051b29cb9_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D0WRTA",
@@ -1569,7 +1969,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/c0c6ad84e859c52ad08083e45e78150c",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/c0c6ad84e859c52ad08083e45e78150c",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/da2e3e996bdbed7d6001bd5dfc133fef",
+    "title": ""
+   },
+   {
+    "url": "https://aos-cdn-image.amap.com/sns/ugccomment/d018217d-4e78-4b97-89d8-7bfbe1f7c9cb.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0KDXZZEHJ",
@@ -1604,7 +2020,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://aos-comment.amap.com/B0KDXZZEHJ/comment/content_media_external_file_1000093264_ss__1767188109634_59745377.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0KDXZZEHJ/comment/content_media_external_file_1000093264_ss__1767188109634_59745377.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/875020e1eae7da2e0000002983800332?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/09c0feeb0762d2810000002751066182?type=pic",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D063YP",
@@ -1639,7 +2071,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/3e0da755a699d94376fb337e7ca463ca",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/3e0da755a699d94376fb337e7ca463ca",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/99eec04c978bfcf1a058a01ff3d841ca",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/1da2e4ba791e822981e2c9f916674361",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D041DK",
@@ -1675,7 +2123,23 @@
    "open",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://aos-comment.amap.com/B001D041DK/comment/content_media_external_images_media_3232422_ss__1734415360760_84191006.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B001D041DK/comment/content_media_external_images_media_3232422_ss__1734415360760_84191006.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D041DK/comment/content_media_external_file_100004636_1747785410203_09605805.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D041DK/comment/content_media_external_images_media_3232442_ss__1734415360761_07021436.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D08ZEU",
@@ -1890,7 +2354,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/80aa4acb5152983d0000002967544398?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/80aa4acb5152983d0000002967544398?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0IDCCBTTS/comment/content_media_external_file_100003528_1758354417027_84658295.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0IDCCBTTS/comment/1C49ED58_8C29_4E8D_93AC_EA78EF8D2C92_L0_001_1279_170_1761650483135_22707224.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D04JH6",
@@ -1926,7 +2406,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://aos-comment.amap.com/B001D04JH6/comment/BA2A053A_B7CA_403F_96C0_420A4D92E56C_L0_001_2016_151_1769135515648_66610043.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B001D04JH6/comment/BA2A053A_B7CA_403F_96C0_420A4D92E56C_L0_001_2016_151_1769135515648_66610043.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/5373464ee126a6e60000003365010273?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/comment/20260225-04837c3438f900d4cd9ba11a-1yDlXkkvoQR8NjQMf2vJzF.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFK6EUXJ",
@@ -1960,7 +2456,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://aos-comment.amap.com/B0FFK6EUXJ/comment/content_media_external_file_41358_1767166664205_22140605.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFK6EUXJ/comment/content_media_external_file_41358_1767166664205_22140605.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFK6EUXJ/comment/content_media_external_file_1000052895_ss__1755398435833_24046671.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFK6EUXJ/comment/57b294bf22187df39ec439a150c60c4b_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFFAEZ6A",
@@ -2065,7 +2577,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/b185218025bc53c00000002723776424?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/b185218025bc53c00000002723776424?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/d8584723a61f22950000002362016224?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFH98EAT/comment/content_media_external_file_1000013377_ss__1765176184630_34001841.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D087A9",
@@ -2100,7 +2628,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/f5621ec8372d923452a228e22c2fb0c9",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/f5621ec8372d923452a228e22c2fb0c9",
+    "title": "外景图"
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D087A9/comment/%5B2025-12-08-09-39-40%5DE917063A-2E7D-4C2F-80C4-719FC78CF92_1765157986936_76254646.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/74b1f061de4199140000002984128707?type=pic",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFGZWSLO",
@@ -2135,7 +2679,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://aos-cdn-image.amap.com/sns/ugccomment/3b682db9-7e3f-482a-beac-24924b7880f6.jpg",
+  "photos": [
+   {
+    "url": "https://aos-cdn-image.amap.com/sns/ugccomment/3b682db9-7e3f-482a-beac-24924b7880f6.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFGZWSLO/comment/9ce58c488e2e856cfdd2ed8f8ea9165b_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFGZWSLO/comment/0dd0a2b0e43de3f297ddb44f4538f1c2_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B001D0VJN7",
@@ -2171,7 +2731,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/3c3980ad06357d042d55da7186a88c28",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/3c3980ad06357d042d55da7186a88c28",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D0VJN7/comment/content_media_external_file_3689_1770727285066_16976001.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B001D0VJN7/comment/content_media_external_file_16889_1762125597493_46735158.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0FFL3JTKJ",
@@ -2243,7 +2819,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/ab29a0f835a9fca20000002751410976?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/ab29a0f835a9fca20000002751410976?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFFZXOVN/comment/E96FCDAC_9CB2_4593_98B4_CCB8B21AA04F_L0_001_2002_1984_1743240426214_74102896.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFFZXOVN/comment/eb314a70c5a651242b575f96eb640ece_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0L3X129QV",
@@ -2314,7 +2906,23 @@
    "duration_min",
    "ticket_cny"
   ],
-  "collected_at": "2026-11-10T10:24:50.538320+00:00"
+  "collected_at": "2026-11-10T10:24:50.538320+00:00",
+  "photo": "https://store.is.autonavi.com/showpic/a4fb034921cca37b0000002854928149?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/a4fb034921cca37b0000002854928149?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/298b0bf3988e07e80000002855018202?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/7e10988d5261770d0000008096112250?type=pic",
+    "title": ""
+   }
+  ],
+  "photo_updated_at": "2026-11-11T08:19:19.883379+00:00"
  },
  {
   "id": "amap:B0LK61MJMX",

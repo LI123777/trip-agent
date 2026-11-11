@@ -18,10 +18,14 @@
         <rect x="30" y="24" width="90" height="48" rx="8" fill="#d8ebcf" opacity="0.8" />
         <rect x="470" y="150" width="100" height="60" rx="10" fill="#d8ebcf" opacity="0.8" />
         <polyline :points="mapGeometry.route" fill="none" stroke="#7a66df" stroke-width="3" stroke-dasharray="6 5" opacity="0.75" />
+        <g v-for="point in mapGeometry.photoPoints" :key="'photo-' + point.key">
+          <rect :x="point.x - 26" :y="point.y - 58" width="52" height="38" rx="8" fill="#fff" stroke="#e8e1ff" stroke-width="1" />
+          <image :href="point.photo" :x="point.x - 23" :y="point.y - 55" width="46" height="32" preserveAspectRatio="xMidYMid slice" style="clip-path: inset(0 round 6px)" />
+        </g>
         <g v-for="point in mapGeometry.points" :key="point.key">
           <circle :cx="point.x" :cy="point.y" r="11" fill="#7a66df" stroke="#fff" stroke-width="3" />
           <text :x="point.x" :y="point.y + 4" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">D{{ point.day }}</text>
-          <text :x="point.x" :y="point.y - 16" text-anchor="middle" font-size="9" fill="#5b4bb8">{{ point.name.slice(0, 8) }}</text>
+          <text v-if="!point.photo" :x="point.x" :y="point.y - 16" text-anchor="middle" font-size="9" fill="#5b4bb8">{{ point.name.slice(0, 8) }}</text>
         </g>
       </svg>
       <div class="map-legend">
@@ -49,6 +53,7 @@ export interface MapPoint {
   lat?: number | null
   lon?: number | null
   rating?: number | null
+  photo?: string
 }
 
 const props = defineProps<{ points: MapPoint[] }>()
@@ -89,10 +94,15 @@ const mapGeometry = computed(() => {
     key: point.key,
     day: point.day,
     name: point.name,
+    photo: point.photo || '',
     x: mapX(point.lon as number),
     y: mapY(point.lat as number),
   }))
-  return { points: mapped, route: mapped.map((point) => `${point.x},${point.y}`).join(' ') }
+  return {
+    points: mapped,
+    photoPoints: mapped.filter((point) => point.photo).slice(0, 6),
+    route: mapped.map((point) => `${point.x},${point.y}`).join(' '),
+  }
 })
 
 function clearMarkers() {
@@ -111,7 +121,12 @@ function render() {
     const marker = new window.AMap.Marker({
       position,
       title: point.name,
-      content: `<div style="padding:2px 8px;border-radius:999px;background:#007aff;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;">D${point.day} ${point.name}</div>`,
+      content: point.photo
+        ? `<div style="background:#fff;padding:3px;border-radius:9px;box-shadow:0 3px 10px rgba(60,40,120,.22);width:72px;">
+             <img src="${point.photo}" alt="" style="width:66px;height:42px;object-fit:cover;border-radius:7px;display:block;" />
+             <div style="font-size:10px;color:#5b4bb8;text-align:center;line-height:1.6;">D${point.day} ${point.name.slice(0, 6)}</div>
+           </div>`
+        : `<div style="padding:2px 8px;border-radius:999px;background:#7a66df;color:#fff;font-size:11px;font-weight:600;white-space:nowrap;">D${point.day} ${point.name}</div>`,
       offset: new window.AMap.Pixel(-20, -12),
     })
     mapInstance.value.add(marker)

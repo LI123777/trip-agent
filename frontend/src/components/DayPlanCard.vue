@@ -15,6 +15,7 @@
         <span class="info-label">主要景点</span>
         <div class="info-value">
           <div v-for="spot in mainSpots" :key="spot.poi_id" class="spot-line">
+            <img v-if="spot.photo" :src="spot.photo" :alt="spot.name" class="spot-thumb" @error="hideThumb" />
             <span class="spot-time">{{ spot.start }}–{{ spot.end }}</span>
             <strong>{{ spot.name }}</strong>
             <span class="spot-tag">{{ categoryLabel(spot.category) }}</span>
@@ -91,6 +92,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 function categoryLabel(category?: string): string {
   return CATEGORY_LABELS[category ?? ''] ?? '景点'
 }
+
+function hideThumb(event: Event) {
+  (event.target as HTMLImageElement).style.display = 'none'
+}
 </script>
 
 <style scoped>
@@ -114,7 +119,8 @@ function categoryLabel(category?: string): string {
 .info-row:last-child { border-bottom: none; }
 .info-label { font-size: 12px; color: var(--ios-subtext); }
 .info-value { font-size: 13px; color: #4b4563; line-height: 1.7; }
-.spot-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.spot-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spot-thumb { width: 46px; height: 34px; object-fit: cover; border-radius: 7px; border: 1px solid #eee9ff; flex-shrink: 0; }
 .spot-line + .spot-line { margin-top: 2px; }
 .spot-time { font-size: 12px; color: var(--violet-500); font-variant-numeric: tabular-nums; }
 .spot-tag { font-size: 10px; color: #7563d8; background: #f1edff; border-radius: 4px; padding: 0 5px; }

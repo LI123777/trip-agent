@@ -126,7 +126,8 @@
           <div class="highlight-grid">
             <article v-for="item in highlights" :key="item.day" class="highlight-card">
               <div class="highlight-photo" :style="{ background: item.gradient }">
-                <span class="photo-emoji">{{ item.emoji }}</span>
+                <img v-if="item.photo" :src="item.photo" :alt="item.name" class="highlight-img" @error="hideImage" />
+                <span v-else class="photo-emoji">{{ item.emoji }}</span>
                 <span class="photo-day">第{{ item.day }}天</span>
               </div>
               <div class="highlight-body">
@@ -242,7 +243,7 @@ const mapPoints = computed<MapPoint[]>(() => {
   for (const day of trip.value?.itinerary.days ?? []) {
     for (const spot of day.spots) {
       if (spot.category === 'food') continue
-      points.push({ key: `${day.day}-${spot.poi_id}`, day: day.day, name: spot.name, lat: spot.lat, lon: spot.lon, rating: spot.rating })
+      points.push({ key: `${day.day}-${spot.poi_id}`, day: day.day, name: spot.name, lat: spot.lat, lon: spot.lon, rating: spot.rating, photo: spot.photo })
     }
   }
   return points
@@ -288,6 +289,7 @@ function highlightForDay(day: DayPlan) {
     address: spot.address || '地址待补充',
     rating: spot.rating,
     ticket: spot.ticket_cny,
+    photo: spot.photo || '',
     categoryLabel: info.label,
     emoji: info.emoji,
     gradient: info.gradient,
@@ -314,6 +316,18 @@ function saveTrip() {
 
 function printPdf() {
   window.print()
+}
+
+function hideImage(event: Event) {
+  const image = event.target as HTMLImageElement
+  image.style.display = 'none'
+  const parent = image.parentElement
+  if (parent) {
+    const fallback = document.createElement('span')
+    fallback.className = 'photo-emoji'
+    fallback.textContent = '🏞️'
+    parent.appendChild(fallback)
+  }
 }
 
 async function load() {
@@ -396,7 +410,8 @@ onMounted(load)
 .table-note { margin: 8px 0 0; font-size: 11px; color: #9a92b5; }
 .highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .highlight-card { border: 1px solid #f0ecff; border-radius: 12px; overflow: hidden; background: #fff; }
-.highlight-photo { height: 96px; display: flex; align-items: center; justify-content: center; position: relative; }
+.highlight-photo { height: 150px; position: relative; overflow: hidden; }
+.highlight-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .photo-emoji { font-size: 34px; filter: drop-shadow(0 4px 8px rgba(40, 20, 90, 0.25)); }
 .photo-day { position: absolute; top: 8px; left: 8px; font-size: 11px; color: #fff; background: rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 2px 8px; }
 .highlight-body { padding: 10px 12px; }
