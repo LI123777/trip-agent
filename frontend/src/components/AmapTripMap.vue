@@ -2,7 +2,32 @@
   <div class="trip-map">
     <div v-if="mapReady" ref="mapContainer" class="trip-map__canvas"></div>
     <div v-else class="trip-map__fallback">
-      <div class="fallback-title">行程点位</div>
+      <svg v-if="mapGeometry" class="fake-map" viewBox="0 0 600 240" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#eef5e9" />
+            <stop offset="55%" stop-color="#e7f0f8" />
+            <stop offset="100%" stop-color="#f3edff" />
+          </linearGradient>
+        </defs>
+        <rect width="600" height="240" fill="url(#mapBg)" rx="12" />
+        <path d="M-20 170 C120 140 190 205 320 170 S540 120 620 150" fill="none" stroke="#c7e3f5" stroke-width="16" opacity="0.8" />
+        <path d="M40 240 C110 170 140 120 230 40" fill="none" stroke="#ffffff" stroke-width="9" opacity="0.9" />
+        <path d="M320 240 C340 170 420 130 590 70" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.9" />
+        <path d="M0 80 C120 90 250 60 380 90 S520 130 620 105" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.8" />
+        <rect x="30" y="24" width="90" height="48" rx="8" fill="#d8ebcf" opacity="0.8" />
+        <rect x="470" y="150" width="100" height="60" rx="10" fill="#d8ebcf" opacity="0.8" />
+        <polyline :points="mapGeometry.route" fill="none" stroke="#7a66df" stroke-width="3" stroke-dasharray="6 5" opacity="0.75" />
+        <g v-for="point in mapGeometry.points" :key="point.key">
+          <circle :cx="point.x" :cy="point.y" r="11" fill="#7a66df" stroke="#fff" stroke-width="3" />
+          <text :x="point.x" :y="point.y + 4" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">D{{ point.day }}</text>
+          <text :x="point.x" :y="point.y - 16" text-anchor="middle" font-size="9" fill="#5b4bb8">{{ point.name.slice(0, 8) }}</text>
+        </g>
+      </svg>
+      <div class="map-legend">
+        <span>共 {{ points.length }} 个点位</span>
+        <span>示意图 · 配置 VITE_AMAP_JS_KEY 可显示真实地图</span>
+      </div>
       <div class="fallback-grid">
         <div v-for="point in points" :key="point.key" class="fallback-item">
           <span class="fallback-day">D{{ point.day }}</span>
@@ -10,7 +35,6 @@
           <span class="fallback-score" v-if="point.rating">⭐ {{ point.rating }}</span>
         </div>
       </div>
-      <p class="ios-muted" style="margin: 12px 0 0">{{ fallbackHint }}</p>
     </div>
   </div>
 </template>
@@ -43,6 +67,33 @@ const fallbackHint = ref('未配置 VITE_AMAP_JS_KEY（高德 JS API Key），�
 const validPoints = computed(() =>
   props.points.filter((point) => typeof point.lat === 'number' && typeof point.lon === 'number'),
 )
+
+const mapGeometry = computed(() => {
+  const points = validPoints.value
+  if (!points.length) return null
+  const lats = points.map((point) => point.lat as number)
+  const lons = points.map((point) => point.lon as number)
+  const minLat = Math.min(...lats)
+  const maxLat = Math.max(...lats)
+  const minLon = Math.min(...lons)
+  const maxLon = Math.max(...lons)
+  const mapX = (lon: number) => {
+    if (maxLon === minLon) return 300
+    return 40 + ((lon - minLon) / (maxLon - minLon)) * 520
+  }
+  const mapY = (lat: number) => {
+    if (maxLat === minLat) return 120
+    return 200 - ((lat - minLat) / (maxLat - minLat)) * 160
+  }
+  const mapped = points.map((point) => ({
+    key: point.key,
+    day: point.day,
+    name: point.name,
+    x: mapX(point.lon as number),
+    y: mapY(point.lat as number),
+  }))
+  return { points: mapped, route: mapped.map((point) => `${point.x},${point.y}`).join(' ') }
+})
 
 function clearMarkers() {
   if (!mapInstance.value) return
@@ -111,9 +162,11 @@ onBeforeUnmount(() => { mapInstance.value?.destroy?.(); mapInstance.value = null
 <style scoped>
 .trip-map { min-height: 260px; }
 .trip-map__canvas { width: 100%; height: 320px; border-radius: 10px; overflow: hidden; }
+.fake-map { width: 100%; height: 240px; border-radius: 12px; display: block; border: 1px solid #eee9ff; }
+.map-legend { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 2px; font-size: 11px; color: var(--ios-subtext); }
 .trip-map__fallback {
-  padding: 14px; border-radius: 10px;
-  background: linear-gradient(135deg, rgba(129, 179, 255, 0.16), rgba(137, 108, 230, 0.12));
+  padding: 6px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(129, 179, 255, 0.10), rgba(137, 108, 230, 0.08));
 }
 .fallback-title { font-size: 13px; font-weight: 600; color: #3c3c43; margin-bottom: 10px; }
 .fallback-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }

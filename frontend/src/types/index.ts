@@ -25,6 +25,7 @@ export interface Spot {
   end: string
   ticket_cny: number
   duration_min: number
+  address?: string
   lat?: number | null
   lon?: number | null
   category?: string

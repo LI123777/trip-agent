@@ -1,20 +1,49 @@
 <template>
   <details class="day-card" :open="day.day === 1">
-    <summary class="day-card__head">
-      <span>第 {{ day.day }} 天</span>
-      <span class="ios-muted">{{ day.spots.length }} 个景点 · 门票 ¥{{ ticketTotal }}</span>
-    </summary>
-    <div class="day-card__body">
-      <div v-for="spot in day.spots" :key="spot.poi_id" class="spot-row">
-        <span class="spot-time">{{ spot.start }} – {{ spot.end }}</span>
-        <span class="spot-name">{{ spot.name }}</span>
-        <span class="spot-meta">
-          {{ categoryLabel(spot.category) }}
-          <template v-if="spot.rating"> · ⭐ {{ spot.rating }}</template>
-          · ¥{{ spot.ticket_cny }}
-        </span>
+    <summary class="day-head">
+      <div class="day-head__title">
+        <span class="day-index">第 {{ day.day }} 天</span>
+        <span class="day-theme">{{ theme }}</span>
       </div>
-      <div v-if="day.spots.length === 0" class="ios-muted">当天暂无安排</div>
+      <div class="day-head__meta">
+        <span>{{ day.spots.length }} 个景点 · 门票 ¥{{ ticketTotal }}</span>
+        <span class="day-toggle">展开 / 收起 ▾</span>
+      </div>
+    </summary>
+    <div class="day-body">
+      <div class="info-row">
+        <span class="info-label">主要景点</span>
+        <div class="info-value">
+          <div v-for="spot in day.spots" :key="spot.poi_id" class="spot-line">
+            <span class="spot-time">{{ spot.start }}–{{ spot.end }}</span>
+            <strong>{{ spot.name }}</strong>
+            <span class="spot-tag">{{ categoryLabel(spot.category) }}</span>
+            <span v-if="spot.rating" class="spot-rating">⭐{{ spot.rating }}</span>
+            <span class="spot-ticket">¥{{ spot.ticket_cny }}</span>
+          </div>
+          <div v-if="day.spots.length === 0" class="ios-muted">当天暂无安排</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">景点地址</span>
+        <div class="info-value">{{ addresses }}</div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">餐饮建议</span>
+        <div class="info-value">{{ foodText }}</div>
+      </div>
+      <div v-if="hotelName && isOvernight" class="info-row">
+        <span class="info-label">住宿安排</span>
+        <div class="info-value">{{ hotelName }}<span v-if="hotelLevel">（{{ hotelLevel }}）</span></div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">交通信息</span>
+        <div class="info-value">市内交通估算约 ¥{{ localTransportPerDay }}/天；城际路费见预算明细</div>
+      </div>
+      <div class="info-row">
+        <span class="info-label">备注</span>
+        <div class="info-value">共 {{ day.spots.length }} 个景点，门票 ¥{{ ticketTotal }}；建议出发前确认开放时间与预约要求。</div>
+      </div>
     </div>
   </details>
 </template>
@@ -23,33 +52,73 @@
 import { computed } from 'vue'
 import type { DayPlan } from '../types'
 
-const props = defineProps<{ day: DayPlan }>()
+const props = defineProps<{
+  day: DayPlan
+  hotelName?: string
+  hotelLevel?: string
+  localTransportPerDay?: number
+  totalDays?: number
+}>()
 
 const ticketTotal = computed(() => props.day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))
+const addresses = computed(() => {
+  const unique = Array.from(new Set(props.day.spots.map((spot) => spot.address).filter(Boolean)))
+  return unique.length ? unique.join('；') : '地址待补充'
+})
+const foodSpots = computed(() => props.day.spots.filter((spot) => spot.category === 'food'))
+const foodText = computed(() => {
+  if (foodSpots.value.length) return foodSpots.value.map((spot) => spot.name).join('、')
+  return '建议在景点周边品尝本地特色（可回规划页添加「美食」偏好）'
+})
+const theme = computed(() => {
+  const categories = props.day.spots.map((spot) => spot.category)
+  if (categories.includes('museum') || categories.includes('attraction')) return '历史人文'
+  if (categories.includes('park') || categories.includes('nature')) return '自然休闲'
+  if (categories.includes('food')) return '美食漫游'
+  if (categories.includes('art')) return '艺术展览'
+  if (categories.includes('night')) return '夜景漫步'
+  return '城市漫游'
+})
+const localTransportPerDay = computed(() => props.localTransportPerDay ?? 0)
+const isOvernight = computed(() => props.totalDays == null || props.day.day < props.totalDays)
 
 const CATEGORY_LABELS: Record<string, string> = {
   attraction: '景点', museum: '博物馆', park: '公园', food: '美食', art: '艺术', night: '夜景',
 }
-
 function categoryLabel(category?: string): string {
   return CATEGORY_LABELS[category ?? ''] ?? '景点'
 }
 </script>
 
 <style scoped>
-.day-card { border: 0.5px solid var(--ios-border); border-radius: 10px; overflow: hidden; background: #fff; }
-.day-card__head {
-  display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
-  background: #f2f2f7; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+.day-card { border: 1px solid #f0ecff; border-radius: 12px; overflow: hidden; background: #fff; }
+.day-card + .day-card { margin-top: 10px; }
+.day-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 14px; background: #faf9ff; cursor: pointer; list-style: none;
 }
-.day-card__head::-webkit-details-marker { display: none; }
-.day-card__body { display: grid; gap: 10px; padding: 14px; border-top: 0.5px solid var(--ios-border); }
-.spot-row { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; font-size: 14px; }
-.spot-time { color: var(--ios-blue); font-variant-numeric: tabular-nums; }
-.spot-name { font-weight: 500; }
-.spot-meta { grid-column: 2; font-size: 12px; color: var(--ios-subtext); }
+.day-head::-webkit-details-marker { display: none; }
+.day-head__title { display: flex; align-items: center; gap: 10px; }
+.day-index {
+  background: linear-gradient(135deg, #8f7ee9, #7763d9); color: #fff; border-radius: 7px;
+  padding: 3px 10px; font-size: 12px; font-weight: 600;
+}
+.day-theme { font-size: 14px; font-weight: 600; color: var(--violet-900); }
+.day-head__meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--ios-subtext); }
+.day-toggle { color: var(--violet-500); }
+.day-body { display: grid; gap: 0; padding: 4px 14px 10px; }
+.info-row { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #f1edff; }
+.info-row:last-child { border-bottom: none; }
+.info-label { font-size: 12px; color: var(--ios-subtext); }
+.info-value { font-size: 13px; color: #4b4563; line-height: 1.7; }
+.spot-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.spot-line + .spot-line { margin-top: 2px; }
+.spot-time { font-size: 12px; color: var(--violet-500); font-variant-numeric: tabular-nums; }
+.spot-tag { font-size: 10px; color: #7563d8; background: #f1edff; border-radius: 4px; padding: 0 5px; }
+.spot-rating { font-size: 11px; color: var(--ios-orange); }
+.spot-ticket { font-size: 11px; color: var(--ios-subtext); }
 @media (max-width: 640px) {
-  .spot-row { grid-template-columns: 1fr; }
-  .spot-meta { grid-column: 1; }
+  .info-row { grid-template-columns: 1fr; gap: 2px; }
+  .day-head { flex-direction: column; align-items: flex-start; }
 }
 </style>

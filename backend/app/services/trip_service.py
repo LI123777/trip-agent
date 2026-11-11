@@ -45,6 +45,10 @@ def _to_itinerary(itinerary: dict | None, request: TravelRequest, poi_map: dict)
             poi = poi_map.get(spot.get("poi_id"), {})
             spot.setdefault("ticket_cny", float(poi.get("ticket_cny") or 0))
             spot.setdefault("duration_min", int(poi.get("duration_min") or 90))
+            spot.setdefault("address", poi.get("address") or "")
+            spot.setdefault("category", poi.get("category") or "")
+            spot.setdefault("rating", poi.get("rating"))
+            spot.setdefault("tags", (poi.get("tags") or [])[:4])
     breakdown = estimate_cost(request.model_dump(), data, poi_map)
     data["budget_breakdown"] = breakdown
     data["total_cost_cny"] = breakdown["total"]
@@ -126,6 +130,7 @@ class TripService:
                     poi = poi_map.get(spot.get("poi_id"), {})
                     spot.setdefault("lat", poi.get("lat"))
                     spot.setdefault("lon", poi.get("lon"))
+                    spot.setdefault("address", poi.get("address") or "")
                     spot.setdefault("category", poi.get("category"))
                     spot.setdefault("rating", poi.get("rating"))
                     spot.setdefault("tags", (poi.get("tags") or [])[:4])

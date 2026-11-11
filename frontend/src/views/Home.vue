@@ -311,8 +311,10 @@ async function submit() {
   loading.value = true
   try {
     const response = await generateTrip(buildRequest(), engine.value)
-    if (response.trip_id) router.push(`/result/${response.trip_id}`)
-    else error.value = '生成成功但未返回 trip_id'
+    if (response.trip_id) {
+      localStorage.setItem('last_trip_id', String(response.trip_id))
+      router.push(`/result/${response.trip_id}`)
+    } else error.value = '生成成功但未返回 trip_id'
   } catch (err) {
     error.value = toApiError(err).message
   } finally {

@@ -1,11 +1,11 @@
 <template>
   <section class="history-page">
-    <div class="ios-card history-header">
-      <div>
-        <h2 class="history-title">历史行程</h2>
-        <p class="ios-muted">已保存到 SQLite 的行程记录</p>
+    <div class="ios-card">
+      <div class="ios-card__header">
+        <span>📚 历史行程</span>
+        <button class="ios-btn ios-btn--ghost ios-btn--sm" :disabled="loading" @click="load">{{ loading ? '加载中...' : '刷新' }}</button>
       </div>
-      <button class="ios-btn ios-btn--ghost ios-btn--sm" :disabled="loading" @click="load">{{ loading ? '加载中...' : '刷新' }}</button>
+      <p class="ios-muted" style="margin: 0">已保存到 SQLite 的行程记录</p>
     </div>
 
     <div v-if="loading" class="ios-card ios-empty">正在加载...</div>

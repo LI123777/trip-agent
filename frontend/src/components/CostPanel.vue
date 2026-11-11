@@ -1,72 +1,54 @@
 <template>
-  <div class="cost-wrap">
-    <div class="cost-grid">
-      <div class="cost-item">
-        <span class="cost-label">门票</span>
-        <span class="cost-value">¥{{ breakdown.tickets }}</span>
+  <div class="budget-wrap">
+    <div class="budget-grid">
+      <div class="budget-item">
+        <span class="budget-icon">🎫</span>
+        <div>
+          <span class="budget-label">景点门票</span>
+          <strong class="budget-value">¥{{ breakdown.tickets }}</strong>
+        </div>
       </div>
-      <div class="cost-item">
-        <span class="cost-label">
-          酒店（{{ breakdown.hotel_name || breakdown.hotel_level }} × {{ breakdown.hotel_nights }} 晚）
-          <span v-if="breakdown.hotel_source_label" :class="['source-tag', sourceClass(breakdown.hotel_source)]">
-            {{ breakdown.hotel_source_label }}
-          </span>
-        </span>
-        <span class="cost-value">¥{{ breakdown.hotel }}</span>
-        <span v-if="cheapestHotel" class="cost-sub">{{ cheapestHotel }}</span>
+      <div class="budget-item">
+        <span class="budget-icon">🏨</span>
+        <div>
+          <span class="budget-label">酒店住宿</span>
+          <strong class="budget-value">¥{{ breakdown.hotel }}</strong>
+          <span v-if="breakdown.hotel_source_label" class="budget-source">{{ breakdown.hotel_source_label }}</span>
+        </div>
       </div>
-      <div class="cost-item">
-        <span class="cost-label">餐饮</span>
-        <span class="cost-value">¥{{ breakdown.meals }}</span>
+      <div class="budget-item">
+        <span class="budget-icon">🍜</span>
+        <div>
+          <span class="budget-label">餐饮费用</span>
+          <strong class="budget-value">¥{{ breakdown.meals }}</strong>
+        </div>
       </div>
-      <div class="cost-item">
-        <span class="cost-label">市内交通</span>
-        <span class="cost-value">¥{{ breakdown.local_transport }}</span>
-      </div>
-      <div class="cost-item">
-        <span class="cost-label">
-          城际路费（{{ breakdown.intercity_mode }}）
-          <span v-if="breakdown.intercity_source_label" :class="['source-tag', sourceClass(breakdown.intercity_source)]">
-            {{ breakdown.intercity_source_label }}
-          </span>
-        </span>
-        <span class="cost-value">¥{{ breakdown.intercity_transport }}</span>
-        <span v-if="roadNote" class="cost-sub">{{ roadNote }}</span>
-      </div>
-      <div class="cost-item cost-item--total">
-        <span class="cost-label">合计</span>
-        <span class="cost-value">¥{{ breakdown.total }}</span>
-      </div>
-      <div class="cost-item">
-        <span class="cost-label">预算</span>
-        <span class="cost-value">{{ breakdown.budget_cny ? `¥${breakdown.budget_cny}` : '未设置' }}</span>
-      </div>
-      <div class="cost-item">
-        <span class="cost-label">预算余量</span>
-        <span :class="['cost-value', breakdown.within_budget ? 'cost-value--ok' : 'cost-value--over']">
-          {{ breakdown.budget_cny ? `¥${remaining}` : '-' }}
-        </span>
+      <div class="budget-item">
+        <span class="budget-icon">🚄</span>
+        <div>
+          <span class="budget-label">交通费用</span>
+          <strong class="budget-value">¥{{ transportTotal }}</strong>
+          <span v-if="breakdown.intercity_source_label" class="budget-source">{{ breakdown.intercity_source_label }}</span>
+        </div>
       </div>
     </div>
-    <div v-if="breakdown.budget_cny" class="budget-bar-wrap">
-      <div class="budget-bar">
-        <div :class="['budget-bar__fill', breakdown.within_budget ? 'budget-bar__fill--ok' : 'budget-bar__fill--over']"
-             :style="{ width: budgetPercent + '%' }"></div>
-      </div>
-      <div class="budget-bar-labels">
-        <span>已用 {{ budgetPercent }}%</span>
-        <span>{{ breakdown.within_budget ? `还可花 ¥${Math.max(remaining, 0)}` : `超预算 ¥${Math.abs(remaining)}` }}</span>
-      </div>
+
+    <div class="budget-total">
+      <span>预估总费用</span>
+      <strong>¥{{ breakdown.total }}</strong>
     </div>
-    <p class="cost-note">
-      {{ breakdown.hotel_note || breakdown.assumptions?.hotel }}；{{ breakdown.intercity_note || breakdown.assumptions?.intercity }}
-    </p>
-    <div class="cost-meta">
-      <span>生成耗时 {{ durationMs }}ms</span>
-      <span>LLM tokens {{ tokenUsage.total_tokens }}</span>
-      <span>LLM 成本 ¥{{ costCny.toFixed(4) }}</span>
+
+    <div class="budget-foot">
+      <span>预算：{{ breakdown.budget_cny ? `¥${breakdown.budget_cny}` : '未设置' }}</span>
+      <span v-if="breakdown.budget_cny" :class="breakdown.within_budget ? 'budget-ok' : 'budget-over'">
+        {{ breakdown.within_budget ? `余量 ¥${Math.max(remaining, 0)}` : `超预算 ¥${Math.abs(remaining)}` }}
+      </span>
       <span>同行 {{ breakdown.travelers }} 人</span>
     </div>
+    <p class="budget-note">
+      <strong v-if="breakdown.hotel_name">{{ breakdown.hotel_name }}</strong>
+      {{ breakdown.hotel_name ? ' · ' : '' }}{{ breakdown.hotel_note }}{{ breakdown.intercity_note ? '；' + breakdown.intercity_note : '' }}
+    </p>
   </div>
 </template>
 
@@ -77,9 +59,9 @@ import type { BudgetBreakdown, Itinerary, TravelRequest } from '../types'
 const props = defineProps<{
   itinerary: Itinerary
   request: TravelRequest
-  durationMs: number
-  costCny: number
-  tokenUsage: { total_tokens: number }
+  durationMs?: number
+  costCny?: number
+  tokenUsage?: { total_tokens: number }
 }>()
 
 const fallback: BudgetBreakdown = {
@@ -99,57 +81,33 @@ const fallback: BudgetBreakdown = {
 }
 const breakdown = computed<BudgetBreakdown>(() => props.itinerary.budget_breakdown ?? fallback)
 const remaining = computed(() => (breakdown.value.budget_cny ?? 0) - breakdown.value.total)
-const budgetPercent = computed(() => {
-  const budget = breakdown.value.budget_cny ?? 0
-  if (!budget) return 0
-  return Math.min(100, Math.round((breakdown.value.total / budget) * 100))
-})
-const cheapestHotel = computed(() => {
-  const options = breakdown.value.hotel_options ?? []
-  if (!options.length) return ''
-  const chosen = options.find((item) => item.level === breakdown.value.hotel_level) ?? options[0]
-  return chosen.name ? `${chosen.name}${chosen.price_per_night ? ` · ¥${chosen.price_per_night}/晚` : ''}` : ''
-})
-const roadNote = computed(() => {
-  const reference = breakdown.value.intercity_reference ?? {}
-  const distance = reference.road_distance_km
-  const tolls = reference.road_tolls_cny
-  if (distance == null && tolls == null) return ''
-  return [distance != null ? `高德路径 ${distance}km` : '', tolls != null ? `过路费 ¥${tolls}` : '']
-    .filter(Boolean)
-    .join(' · ')
-})
-
-function sourceClass(source?: string): string {
-  if (source === 'ctrip_api') return 'source-tag--live'
-  if (source === 'mcp') return 'source-tag--mcp'
-  if (source === 'amap_route') return 'source-tag--amap'
-  return 'source-tag--estimate'
-}
+const transportTotal = computed(() => (breakdown.value.intercity_transport || 0) + (breakdown.value.local_transport || 0))
 </script>
 
 <style scoped>
-.cost-wrap { display: grid; gap: 10px; }
-.budget-bar-wrap { display: grid; gap: 4px; }
-.budget-bar { height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
-.budget-bar__fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-.budget-bar__fill--ok { background: linear-gradient(90deg, #34c759, #16a34a); }
-.budget-bar__fill--over { background: linear-gradient(90deg, #ff9500, #ff3b30); }
-.budget-bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ios-subtext); }
-.cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.cost-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: #f2f2f7; }
-.cost-item--total { background: #e8f0ff; }
-.cost-label { font-size: 12px; color: var(--ios-subtext); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.cost-value { font-size: 16px; font-weight: 700; color: var(--ios-text); }
-.cost-item--total .cost-value { color: var(--ios-blue); }
-.cost-value--ok { color: var(--ios-green); }
-.cost-value--over { color: var(--ios-red); }
-.cost-sub { font-size: 10px; color: var(--ios-subtext); line-height: 1.4; }
-.cost-note { margin: 0; font-size: 11px; line-height: 1.6; color: var(--ios-subtext); }
-.cost-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: var(--ios-subtext); }
-.source-tag { font-size: 10px; border-radius: 4px; padding: 0 5px; font-weight: 500; }
-.source-tag--live { background: #d1fae5; color: #065f46; }
-.source-tag--mcp { background: #e0e7ff; color: #3730a3; }
-.source-tag--amap { background: #dbeafe; color: #1d4ed8; }
-.source-tag--estimate { background: #f3f4f6; color: #6b7280; }
+.budget-wrap { display: grid; gap: 12px; }
+.budget-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.budget-item {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px;
+  background: #faf9ff; border: 1px solid #f0ecff; border-radius: 12px;
+}
+.budget-icon { font-size: 20px; line-height: 1; }
+.budget-label { display: block; font-size: 12px; color: var(--ios-subtext); margin-bottom: 4px; }
+.budget-value { display: block; font-size: 20px; font-weight: 700; color: var(--violet-700); }
+.budget-source { display: block; font-size: 10px; color: #a49bc4; margin-top: 3px; }
+.budget-total {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px; border-radius: 12px; color: #fff;
+  background: linear-gradient(135deg, #8f7ee9, #6e5ad9);
+  box-shadow: 0 6px 16px rgba(110, 90, 217, 0.24);
+}
+.budget-total span { font-size: 14px; }
+.budget-total strong { font-size: 24px; letter-spacing: 1px; }
+.budget-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: var(--ios-subtext); }
+.budget-ok { color: var(--ios-green); }
+.budget-over { color: var(--ios-red); }
+.budget-note { margin: 0; font-size: 11px; line-height: 1.6; color: #a49bc4; }
+@media (max-width: 520px) {
+  .budget-grid { grid-template-columns: 1fr; }
+}
 </style>

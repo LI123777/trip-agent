@@ -33,6 +33,10 @@ class Spot(BaseModel):
     end: str = ""
     ticket_cny: float = 0
     duration_min: int = 0
+    address: str = ""
+    category: str = ""
+    rating: float | None = None
+    tags: list[str] = Field(default_factory=list)
 
 
 class DayPlan(BaseModel):
