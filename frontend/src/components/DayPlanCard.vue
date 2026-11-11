@@ -6,7 +6,7 @@
         <span class="day-theme">{{ theme }}</span>
       </div>
       <div class="day-head__meta">
-        <span>{{ day.spots.length }} 个景点 · 门票 ¥{{ ticketTotal }}</span>
+        <span>{{ mainSpots.length }} 个景点 · 门票 ¥{{ ticketTotal }}</span>
         <span class="day-toggle">展开 / 收起 ▾</span>
       </div>
     </summary>
@@ -14,14 +14,14 @@
       <div class="info-row">
         <span class="info-label">主要景点</span>
         <div class="info-value">
-          <div v-for="spot in day.spots" :key="spot.poi_id" class="spot-line">
+          <div v-for="spot in mainSpots" :key="spot.poi_id" class="spot-line">
             <span class="spot-time">{{ spot.start }}–{{ spot.end }}</span>
             <strong>{{ spot.name }}</strong>
             <span class="spot-tag">{{ categoryLabel(spot.category) }}</span>
             <span v-if="spot.rating" class="spot-rating">⭐{{ spot.rating }}</span>
             <span class="spot-ticket">¥{{ spot.ticket_cny }}</span>
           </div>
-          <div v-if="day.spots.length === 0" class="ios-muted">当天暂无安排</div>
+          <div v-if="mainSpots.length === 0" class="ios-muted">当天暂无景点安排</div>
         </div>
       </div>
       <div class="info-row">
@@ -30,7 +30,13 @@
       </div>
       <div class="info-row">
         <span class="info-label">餐饮建议</span>
-        <div class="info-value">{{ foodText }}</div>
+        <div class="info-value">
+          <div v-for="spot in foodSpots" :key="spot.poi_id" class="food-line">
+            <strong>{{ spot.name }}</strong>
+            <span v-if="spot.address" class="food-address">（{{ spot.address }}）</span>
+          </div>
+          <div v-if="foodSpots.length === 0">建议在景点周边品尝本地特色（可回规划页添加「美食」偏好）</div>
+        </div>
       </div>
       <div v-if="hotelName && isOvernight" class="info-row">
         <span class="info-label">住宿安排</span>
@@ -42,7 +48,7 @@
       </div>
       <div class="info-row">
         <span class="info-label">备注</span>
-        <div class="info-value">共 {{ day.spots.length }} 个景点，门票 ¥{{ ticketTotal }}；建议出发前确认开放时间与预约要求。</div>
+        <div class="info-value">共 {{ mainSpots.length }} 个景点，门票 ¥{{ ticketTotal }}；美食推荐见上方「餐饮建议」。出发前建议确认开放时间与预约要求。</div>
       </div>
     </div>
   </details>
@@ -61,17 +67,14 @@ const props = defineProps<{
 }>()
 
 const ticketTotal = computed(() => props.day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))
+const mainSpots = computed(() => props.day.spots.filter((spot) => spot.category !== 'food'))
+const foodSpots = computed(() => props.day.spots.filter((spot) => spot.category === 'food'))
 const addresses = computed(() => {
-  const unique = Array.from(new Set(props.day.spots.map((spot) => spot.address).filter(Boolean)))
+  const unique = Array.from(new Set(mainSpots.value.map((spot) => spot.address).filter(Boolean)))
   return unique.length ? unique.join('；') : '地址待补充'
 })
-const foodSpots = computed(() => props.day.spots.filter((spot) => spot.category === 'food'))
-const foodText = computed(() => {
-  if (foodSpots.value.length) return foodSpots.value.map((spot) => spot.name).join('、')
-  return '建议在景点周边品尝本地特色（可回规划页添加「美食」偏好）'
-})
 const theme = computed(() => {
-  const categories = props.day.spots.map((spot) => spot.category)
+  const categories = mainSpots.value.map((spot) => spot.category)
   if (categories.includes('museum') || categories.includes('attraction')) return '历史人文'
   if (categories.includes('park') || categories.includes('nature')) return '自然休闲'
   if (categories.includes('food')) return '美食漫游'
@@ -117,6 +120,9 @@ function categoryLabel(category?: string): string {
 .spot-tag { font-size: 10px; color: #7563d8; background: #f1edff; border-radius: 4px; padding: 0 5px; }
 .spot-rating { font-size: 11px; color: var(--ios-orange); }
 .spot-ticket { font-size: 11px; color: var(--ios-subtext); }
+.food-line { display: flex; flex-wrap: wrap; gap: 4px; }
+.food-line + .food-line { margin-top: 2px; }
+.food-address { color: var(--ios-subtext); font-size: 12px; }
 @media (max-width: 640px) {
   .info-row { grid-template-columns: 1fr; gap: 2px; }
   .day-head { flex-direction: column; align-items: flex-start; }

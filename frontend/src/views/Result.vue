@@ -191,9 +191,10 @@ const adjustNote = ref('')
 const breakdown = computed(() => trip.value?.itinerary.budget_breakdown)
 const hotelName = computed(() => breakdown.value?.hotel_name || undefined)
 const hotelLevel = computed(() => breakdown.value?.hotel_level || trip.value?.request.hotel_level || '舒适型')
-const totalSpots = computed(() => trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.length, 0) ?? 0)
+const totalSpots = computed(() => trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').length, 0) ?? 0)
+const foodCount = computed(() => trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category === 'food').length, 0) ?? 0)
 const ticketTotal = computed(() =>
-  trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.reduce((s, spot) => s + (spot.ticket_cny || 0), 0), 0) ?? 0,
+  trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').reduce((s, spot) => s + (spot.ticket_cny || 0), 0), 0) ?? 0,
 )
 const totalCost = computed(() => breakdown.value?.total ?? ticketTotal.value)
 const passedChecks = computed(() => trip.value?.checks.filter((item) => item.ok).length ?? 0)
@@ -221,7 +222,8 @@ const summary = computed(() => {
   if (!trip.value) return ''
   const interests = trip.value.request.interests.join('、') || '城市漫游'
   return `${trip.value.request.city} ${trip.value.request.days} 天行程，共 ${totalSpots.value} 个景点，偏好「${interests}」；` +
-    `估算总费用 ¥${totalCost.value}（含酒店/餐饮/交通/门票），${trip.value.checks.length ? `${passedChecks.value}/${trip.value.checks.length} 类硬断言通过` : '待校验'}。`
+    `估算总费用 ¥${totalCost.value}（含酒店/餐饮/交通/门票），${trip.value.checks.length ? `${passedChecks.value}/${trip.value.checks.length} 类硬断言通过` : '待校验'}。` +
+    (foodCount.value ? `含 ${foodCount.value} 个美食推荐，见每日行程「餐饮建议」。` : '')
 })
 const tips = computed(() => {
   if (!trip.value) return []
@@ -230,6 +232,7 @@ const tips = computed(() => {
   if (constraints.length) result.push(`已记录偏好：${constraints.slice(0, 3).join('、')}`)
   result.push(`预算 ¥${trip.value.request.budget_cny ?? '未设置'}，当前估算总费用 ¥${totalCost.value}。`)
   if (hotelName.value) result.push(`住宿：${hotelName.value}（${hotelLevel.value}${breakdown.value?.hotel_rating ? `，⭐${breakdown.value.hotel_rating}` : ''}）`)
+  if (foodCount.value) result.push(`美食推荐 ${foodCount.value} 个，已放入每日行程的「餐饮建议」，不占用景点名额。`)
   result.push('出发前查看天气，雨天建议准备室内备选；热门展馆请提前 1–3 天预约。')
   result.push(`${trip.value.request.origin_city ? `城际路费按 ${trip.value.request.origin_city} 出发估算；` : ''}市内交通按天估算，早晚高峰预留时间。`)
   return result
@@ -238,6 +241,7 @@ const mapPoints = computed<MapPoint[]>(() => {
   const points: MapPoint[] = []
   for (const day of trip.value?.itinerary.days ?? []) {
     for (const spot of day.spots) {
+      if (spot.category === 'food') continue
       points.push({ key: `${day.day}-${spot.poi_id}`, day: day.day, name: spot.name, lat: spot.lat, lon: spot.lon, rating: spot.rating })
     }
   }
@@ -274,7 +278,8 @@ function categoryInfo(category?: string) {
   return CATEGORY_INFO[category ?? ''] ?? CATEGORY_INFO.attraction
 }
 function highlightForDay(day: DayPlan) {
-  const spot: Spot | undefined = [...day.spots].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0]
+  const candidates = day.spots.filter((spot) => spot.category !== 'food')
+  const spot: Spot | undefined = [...candidates].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0]
   if (!spot) return null
   const info = categoryInfo(spot.category)
   return {
