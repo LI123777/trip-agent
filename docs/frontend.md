@@ -7,7 +7,7 @@ UI 参考「智能旅行助手」示例图重做：紫罗兰渐变背景、白�
 
 ```text
 App.vue（紫色横幅：Trip Planner Demo / 智能旅行助手 / 规划·结果·历史）
-├── Home.vue      城市搜索 + 省份分组（全国 372 城）、日期、预算、出发城市、人数、
+├── Home.vue      省份 → 城市两级选择（先选省份，再出现城市；全国 372 城）、日期、预算、出发城市、人数、
 │                 酒店档次与具体酒店、兴趣/约束 chips、截图导入、G3/G2 引擎、生成中遮罩
 ├── Result.vue    左侧吸顶行程导航（锚点 + 保存/历史/PDF/Markdown）
 │                 + 右侧 12 栅格：
@@ -53,6 +53,7 @@ npm run preview -- --host 127.0.0.1 --port 4173   # /api 代理到 8000
 - `backend/results/ui_home.png`：规划页（紫色横幅、全国城市搜索、酒店选择）
 - `backend/results/ui_result.png`：结果页（左侧导航 + 概览/预算/地图/天气/每天花费/重点景点/每日行程）
 - `backend/results/ui_history.png`：历史页
+
 
 
 

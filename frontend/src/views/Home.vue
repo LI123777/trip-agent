@@ -12,17 +12,22 @@
     <!-- 目的地与日期 -->
     <div class="ios-card">
       <div class="ios-card__header"><span>📍 目的地与日期</span><span class="ios-muted">{{ dayCount }} 天</span></div>
-      <div class="form-grid form-grid--3">
+      <div class="form-grid form-grid--4">
         <div>
-          <label class="ios-label">省份 / 城市（全国）</label>
-          <input v-model="citySearch" class="ios-input" placeholder="搜索城市，如 洛阳 / 桂林" />
-          <select v-model="city" class="ios-select" style="margin-top: 6px">
-            <optgroup v-for="(cities, province) in filteredProvinces" :key="province" :label="province">
-              <option v-for="item in cities" :key="item" :value="item">{{ item }}</option>
-            </optgroup>
+          <label class="ios-label">省份 / 直辖市</label>
+          <select v-model="province" class="ios-select" @change="onProvinceChange">
+            <option value="">请先选择省份</option>
+            <option v-for="name in provinceNames" :key="name" :value="name">{{ name }}</option>
           </select>
-          <p v-if="filteredCityCount === 0" class="ios-muted" style="margin: 6px 0 0">没有匹配的城市</p>
-          <p v-else-if="!isLocalCity" class="city-hint">该城市首次使用，加载可能需要几秒。</p>
+        </div>
+        <div>
+          <label class="ios-label">城市</label>
+          <select v-if="province" v-model="city" class="ios-select" @change="onCityChange">
+            <option value="" disabled>请选择城市</option>
+            <option v-for="item in citiesOfProvince" :key="item" :value="item">{{ item }}</option>
+          </select>
+          <div v-else class="city-placeholder">请先选择省份</div>
+          <p v-if="province && city && !isLocalCity" class="city-hint">该城市首次使用，加载可能需要几秒。</p>
         </div>
         <div>
           <label class="ios-label">开始日期</label>
@@ -86,12 +91,14 @@
       <div class="chip-block">
         <label class="ios-label">选择酒店</label>
         <HotelPicker
+          v-if="city"
           v-model="hotelName"
           :city="city"
           :level="hotelLevel"
           :nights="Math.max(dayCount - 1, 0)"
           :travelers="Math.max(travelers, 1)"
         />
+        <p v-else class="ios-muted" style="margin: 0">请先选择城市，再选择酒店。</p>
       </div>
 
       <div class="chip-block">
@@ -160,27 +167,18 @@ const constraintOptions = ['不早起', '带老人', '亲子', '雨天备选', '
 const popularCities = ['北京', '成都', '西安', '杭州', '青岛', '厦门', '长沙', '大理', '重庆', '上海']
 
 const provinces = ref<Record<string, string[]>>({})
-const city = ref('北京')
-const citySearch = ref('')
+const province = ref('')
+const city = ref('')
 const localCities = ref<Set<string>>(new Set())
 const localTotal = ref(0)
+const provinceNames = computed(() => Object.keys(provinces.value))
+const citiesOfProvince = computed(() => (province.value ? provinces.value[province.value] ?? [] : []))
 const originCity = ref('')
 const travelers = ref(2)
 const hotelLevel = ref<'经济型' | '舒适型' | '豪华型'>('舒适型')
 const hotelName = ref('')
 const cityCount = computed(() => Object.values(provinces.value).flat().length)
 const allCities = computed(() => Object.values(provinces.value).flat())
-const filteredProvinces = computed(() => {
-  const keyword = citySearch.value.trim()
-  if (!keyword) return provinces.value
-  const filtered: Record<string, string[]> = {}
-  for (const [province, cities] of Object.entries(provinces.value)) {
-    const matched = cities.filter((item) => item.includes(keyword))
-    if (matched.length) filtered[province] = matched
-  }
-  return filtered
-})
-const filteredCityCount = computed(() => Object.values(filteredProvinces.value).flat().length)
 const isLocalCity = computed(() => localCities.value.has(city.value))
 const today = new Date()
 const startDate = ref(formatDate(new Date(today.getTime() + 2 * 86400000)))
@@ -236,8 +234,25 @@ function buildRequest(): TravelRequest {
   }
 }
 
+function syncProvinceForCity(name: string) {
+  const matched = Object.keys(provinces.value).find((provinceName) => provinces.value[provinceName].includes(name))
+  if (matched && matched !== province.value) province.value = matched
+}
+
+function onProvinceChange() {
+  city.value = ''
+  hotelName.value = ''
+}
+
+function onCityChange() {
+  if (!city.value) return
+  syncProvinceForCity(city.value)
+  hotelName.value = ''
+}
+
 function selectCity(name: string) {
   city.value = name
+  syncProvinceForCity(name)
   hotelName.value = ''
 }
 
@@ -256,6 +271,7 @@ async function onScreenshot(event: Event) {
     const result = await uploadVision(file)
     if (result.request) {
       city.value = result.request.city || city.value
+      syncProvinceForCity(city.value)
       budget.value = result.request.budget_cny ?? budget.value
       if (result.request.interests?.length) interests.value = result.request.interests.filter((item) => interestOptions.includes(item))
       if (result.request.constraints?.length) {
@@ -285,8 +301,12 @@ async function onScreenshot(event: Event) {
 
 async function submit() {
   error.value = ''
+  if (!province.value) {
+    error.value = '请先选择目的地省份'
+    return
+  }
   if (!city.value) {
-    error.value = '请先选择目的地城市'
+    error.value = '请选择目的地城市'
     return
   }
   if (dayCount.value < 1) {
@@ -318,11 +338,13 @@ onMounted(async () => {
     localTotal.value = catalog.local_total
     localCities.value = new Set(catalog.cities.filter((item) => item.local_data).map((item) => item.city))
     const all = Object.values(catalog.provinces).flat()
-    if (!all.includes(city.value) && all.length) city.value = all[0]
+    if (city.value && !all.includes(city.value)) city.value = ''
+    syncProvinceForCity(city.value)
   } catch {
     provinces.value = { 北京: ['北京'], 四川: ['成都'] }
     localCities.value = new Set(['北京', '成都'])
     localTotal.value = 2
+    syncProvinceForCity(city.value)
   }
 })
 </script>
@@ -337,9 +359,15 @@ onMounted(async () => {
 .popular-cities { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .popular-chip { border: 1px solid #e5e7eb; background: #fff; color: #3c3c43; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
 .popular-chip--active { border-color: var(--ios-blue); color: var(--ios-blue); background: #eff6ff; }
+.city-placeholder {
+  height: 38px; display: flex; align-items: center; padding: 8px 12px;
+  border: 1px dashed #d9d0f5; border-radius: 10px; background: #faf9ff;
+  color: var(--ios-subtext); font-size: 14px;
+}
 .city-hint { margin: 6px 0 0; font-size: 12px; color: var(--ios-orange); line-height: 1.5; }
 .form-grid { display: grid; gap: 12px; }
 .form-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.form-grid--4 { grid-template-columns: repeat(4, 1fr); }
 .chip-block { margin-top: 16px; }
 .upload-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .file-btn { display: inline-flex; align-items: center; cursor: pointer; position: relative; overflow: hidden; }
@@ -352,8 +380,12 @@ onMounted(async () => {
 .loading-title { font-size: 16px; font-weight: 700; }
 .loading-spinner { width: 28px; height: 28px; border: 3px solid #e5e7eb; border-top-color: var(--ios-blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 900px) {
+  .form-grid--4 { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 768px) {
   .form-grid--3 { grid-template-columns: 1fr; }
+  .form-grid--4 { grid-template-columns: 1fr; }
   .hero h1 { font-size: 22px; }
 }
 </style>
