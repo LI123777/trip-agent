@@ -20,6 +20,26 @@ CITY_COORDS = {
     "成都": (30.57, 104.07),
 }
 
+
+def _city_coords(city: str) -> tuple[float, float] | None:
+    """全国城市坐标：优先城市目录中心点，回退本地 POI 中位坐标；未知城市返回 None。"""
+    try:
+        from app.poi_catalog import city_coord_map
+
+        coords = city_coord_map().get(city)
+        if coords:
+            return coords
+    except Exception:  # noqa: BLE001
+        pass
+    if city in CITY_COORDS:
+        return CITY_COORDS[city]
+    try:
+        from app.utils.cost_model import city_center
+
+        return city_center(city)
+    except Exception:  # noqa: BLE001
+        return None
+
 FORECAST_DAYS = 7
 CACHE_TTL_SECONDS = 3 * 3600
 
@@ -59,7 +79,7 @@ def _normalize_days(days: list[dict]) -> list[dict]:
 
 
 async def get_weather(city: str, date: str | None = None) -> ToolResult:
-    coords = CITY_COORDS.get(city)
+    coords = _city_coords(city)
     if coords is None:
         return error("not_found", f"unknown city: {city}")
 

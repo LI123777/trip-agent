@@ -86,6 +86,17 @@ def fetch_districts() -> list[dict]:
     return top.get("districts") or []
 
 
+def parse_center(value: str | None) -> tuple[float, float] | None:
+    """高德中心点格式 'lon,lat' -> (lat, lon)。"""
+    if not value or "," not in str(value):
+        return None
+    try:
+        lon_text, lat_text = str(value).split(",", 1)
+        return float(lat_text), float(lon_text)
+    except ValueError:
+        return None
+
+
 def build() -> tuple[list[dict], list[dict]]:
     local_cities = load_local_cities()
     local_adcodes = {item["adcode"] for item in local_cities}
@@ -97,19 +108,29 @@ def build() -> tuple[list[dict], list[dict]]:
         province_name = province.get("name", "")
         province_adcode = str(province.get("adcode") or "")
         display_province = normalize_province(province_name)
+        province_center = parse_center(province.get("center"))
         if province_name in MUNICIPALITIES:
             city = MUNICIPALITIES[province_name]
             adcode = province_adcode
-            cities.append({"province": display_province, "city": city, "adcode": adcode,
-                           "local": adcode in local_adcodes})
+            item = {"province": display_province, "city": city, "adcode": adcode,
+                    "local": adcode in local_adcodes}
+            if province_center:
+                item["lat"], item["lon"] = province_center
+            cities.append(item)
             continue
         if province_name in SPECIAL_REGIONS:
             city = SPECIAL_REGIONS[province_name]
-            cities.append({"province": display_province, "city": city, "adcode": province_adcode,
-                           "local": province_adcode in local_adcodes})
+            item = {"province": display_province, "city": city, "adcode": province_adcode,
+                    "local": province_adcode in local_adcodes}
+            if province_center:
+                item["lat"], item["lon"] = province_center
+            cities.append(item)
             continue
         if province_name == "台湾省":
-            cities.append({"province": "台湾", "city": "台湾", "adcode": "710000", "local": False})
+            item = {"province": "台湾", "city": "台湾", "adcode": "710000", "local": False}
+            if province_center:
+                item["lat"], item["lon"] = province_center
+            cities.append(item)
             continue
         for district in province.get("districts") or []:
             if str(district.get("level")) != "city":
@@ -120,6 +141,9 @@ def build() -> tuple[list[dict], list[dict]]:
                 continue
             local = adcode in local_adcodes
             item = {"province": display_province, "city": city_name, "adcode": adcode, "local": local}
+            center = parse_center(district.get("center")) or province_center
+            if center:
+                item["lat"], item["lon"] = center
             if local and adcode in local_by_adcode:
                 item["city"] = local_by_adcode[adcode]["city"]
                 item["province"] = local_by_adcode[adcode]["province"]

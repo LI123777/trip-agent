@@ -32,6 +32,21 @@ def city_adcode_map() -> dict[str, str]:
     return {entry["city"]: entry["adcode"] for entry in load_city_catalog()}
 
 
+@lru_cache(maxsize=1)
+def city_coord_map() -> dict[str, tuple[float, float]]:
+    """城市名 -> (lat, lon)；来自高德行政区划中心点，用于天气/城际路费估算。"""
+    coords: dict[str, tuple[float, float]] = {}
+    for entry in load_city_catalog():
+        lat, lon = entry.get("lat"), entry.get("lon")
+        if lat is None or lon is None:
+            continue
+        try:
+            coords[entry["city"]] = (float(lat), float(lon))
+        except (TypeError, ValueError):
+            continue
+    return coords
+
+
 def city_names() -> list[str]:
     return [entry["city"] for entry in load_city_catalog()]
 

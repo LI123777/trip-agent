@@ -56,9 +56,17 @@ def city_factor(city: str | None) -> float:
     return 0.95
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=512)
 def city_center(city: str) -> tuple[float, float] | None:
-    """用该城 POI 中位坐标近似市中心（仅用于城际距离估算）。"""
+    """城市中心坐标：优先城市目录（高德行政区划中心点），回退本地 POI 中位坐标。"""
+    try:
+        from app.poi_catalog import city_coord_map
+
+        coords = city_coord_map().get(city)
+        if coords:
+            return coords
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from app.tools.poi_search import load_city_pois
 
