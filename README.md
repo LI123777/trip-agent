@@ -26,6 +26,8 @@
 - 2026-11-10：**外部费用集成**：酒店优先携程酒店 API（需合作资质）→ 酒店 MCP → 估算；城际路费优先旅行 MCP
   （如 12306）→ 高德实时驾车路径（真实距离/过路费）+ 火车/飞机估算 → 纯估算；费用明细带来源标签，
   查询失败自动降级，`GET /integrations/status` 可查配置。
+- 2026-11-11：**酒店具体到名称**：抓取 58 城 **1339 家高德酒店名录**（经济/舒适/豪华，评分/地址/照片），
+  前端可自动推荐或指定具体酒店；行程/费用/导出都显示酒店名；结果页增加酒店卡与预算进度条。
 - 计划文档：工作区根目录 智旅云图-整合版7天计划.md、智旅云图-全栈工程化扩展（前端·Docker·Redis·Chroma·SQLite）.md
 
 ## 环境（conda）
@@ -96,7 +98,8 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 核心端点：`POST /trip/generate?engine=g3|g2|g2c`、`GET /trip/{id}`、`GET /trips`、`GET /trip/{id}/export.md`、
-`GET /cities`（58 城目录/POI 数）、`GET /guides/search`（RAG）、`GET /weather`、`GET /integrations/status`（费用数据源）、
+`GET /cities`（58 城目录/POI 数）、`GET /hotels`（城市酒店名录：真实名称/评分/估算价）、
+`GET /guides/search`（RAG）、`GET /weather`、`GET /integrations/status`（费用数据源）、
 `GET /eval/summary`。详见 `docs/api.md`。
 
 请求字段（`POST /trip/generate`）示例：
@@ -105,12 +108,14 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 {
   "city": "北京", "days": 3, "budget_cny": 6000,
   "origin_city": "上海", "travelers": 2, "hotel_level": "舒适型",
+  "hotel_name": "北京塔河宾馆",
   "interests": ["历史", "美食"],
   "constraints": [{"text": "不早起", "kind": "soft"}]
 }
 ```
 
 - `hotel_level`：经济型 / 舒适型 / 豪华型（影响酒店、餐饮、市内交通估算）；
+- `hotel_name`：可选，指定具体酒店（来自 `GET /hotels` 名录）；不传则自动推荐市中心评分最高酒店；
 - `origin_city`：用于估算城际往返路费；不填则不计路费；
 - `travelers`：人数（餐饮/路费按人计，酒店按 2 人/间）。
 
@@ -156,9 +161,10 @@ npm run typecheck
 
 三页（iOS 风格卡片 + 固定毛玻璃导航）：
 - **Home**：城市选择（58 城按省份分组）/ 日期 / 预算 / 同行人 / **出发城市、同行人数、酒店档次** /
-  兴趣与约束 chips / 截图自动填表 / G3·G2 引擎；
-- **Result**：行程概览、8 类硬断言校验、**费用明细（门票/酒店/餐饮/市内交通/城际路费/合计 vs 预算）**、
-  天气、RAG 攻略引用（小红书来源 + 原文链接）、地图（无高德 JS Key 时降级点位列表）、每日行程、Markdown 导出、再规划一版；
+  **具体酒店选择（自动推荐或指定名称，显示评分/距离/价格）** / 兴趣与约束 chips / 截图自动填表 / G3·G2 引擎；
+- **Result**：行程概览、8 类硬断言校验、**费用明细（门票/酒店/餐饮/市内交通/城际路费/合计 vs 预算 + 进度条）**、
+  **酒店卡片（名称/星级/地址/电话/照片/同档备选）**、天气、RAG 攻略引用（小红书来源 + 原文链接）、
+  地图（无高德 JS Key 时降级点位列表）、每日行程、Markdown 导出、再规划一版；
 - **History**：历史列表 / 查看 / 删除。
 
 `npm run build` 已验证可产出 `dist/`（Vite 6 + Vue 3 + vue-tsc）；`vite preview` 通过 `/api` 代理到 8000 可全链路联调。
@@ -208,7 +214,7 @@ docker compose down
 | 项目 | 估算规则 |
 |---|---|
 | 门票 | 行程所选 POI 的 `ticket_cny`（来自 POI 库，不用 LLM 自填） |
-| 酒店 | `max(天数-1,0)` 晚 × `ceil(人数/2)` 间 × 档次基准价（220/450/900 元）× 城市系数（直辖市 1.3、省会 1.1、热门旅游 1.2、其他 0.95） |
+| 酒店 | 具体酒店来自 58 城高德名录（真实名称/评分/地址/照片）；房价按档次基准价 × 城市系数估算，携程 API/MCP 可替换为实时价 |
 | 餐饮 | 天数 × 人数 × 档次日餐标（经济 80 / 舒适 120 / 豪华 200 元） |
 | 市内交通 | 天数 × 人数 × 档次日交通费（经济 25 / 舒适 40 / 豪华 70 元） |
 | 城际路费 | 出发地→目的地直线距离分档：≤700km 高铁（¥0.45/km，最低 60）、700–1600km 高铁/飞机（¥0.5/km，最低 250）、>1600km 飞机（¥0.55/km，最低 450）；**往返 × 人数** |
@@ -222,7 +228,8 @@ docker compose down
 ## 多城市覆盖（数据 v3）
 
 - **58 城**：22 省 × 2 + 5 自治区 × 2 + 4 直辖市 × 1（`backend/data/cities.json`），每个城市独立 POI 文件
-  （`data/poi/{adcode}.json`）与交通矩阵（`data/matrices/{adcode}.json`）。
+  （`data/poi/{adcode}.json`）与交通矩阵（`data/matrices/{adcode}.json`）；酒店名录
+  `data/hotels/{adcode}.json`（58 城共 **1339 家**，含评分/地址/照片）。
 - 数据规模：**3759 个 POI**；**242,248 条有向矩阵边**；小城市受高德检索配额影响为 47–68 条/城。
 - 覆盖自检 `backend/scripts/city_coverage.py`：每城一条标准请求（3 天 / 2500 元 / 历史+美食，带「不早起」软约束）
   跑 G3 + 8 类硬断言 → **58/58 通过**，单城求解 6–20ms，结果见 `backend/results/city_coverage.md`。
@@ -279,8 +286,8 @@ docker compose down
 - 多智能体（M2）无显著收益；pairwise judge 位置偏置严重（换序一致率 1/10），当前不可用
 - 契约集自动生成，infeasible 类有 2 条标签错误（"预算 300/100 元"其实可行），需人工复核
 - Docker 未安装，compose 未实测；`vite build` 已在本机验证通过（产出 dist/）
-- 费用为**估算**：未配置携程 API/MCP 时，酒店为估算、路费为高德实时路径+火车/飞机估算；不是实时报价
-- **携程没有公开免费酒店 API**：需开放平台/合作资质；适配器已实现（URL+Key 或 MCP），无凭证时降级估算
+- 费用为**估算**：酒店名称来自高德真实 POI，但房价仍是按档次估算；路费为高德实时路径+火车/飞机估算，不是实时报价
+- **携程没有公开免费酒店 API**：需开放平台/合作资质；适配器已实现（URL+Key 或 MCP），无凭证时用高德酒店名录 + 估算价
 - 实时 provider 未纳入 60 条主评测，只做功能/降级测试；社区 12306 MCP 可能受风控限制
 - 小红书攻略为**公开笔记摘要整理**（非正文抓取；登录/版权/反爬限制），链接可能失效；当前覆盖 10 个热门城市，其余城市回退通用指南
 - 预算硬断言新口径（门票+酒店+餐饮+交通）尚未重跑 60×6 组主评测；上表 100% 仍为旧口径（门票 ≤ 预算）

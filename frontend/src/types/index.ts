@@ -14,6 +14,7 @@ export interface TravelRequest {
   group?: string | null
   travelers?: number
   hotel_level?: '经济型' | '舒适型' | '豪华型'
+  hotel_name?: string | null
 }
 
 export interface Spot {
@@ -43,9 +44,27 @@ export interface BudgetBreakdown {
   hotel_nights: number
   hotel_rooms: number
   hotel_price_per_night?: number
+  hotel_name?: string | null
+  hotel_rating?: number | null
+  hotel_address?: string
+  hotel_tel?: string
+  hotel_photo?: string
+  hotel_distance_km?: number | null
   hotel_source?: string
   hotel_source_label?: string
-  hotel_options?: Array<{ name?: string; level?: string; price_per_night?: number; total?: number; source?: string }>
+  hotel_options?: Array<{
+    id?: string
+    name?: string
+    level?: string
+    rating?: number | null
+    address?: string
+    tel?: string
+    photo?: string
+    distance_km?: number | null
+    price_per_night?: number
+    total?: number
+    source?: string
+  }>
   hotel_note?: string
   meals: number
   local_transport: number

@@ -22,6 +22,7 @@ class TravelRequest(BaseModel):
     group: str | None = None  # 例如：情侣 / 带老人 / 亲子
     travelers: int = Field(default=1, ge=1, le=20)
     hotel_level: Literal["经济型", "舒适型", "豪华型"] = "舒适型"
+    hotel_name: str | None = None  # 用户指定的具体酒店（来自 /hotels 名录）
 
 
 class Spot(BaseModel):

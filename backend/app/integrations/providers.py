@@ -258,6 +258,44 @@ def _hotel_estimate(request: dict) -> dict:
     }
 
 
+def _hotel_from_catalog(request: dict) -> dict | None:
+    """高德酒店名录：真实酒店名称/评分/地址 + 估算房价（无携程/MCP 时的默认来源）。"""
+    try:
+        from app.hotels.catalog import list_hotels
+
+        catalog = list_hotels(
+            str(request.get("city") or ""),
+            level=request.get("hotel_level"),
+            nights=_hotel_nights(request),
+            guests=max(int(request.get("travelers") or 1), 1),
+            limit=5,
+            preferred_name=request.get("hotel_name"),
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[provider] hotel catalog failed: {type(exc).__name__}: {exc}", flush=True)
+        return None
+    chosen = catalog.get("recommended")
+    if not chosen:
+        return None
+    return {
+        "level": chosen["level"],
+        "nights": chosen["nights"],
+        "rooms": chosen["rooms"],
+        "price_per_night": chosen["price_per_night"],
+        "total": chosen["total"],
+        "hotel_name": chosen["name"],
+        "hotel_rating": chosen.get("rating"),
+        "hotel_address": chosen.get("address"),
+        "hotel_tel": chosen.get("tel"),
+        "hotel_photo": chosen.get("photo"),
+        "hotel_distance_km": chosen.get("distance_km"),
+        "hotels": catalog["hotels"],
+        "source": "amap_hotels",
+        "source_label": "高德酒店名录（估算价）",
+        "note": catalog.get("note") or "高德酒店真实名称 + 估算房价",
+    }
+
+
 def _extract_prices(payload: Any) -> list[dict]:
     """从任意嵌套 JSON 里提取 {name, price}，兼容不同携程/第三方接口结构。"""
     results: list[dict] = []
@@ -324,6 +362,7 @@ def _ctrip_hotel(request: dict) -> dict | None:
         "rooms": rooms,
         "price_per_night": chosen["price_per_night"],
         "total": total,
+        "hotel_name": chosen.get("name"),
         "hotels": [
             {**item, "level": level, "rooms": rooms, "nights": nights,
              "total": item["price_per_night"] * rooms * nights, "source": "ctrip_api"}
@@ -361,6 +400,7 @@ def _hotel_mcp(request: dict) -> dict | None:
         "rooms": max(int(payload.get("rooms") or math.ceil(guests / 2)), 1),
         "price_per_night": payload.get("price_per_night"),
         "total": int(round(float(total))),
+        "hotel_name": payload.get("hotel_name") or (hotels[0].get("name") if hotels else None),
         "hotels": hotels,
         "source": "mcp",
         "source_label": SOURCE_LABELS["mcp"],
@@ -383,7 +423,7 @@ def get_hotel_price(request: dict) -> dict:
             "note": "当日往返，无住宿",
         }
     key = (
-        f"hotel:{request.get('city')}:{request.get('hotel_level')}:{nights}:"
+        f"hotel:{request.get('city')}:{request.get('hotel_level')}:{request.get('hotel_name')}:{nights}:"
         f"{request.get('travelers')}:{request.get('dates')}:"
         f"{settings.ctrip_hotel_api_url}:{settings.hotel_mcp_cmd}"
     )
@@ -407,6 +447,11 @@ def get_hotel_price(request: dict) -> dict:
                 return result
             except Exception as exc:  # noqa: BLE001
                 print(f"[provider] hotel MCP failed, fallback: {type(exc).__name__}: {exc}", flush=True)
+
+    catalog_result = _hotel_from_catalog(request)
+    if catalog_result is not None:
+        _cache_set(key, catalog_result)
+        return catalog_result
 
     result = _hotel_estimate(request)
     _cache_set(key, result)

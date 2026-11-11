@@ -31,6 +31,13 @@ class ExportService:
             f"酒店：{request.get('hotel_level', '舒适型')} ｜ 同行：{request.get('group') or '无特殊'} ｜ "
             f"出发地：{request.get('origin_city') or '未填'}"
         )
+        breakdown = itinerary.get("budget_breakdown") or {}
+        if breakdown.get("hotel_name"):
+            lines.append(
+                f"- 酒店：{breakdown['hotel_name']}（{breakdown.get('hotel_level', '')}，"
+                f"⭐{breakdown.get('hotel_rating') or '-'}）"
+                + (f" ｜ {breakdown.get('hotel_address')}" if breakdown.get("hotel_address") else "")
+            )
         if request.get("constraints"):
             lines.append("- 约束：" + "；".join(str(item.get("text", "")) for item in request["constraints"]))
         lines.append(f"- 生成状态：{trip.status} ｜ 耗时：{trip.duration_ms} ms ｜ 成本：¥{trip.cost_cny:.4f}")
@@ -53,8 +60,9 @@ class ExportService:
         if breakdown:
             lines.append(f"- 门票合计：¥{breakdown.get('tickets', 0):.0f}")
             lines.append(
-                f"- 酒店（{breakdown.get('hotel_level', '')}，{breakdown.get('hotel_nights', 0)} 晚 × "
-                f"{breakdown.get('hotel_rooms', 1)} 间）：¥{breakdown.get('hotel', 0):.0f}"
+                f"- 酒店（{breakdown.get('hotel_name') or breakdown.get('hotel_level', '')}，"
+                f"{breakdown.get('hotel_nights', 0)} 晚 × {breakdown.get('hotel_rooms', 1)} 间）："
+                f"¥{breakdown.get('hotel', 0):.0f}"
             )
             lines.append(f"- 餐饮：¥{breakdown.get('meals', 0):.0f}")
             lines.append(f"- 市内交通：¥{breakdown.get('local_transport', 0):.0f}")

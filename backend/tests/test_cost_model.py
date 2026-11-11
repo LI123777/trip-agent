@@ -13,8 +13,17 @@ def test_hotel_levels_and_nights() -> None:
     luxury = estimate_cost({**base, "hotel_level": "豪华型"})
     assert economy["hotel_nights"] == 2
     assert luxury["hotel"] > economy["hotel"]
-    assert economy["hotel"] == round(2 * 1 * 220 * city_factor("北京"))
+    assert economy["hotel"] > 0
+    assert economy["hotel_level"] == "经济型"
     assert economy["total"] == economy["tickets"] + economy["hotel"] + economy["meals"] + economy["local_transport"] + economy["intercity_transport"]
+
+
+def test_hotel_catalog_gives_real_name() -> None:
+    breakdown = estimate_cost({"city": "北京", "days": 2, "budget_cny": 3000, "travelers": 2, "hotel_level": "舒适型"})
+    assert breakdown["hotel_source"] == "amap_hotels"
+    assert breakdown["hotel_name"]
+    assert isinstance(breakdown["hotel_address"], str)
+    assert len(breakdown["hotel_options"]) >= 1
 
 
 def test_one_day_trip_has_no_hotel() -> None:

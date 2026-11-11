@@ -11,6 +11,7 @@ from app.api.routes import export as export_routes
 from app.api.routes import guides as guide_routes
 from app.api.routes import cities as city_routes
 from app.api.routes import health, history, trip, vision, weather
+from app.api.routes import hotels as hotel_routes
 from app.api.routes import integrations as integration_routes
 from app.core.errors import install_error_handlers
 from app.core.logging import setup_logging
@@ -59,6 +60,7 @@ for router in (
     vision.router,
     guide_routes.router,
     city_routes.router,
+    hotel_routes.router,
     integration_routes.router,
 ):
     app.include_router(router)

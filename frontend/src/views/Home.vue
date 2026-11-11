@@ -1,8 +1,18 @@
 <template>
   <section class="home-page">
     <div class="hero">
+      <div class="hero-badges">
+        <span class="hero-badge">58 城</span>
+        <span class="hero-badge">8 类硬断言</span>
+        <span class="hero-badge">G3 免费毫秒级</span>
+        <span class="hero-badge">小红书攻略</span>
+      </div>
       <h1>让 AI 帮你排一段可行的旅程</h1>
       <p>大模型理解偏好与截图，CP-SAT 保证时间/预算/营业时间可行；覆盖 {{ cityCount }} 座城市。</p>
+      <div class="popular-cities">
+        <span class="ios-muted">热门：</span>
+        <button v-for="item in popularCities" :key="item" class="popular-chip" :class="{ 'popular-chip--active': city === item }" @click="selectCity(item)">{{ item }}</button>
+      </div>
     </div>
 
     <!-- 目的地与日期 -->
@@ -81,6 +91,17 @@
       </p>
 
       <div class="chip-block">
+        <label class="ios-label">选择酒店（具体到名称，可自动推荐）</label>
+        <HotelPicker
+          v-model="hotelName"
+          :city="city"
+          :level="hotelLevel"
+          :nights="Math.max(dayCount - 1, 0)"
+          :travelers="Math.max(travelers, 1)"
+        />
+      </div>
+
+      <div class="chip-block">
         <label class="ios-label">旅行偏好</label>
         <div class="ios-chips">
           <button v-for="item in interestOptions" :key="item"
@@ -120,27 +141,38 @@
       <p class="ios-muted submit-hint">G3 引擎毫秒级返回；G2 会调用 LLM Agent，速度较慢但偏好更灵活。</p>
       <p v-if="error" class="error-text">{{ error }}</p>
     </div>
+
+    <div v-if="loading" class="loading-mask">
+      <div class="loading-card">
+        <span class="loading-spinner"></span>
+        <div class="loading-title">正在为你规划行程…</div>
+        <p class="ios-muted">选点 → 校验硬约束 → 计算费用；G3 通常不到 1 秒。</p>
+      </div>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchCities } from '../api/cities'
 import { toApiError } from '../api/client'
 import { generateTrip, type Engine } from '../api/trip'
 import { uploadVision } from '../api/vision'
+import HotelPicker from '../components/HotelPicker.vue'
 import type { Constraint, TravelRequest } from '../types'
 
 const router = useRouter()
 const interestOptions = ['历史', '自然', '美食', '艺术', '夜景', '亲子']
 const constraintOptions = ['不早起', '带老人', '亲子', '雨天备选', '预算优先', '不爬山', '每天最多3个景点']
+const popularCities = ['北京', '成都', '西安', '杭州', '青岛', '厦门', '长沙', '大理', '重庆', '上海']
 
 const provinces = ref<Record<string, string[]>>({})
 const city = ref('北京')
 const originCity = ref('')
 const travelers = ref(2)
 const hotelLevel = ref<'经济型' | '舒适型' | '豪华型'>('舒适型')
+const hotelName = ref('')
 const cityCount = computed(() => Object.values(provinces.value).flat().length)
 const allCities = computed(() => Object.values(provinces.value).flat())
 const today = new Date()
@@ -193,8 +225,18 @@ function buildRequest(): TravelRequest {
     origin_city: originCity.value || null,
     travelers: Math.max(travelers.value || 1, 1),
     hotel_level: hotelLevel.value,
+    hotel_name: hotelName.value || null,
   }
 }
+
+function selectCity(name: string) {
+  city.value = name
+  hotelName.value = ''
+}
+
+watch([city, hotelLevel], () => {
+  hotelName.value = ''
+})
 
 async function onScreenshot(event: Event) {
   const input = event.target as HTMLInputElement
@@ -235,10 +277,21 @@ async function onScreenshot(event: Event) {
 }
 
 async function submit() {
-  loading.value = true
   error.value = ''
+  if (!city.value) {
+    error.value = '请先选择目的地城市'
+    return
+  }
+  if (dayCount.value < 1) {
+    error.value = '结束日期需要晚于或等于开始日期'
+    return
+  }
+  if (!budget.value || budget.value <= 0) {
+    error.value = '请填写大于 0 的预算'
+    return
+  }
+  loading.value = true
   try {
-    if (!city.value) throw new Error('请先在设置里获取城市列表')
     const response = await generateTrip(buildRequest(), engine.value)
     if (response.trip_id) router.push(`/result/${response.trip_id}`)
     else error.value = '生成成功但未返回 trip_id'
@@ -264,8 +317,13 @@ onMounted(async () => {
 <style scoped>
 .home-page { display: grid; gap: 12px; max-width: 920px; margin: 0 auto; }
 .hero { padding: 8px 4px 4px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hero-badge { font-size: 11px; background: #eef2ff; color: #4338ca; border-radius: 999px; padding: 3px 10px; font-weight: 600; }
 .hero h1 { margin: 0 0 8px; font-size: 26px; font-weight: 700; }
 .hero p { margin: 0; color: var(--ios-subtext); font-size: 14px; line-height: 1.6; }
+.popular-cities { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.popular-chip { border: 1px solid #e5e7eb; background: #fff; color: #3c3c43; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.popular-chip--active { border-color: var(--ios-blue); color: var(--ios-blue); background: #eff6ff; }
 .form-grid { display: grid; gap: 12px; }
 .form-grid--3 { grid-template-columns: repeat(3, 1fr); }
 .chip-block { margin-top: 16px; }
@@ -275,6 +333,11 @@ onMounted(async () => {
 .submit-area { text-align: center; padding: 8px 0 24px; }
 .submit-btn { width: 100%; max-width: 420px; padding: 14px 32px; font-size: 17px; font-weight: 600; border-radius: 12px; }
 .submit-hint { margin-top: 10px; }
+.loading-mask { position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 20px; }
+.loading-card { background: #fff; border-radius: 16px; padding: 26px 32px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); text-align: center; display: grid; justify-items: center; gap: 10px; max-width: 340px; }
+.loading-title { font-size: 16px; font-weight: 700; }
+.loading-spinner { width: 28px; height: 28px; border: 3px solid #e5e7eb; border-top-color: var(--ios-blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 768px) {
   .form-grid--3 { grid-template-columns: 1fr; }
   .hero h1 { font-size: 22px; }

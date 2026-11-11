@@ -129,3 +129,17 @@ def test_integrations_status() -> None:
         assert "ctrip_hotel_api" in payload
         assert "travel_mcp" in payload
         assert payload["cache_ttl_sec"] > 0
+
+def test_hotels_endpoint() -> None:
+    with TestClient(app) as client:
+        response = client.get("/hotels", params={"city": "北京", "level": "舒适型", "nights": 2, "travelers": 2})
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["city"] == "北京"
+        assert len(payload["hotels"]) >= 1
+        first = payload["hotels"][0]
+        assert first["name"]
+        assert first["level"] in ("经济型", "舒适型", "豪华型")
+        assert first["price_per_night"] > 0
+        assert first["nights"] == 2
+        assert first["total"] == first["price_per_night"] * first["rooms"] * 2

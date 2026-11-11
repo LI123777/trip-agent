@@ -7,7 +7,7 @@
       </div>
       <div class="cost-item">
         <span class="cost-label">
-          酒店（{{ breakdown.hotel_level }} × {{ breakdown.hotel_nights }} 晚）
+          酒店（{{ breakdown.hotel_name || breakdown.hotel_level }} × {{ breakdown.hotel_nights }} 晚）
           <span v-if="breakdown.hotel_source_label" :class="['source-tag', sourceClass(breakdown.hotel_source)]">
             {{ breakdown.hotel_source_label }}
           </span>
@@ -46,6 +46,16 @@
         <span :class="['cost-value', breakdown.within_budget ? 'cost-value--ok' : 'cost-value--over']">
           {{ breakdown.budget_cny ? `¥${remaining}` : '-' }}
         </span>
+      </div>
+    </div>
+    <div v-if="breakdown.budget_cny" class="budget-bar-wrap">
+      <div class="budget-bar">
+        <div :class="['budget-bar__fill', breakdown.within_budget ? 'budget-bar__fill--ok' : 'budget-bar__fill--over']"
+             :style="{ width: budgetPercent + '%' }"></div>
+      </div>
+      <div class="budget-bar-labels">
+        <span>已用 {{ budgetPercent }}%</span>
+        <span>{{ breakdown.within_budget ? `还可花 ¥${Math.max(remaining, 0)}` : `超预算 ¥${Math.abs(remaining)}` }}</span>
       </div>
     </div>
     <p class="cost-note">
@@ -89,6 +99,11 @@ const fallback: BudgetBreakdown = {
 }
 const breakdown = computed<BudgetBreakdown>(() => props.itinerary.budget_breakdown ?? fallback)
 const remaining = computed(() => (breakdown.value.budget_cny ?? 0) - breakdown.value.total)
+const budgetPercent = computed(() => {
+  const budget = breakdown.value.budget_cny ?? 0
+  if (!budget) return 0
+  return Math.min(100, Math.round((breakdown.value.total / budget) * 100))
+})
 const cheapestHotel = computed(() => {
   const options = breakdown.value.hotel_options ?? []
   if (!options.length) return ''
@@ -115,6 +130,12 @@ function sourceClass(source?: string): string {
 
 <style scoped>
 .cost-wrap { display: grid; gap: 10px; }
+.budget-bar-wrap { display: grid; gap: 4px; }
+.budget-bar { height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+.budget-bar__fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.budget-bar__fill--ok { background: linear-gradient(90deg, #34c759, #16a34a); }
+.budget-bar__fill--over { background: linear-gradient(90deg, #ff9500, #ff3b30); }
+.budget-bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--ios-subtext); }
 .cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .cost-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: #f2f2f7; }
 .cost-item--total { background: #e8f0ff; }

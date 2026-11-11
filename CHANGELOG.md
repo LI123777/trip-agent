@@ -39,6 +39,10 @@
   新增轻量 MCP stdio 客户端 + 内置 demo MCP server、`GET /integrations/status`、30 分钟缓存、
   费用明细带 `hotel_source/intercity_source` 来源标签；`COST_REALTIME=0` 可离线降级
   （测试 119 passed；实时 provider 未纳入主评测）
+- 2026-11-11 酒店具体到名称：高德酒店名录 58 城 1339 家（真实名称/档次/评分/地址/电话/照片）；
+  新增 `scripts/fetch_hotels.py`、`app/hotels/catalog.py`、`GET /hotels`、`hotel_name` 请求字段；
+  前端酒店选择器/酒店卡/预算进度条/加载骨架屏/热门城市快捷入口；费用和 Markdown 导出带酒店名与地址；
+  推荐规则优先市中心 12km 内评分最高酒店（121 tests passed）
 
 ### Changed
 - 2026-11-10 默认 LLM 从 DeepSeek `deepseek-flash` 切到智谱 **GLM-4-Flash（免费）**，视觉 `glm-4v-flash`；

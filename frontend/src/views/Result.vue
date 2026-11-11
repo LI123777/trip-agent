@@ -1,5 +1,13 @@
 <template>
-  <section v-if="loading" class="ios-card ios-empty">加载中...</section>
+  <section v-if="loading" class="result-page">
+    <div class="ios-card skeleton-card sidebar-skeleton"></div>
+    <div class="result-content">
+      <div class="ios-card span-2 skeleton-card" style="height: 130px"></div>
+      <div class="ios-card skeleton-card" style="height: 180px"></div>
+      <div class="ios-card skeleton-card" style="height: 180px"></div>
+      <div class="ios-card span-2 skeleton-card" style="height: 240px"></div>
+    </div>
+  </section>
   <section v-else-if="error" class="ios-card ios-empty">
     <p class="error-text">{{ error }}</p>
     <RouterLink class="ios-btn ios-btn--primary" to="/">返回规划页</RouterLink>
@@ -31,7 +39,7 @@
         <div class="overview-meta">
           <span>兴趣：{{ trip.request.interests.join('、') || '无' }}</span>
           <span>预算：{{ trip.request.budget_cny ? `¥${trip.request.budget_cny}` : '未设置' }}</span>
-          <span>酒店：{{ trip.request.hotel_level || '舒适型' }}</span>
+          <span>酒店：{{ trip.itinerary.budget_breakdown?.hotel_name || trip.request.hotel_level || '舒适型' }}</span>
           <span>同行：{{ trip.request.travelers || 1 }} 人（{{ trip.request.group || '无特殊' }}）</span>
           <span>出发地：{{ trip.request.origin_city || '未填' }}</span>
           <span>生成时间：{{ formatTime(trip.created_at) }}</span>
@@ -59,6 +67,12 @@
           :cost-cny="trip.cost_cny"
           :token-usage="trip.token_usage"
         />
+      </div>
+
+      <!-- 酒店 -->
+      <div class="ios-card">
+        <div class="ios-card__header"><span>🏨 酒店</span><span class="ios-muted">{{ trip.request.hotel_level || '舒适型' }}</span></div>
+        <HotelCard :breakdown="trip.itinerary.budget_breakdown" />
       </div>
 
       <!-- 天气 -->
@@ -101,6 +115,7 @@ import CheckList from '../components/CheckList.vue'
 import CostPanel from '../components/CostPanel.vue'
 import DayPlanCard from '../components/DayPlanCard.vue'
 import GuideEvidence from '../components/GuideEvidence.vue'
+import HotelCard from '../components/HotelCard.vue'
 import ViolationBanner from '../components/ViolationBanner.vue'
 import WeatherPanel from '../components/WeatherPanel.vue'
 import type { GuideHit, TripDetail } from '../types'
@@ -183,6 +198,15 @@ onMounted(load)
 
 <style scoped>
 .ios-empty { text-align: center; padding: 60px 20px; }
+.skeleton-card { position: relative; overflow: hidden; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); min-height: 120px; }
+.skeleton-card::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(238, 242, 255, 0.2) 25%, rgba(226, 232, 240, 0.75) 37%, rgba(238, 242, 255, 0.2) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+.sidebar-skeleton { min-height: 260px; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 .result-page { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; }
 .sidebar { position: sticky; top: 76px; padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); display: grid; gap: 8px; }
 .sidebar__section { display: grid; gap: 6px; }

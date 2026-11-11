@@ -18,6 +18,7 @@ Base URL：`http://127.0.0.1:8000`（开发）；Docker Compose 下前端通过 
 | GET | `/eval/summary` | 返回 `results/summary_baseline.md` + manifest |
 | GET | `/eval/runs` | 评测 run 记录（DB） |
 | GET | `/cities` | 58 城目录：省份分组、adcode、POI 数、类别分布（前端城市选择器） |
+| GET | `/hotels?city=北京&level=舒适型&nights=2&travelers=2` | 城市酒店名录：真实名称/档次/评分/地址/电话/照片/估算价，支持 `hotel_name` 回显 |
 | GET | `/guides/search` | 小红书攻略摘要 + 通用指南混合检索（带 platform/source_url 溯源） |
 | GET | `/integrations/status` | 费用数据源状态：携程/MCP 是否配置、降级策略、缓存 TTL |
 | POST | `/vision/intake` | 截图 intake：GLM-4V-Flash → 结构化 request（含 evidence/confidence/澄清） |
@@ -50,6 +51,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8000/trip/generate?engine=g3' -Method P
 `engine=g2`/`g2c` 需要 `.env` 里配置 `LLM_*`（GLM 免费或 DeepSeek），会写 trace（`results/traces/`）。
 
 - `hotel_level`：`经济型/舒适型/豪华型`（默认舒适型），影响酒店/餐饮/市内交通估算；
+- `hotel_name`：可选，指定具体酒店（来自 `/hotels` 名录）；不传则自动推荐市中心评分最高酒店；
 - `origin_city`：出发城市（可选），用于估算城际往返路费；不填则不计路费；
 - `travelers`：同行人数（默认 1；餐饮/路费按人计，酒店按 2 人/间）；
 - 响应 `itinerary.budget_breakdown` 返回费用明细：

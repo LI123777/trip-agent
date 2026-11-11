@@ -8,12 +8,22 @@
 |---|---|---|---|
 | 酒店价格 | 1. 携程酒店 API | `CTRIP_HOTEL_API_URL` + `CTRIP_HOTEL_API_KEY` | **携程没有公开免费酒店 API**，需开放平台/合作资质；URL 可带 `{city}` 等占位符，也支持固定 URL + query |
 | | 2. 酒店 MCP | `HOTEL_MCP_CMD` + `HOTEL_MCP_TOOL`（默认 `search_hotels`） | 任意 MCP stdio server，返回 `total`/`hotels[].price_per_night` 即可 |
-| | 3. 本地估算 | 无需配置 | 档次基准价 × 城市系数 × 晚数 × 间数 |
+| | 3. 高德酒店名录 | 无需配置（`AMAP_API_KEY` 已用于抓取） | **真实酒店名称/评分/地址/照片** + 档次估算价；58 城 1339 家（`data/hotels/{adcode}.json`） |
+| | 4. 本地估算 | 无需配置 | 档次基准价 × 城市系数 × 晚数 × 间数 |
 | 城际路费 | 1. 旅行 MCP | `TRAVEL_MCP_CMD` + `TRAVEL_MCP_TOOL`（默认 `travel_cost`） | 如 12306/携程/自建 MCP server；返回 `cost` 即可 |
 | | 2. 高德实时路径 | `AMAP_API_KEY`（已有） | 真实驾车距离/时长/过路费 + 火车/飞机价格估算 |
 | | 3. 本地估算 | 无需配置 | 直线距离分档 × 往返 × 人数 |
 
 总开关：`COST_REALTIME=1`（默认）；测试/离线时设 `0`。
+
+## 酒店名录（高德，默认数据源）
+
+- 抓取：`python backend/scripts/fetch_hotels.py`（58 城，按经济型/舒适型/豪华型关键词各查 1 页，按评分/距离筛选）；
+- 覆盖：**58 城 / 1339 家酒店**，字段含真实名称、档次、评分、地址、电话、坐标、照片；
+- 房价：没有免费实时价时按「档次基准价 × 城市系数（×评分微调）」估算，并标注 `高德酒店名录（估算价）`；
+- 推荐规则：同档次内优先**距市中心 ≤12km** 的评分最高酒店，避免远郊度假村被默认选中；
+- 前端：Home 可选「自动推荐」或指定具体酒店；Result 酒店卡显示名称/星级/地址/电话/照片/同档备选；
+- API：`GET /hotels?city=北京&level=舒适型&nights=2&travelers=2`。
 
 ## 配置示例（.env）
 
