@@ -1,20 +1,19 @@
 <template>
-  <div v-if="hits.length" class="guide-list">
-    <div v-for="(hit, index) in uniqueHits" :key="hit.id ?? index" class="guide-item">
-      <div class="guide-text">{{ hit.text.slice(0, 180) }}{{ hit.text.length > 180 ? '…' : '' }}</div>
+  <div v-if="displayHits.length" class="guide-list">
+    <div v-for="(hit, index) in displayHits" :key="hit.hit.id ?? index" class="guide-item">
+      <div class="guide-text">{{ hit.cleanText.slice(0, 160) }}{{ hit.cleanText.length > 160 ? '…' : '' }}</div>
       <div class="guide-meta">
-        <span v-if="hit.metadata?.platform"
-              :class="['guide-platform', hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']">
-          {{ hit.metadata.platform }}
+        <span v-if="hit.hit.metadata?.platform"
+              :class="['guide-platform', hit.hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']">
+          {{ hit.hit.metadata.platform }}
         </span>
-        <span>{{ hit.metadata?.title || hit.metadata?.source || '攻略' }}</span>
-        <span v-if="hit.metadata?.city"> · {{ hit.metadata.city }}</span>
-        <span v-if="hit.score != null"> · 相关度 {{ hit.score.toFixed(2) }}</span>
-        <a v-if="hit.metadata?.source_url" :href="hit.metadata.source_url" target="_blank" rel="noreferrer" class="guide-link">原文</a>
+        <span>{{ cleanTitle(hit.hit.metadata?.title || hit.hit.metadata?.source || '攻略') }}</span>
+        <span v-if="hit.hit.metadata?.city"> · {{ hit.hit.metadata.city }}</span>
+        <a v-if="hit.hit.metadata?.source_url" :href="hit.hit.metadata.source_url" target="_blank" rel="noreferrer" class="guide-link">查看原文</a>
       </div>
     </div>
   </div>
-  <div v-else class="ios-muted">暂无攻略引用</div>
+  <div v-else class="ios-muted">暂无攻略参考</div>
 </template>
 
 <script setup lang="ts">
@@ -23,28 +22,43 @@ import type { GuideHit } from '../types'
 
 const props = defineProps<{ hits: GuideHit[] }>()
 
-// 同一份攻略文件只展示一次（不同小节会命中多个 chunk）
-const uniqueHits = computed(() => {
-  const seen = new Set<string>()
-  const result: GuideHit[] = []
+function cleanTitle(title: string): string {
+  return title.replace(/^#+\s*/, '').replace(/攻略摘要.*$/, '攻略摘要').replace(/[_*`>]/g, '').trim() || '攻略'
+}
+
+// 去掉标题/引用/来源链接/版权/检索说明等内部文本，只留用户能看懂的攻略内容
+function cleanGuideText(text: string): string {
+  const kept = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((line) => !/^(#|>)/.test(line))
+    .filter((line) => !/https?:\/\//.test(line))
+    .filter((line) => !/(说明：|版权归|RAG|检索|非原文|仅供溯源|摘要（整理|参考来源)/.test(line))
+  return kept.join(' ').replace(/[#>*`]/g, '').replace(/^[-\s]+/, '').replace(/\s+/g, ' ').trim()
+}
+
+// 同一份攻略文件只展示一次，并优先选内容最完整的一段（跳过摘要/来源等说明段）
+const displayHits = computed(() => {
+  const best = new Map<string, { hit: GuideHit; cleanText: string }>()
   for (const hit of props.hits) {
     const key = hit.metadata?.source || hit.metadata?.title || hit.id || ''
-    if (seen.has(key)) continue
-    seen.add(key)
-    result.push(hit)
-    if (result.length >= 3) break
+    const cleanText = cleanGuideText(hit.text)
+    if (!cleanText) continue
+    const existing = best.get(key)
+    if (!existing || cleanText.length > existing.cleanText.length) best.set(key, { hit, cleanText })
   }
-  return result
+  return [...best.values()].slice(0, 3)
 })
 </script>
 
 <style scoped>
 .guide-list { display: grid; gap: 10px; }
-.guide-item { padding: 10px 12px; border-radius: 10px; background: #f2f2f7; }
-.guide-text { font-size: 13px; line-height: 1.7; color: #3c3c43; }
+.guide-item { padding: 10px 12px; border-radius: 10px; background: #faf9ff; border: 1px solid #f0ecff; }
+.guide-text { font-size: 13px; line-height: 1.7; color: #4b4563; }
 .guide-meta { margin-top: 6px; font-size: 11px; color: var(--ios-subtext); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .guide-platform { border-radius: 4px; padding: 0 5px; font-weight: 600; }
 .guide-platform--xhs { background: #ffe8e8; color: #d43f3a; }
-.guide-platform--local { background: #e0f2fe; color: #0369a1; }
+.guide-platform--local { background: #efe9ff; color: var(--violet-700); }
 .guide-link { color: var(--ios-blue); margin-left: 4px; }
 </style>

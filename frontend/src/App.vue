@@ -1,8 +1,8 @@
-<template>
+﻿<template>
   <div class="app-shell">
     <header class="app-header">
       <div class="app-banner">
-        <span class="demo-pill">Trip Planner Demo</span>
+
         <h1 class="app-title">智能旅行助手</h1>
         <nav class="app-tabs">
           <RouterLink to="/" class="app-tab" exact-active-class="app-tab--active">规划</RouterLink>
@@ -15,7 +15,7 @@
       <RouterView />
     </main>
     <footer class="app-footer">
-      智旅云图 · LLM 规划 + CP-SAT 可行性校验 · 全国 372 城
+      行程由 AI 生成，实际以预订信息为准
     </footer>
   </div>
 </template>
@@ -176,3 +176,4 @@ a { color: var(--ios-blue); text-decoration: none; }
   .ios-card__header { background: #6e5ad9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+

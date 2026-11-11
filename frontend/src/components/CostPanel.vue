@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="budget-wrap">
     <div class="budget-grid">
       <div class="budget-item">
@@ -13,7 +13,7 @@
         <div>
           <span class="budget-label">酒店住宿</span>
           <strong class="budget-value">¥{{ breakdown.hotel }}</strong>
-          <span v-if="breakdown.hotel_source_label" class="budget-source">{{ breakdown.hotel_source_label }}</span>
+          
         </div>
       </div>
       <div class="budget-item">
@@ -28,7 +28,7 @@
         <div>
           <span class="budget-label">交通费用</span>
           <strong class="budget-value">¥{{ transportTotal }}</strong>
-          <span v-if="breakdown.intercity_source_label" class="budget-source">{{ breakdown.intercity_source_label }}</span>
+          
         </div>
       </div>
     </div>
@@ -45,10 +45,7 @@
       </span>
       <span>同行 {{ breakdown.travelers }} 人</span>
     </div>
-    <p class="budget-note">
-      <strong v-if="breakdown.hotel_name">{{ breakdown.hotel_name }}</strong>
-      {{ breakdown.hotel_name ? ' · ' : '' }}{{ breakdown.hotel_note }}{{ breakdown.intercity_note ? '；' + breakdown.intercity_note : '' }}
-    </p>
+    <p v-if="breakdown.hotel_name" class="budget-note">{{ breakdown.hotel_name }} · {{ breakdown.hotel_level }}</p>
   </div>
 </template>
 
@@ -111,3 +108,4 @@ const transportTotal = computed(() => (breakdown.value.intercity_transport || 0)
   .budget-grid { grid-template-columns: 1fr; }
 }
 </style>
+

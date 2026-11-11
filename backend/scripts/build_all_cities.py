@@ -20,6 +20,7 @@ STEPS = [
     ("补充美食/艺术/夜景", BACKEND / "scripts" / "fetch_extra_pois.py"),
     ("标注元数据", BACKEND / "scripts" / "label_poi_metadata.py"),
     ("补充景点图片", BACKEND / "scripts" / "fetch_poi_photos.py"),
+    ("补齐缺失图片", BACKEND / "scripts" / "fetch_missing_poi_photos.py"),
     ("构建交通矩阵", BACKEND / "scripts" / "build_travel_matrix.py"),
     ("抓取酒店名录", BACKEND / "scripts" / "fetch_hotels.py"),
     ("城市覆盖自检", BACKEND / "scripts" / "city_coverage.py"),

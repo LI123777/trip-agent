@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="hotel-picker">
     <div v-if="loading" class="picker-loading">
       <span class="spinner"></span> 正在查询 {{ city }} 的酒店…
     </div>
     <template v-else-if="hotels.length">
       <select :value="modelValue || ''" class="ios-select" @change="onChange">
-        <option value="">自动推荐（市中心优先，¥{{ recommendedPrice }}/晚起）</option>
+        <option value="">自动推荐（市中心优先）</option>
         <option v-for="hotel in hotels" :key="hotel.id || hotel.name" :value="hotel.name">
           {{ hotel.name }} · ★{{ hotel.rating ?? '-' }} · ¥{{ hotel.price_per_night }}/晚
         </option>
@@ -23,7 +23,7 @@
           <span v-if="selectedHotel.distance_km != null">距市中心 {{ selectedHotel.distance_km }}km</span>
         </div>
         <div v-if="selectedHotel.address" class="hotel-preview__address">📍 {{ selectedHotel.address }}</div>
-        <div v-if="selectedHotel.source_label" class="hotel-preview__source">{{ selectedHotel.source_label }}</div>
+
       </div>
       <p v-else class="ios-muted picker-hint">未选具体酒店，将自动使用评分最高的推荐酒店。</p>
     </template>
@@ -110,3 +110,4 @@ async function load() {
 .spinner { width: 14px; height: 14px; border: 2px solid #d1d5db; border-top-color: var(--ios-blue); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
+

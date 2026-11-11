@@ -1,14 +1,8 @@
 <template>
   <section class="home-page">
     <div class="hero">
-      <div class="hero-badges">
-        <span class="hero-badge">全国 {{ cityCount }} 城</span>
-        <span class="hero-badge">本地数据 {{ localTotal }} 城</span>
-        <span class="hero-badge">8 类硬断言</span>
-        <span class="hero-badge">小红书攻略</span>
-      </div>
-      <h1>让 AI 帮你排一段可行的旅程</h1>
-      <p>大模型理解偏好与截图，CP-SAT 保证时间/预算/营业时间可行；覆盖 {{ cityCount }} 座城市。</p>
+      <h1>想去哪里玩？</h1>
+      <p class="hero-sub">选目的地和偏好，几秒生成一份可执行的行程。</p>
       <div class="popular-cities">
         <span class="ios-muted">热门：</span>
         <button v-for="item in popularCities" :key="item" class="popular-chip" :class="{ 'popular-chip--active': city === item }" @click="selectCity(item)">{{ item }}</button>
@@ -28,7 +22,7 @@
             </optgroup>
           </select>
           <p v-if="filteredCityCount === 0" class="ios-muted" style="margin: 6px 0 0">没有匹配的城市</p>
-          <p v-else-if="!isLocalCity" class="city-hint">该城市暂无本地数据，首次生成会在线拉取 POI/酒店（约 5–15 秒）。</p>
+          <p v-else-if="!isLocalCity" class="city-hint">该城市首次使用，加载可能需要几秒。</p>
         </div>
         <div>
           <label class="ios-label">开始日期</label>
@@ -61,8 +55,8 @@
         <div>
           <label class="ios-label">生成引擎</label>
           <select v-model="engine" class="ios-select">
-            <option value="g3">快速（CP-SAT，免费）</option>
-            <option value="g2">高质量（LLM Agent，较慢）</option>
+            <option value="g3">快速规划（免费）</option>
+            <option value="g2">精细规划（更慢）</option>
           </select>
         </div>
       </div>
@@ -89,12 +83,8 @@
         </div>
       </div>
 
-      <p class="ios-muted" style="margin-top: 8px">
-        酒店优先携程 API / MCP 实时价，路费优先 MCP / 高德实时路径；未配置或查询失败时自动降级为估算。
-      </p>
-
       <div class="chip-block">
-        <label class="ios-label">选择酒店（具体到名称，可自动推荐）</label>
+        <label class="ios-label">选择酒店</label>
         <HotelPicker
           v-model="hotelName"
           :city="city"
@@ -125,7 +115,7 @@
 
     <!-- 截图导入与备注 -->
     <div class="ios-card">
-      <div class="ios-card__header"><span>📷 截图导入 / 备注</span></div>
+      <div class="ios-card__header"><span>上传截图 / 补充说明</span></div>
       <div class="upload-row">
         <label class="ios-btn ios-btn--ghost file-btn">
           {{ visionLoading ? "识别中..." : "上传聊天截图自动填表" }}
@@ -133,7 +123,7 @@
         </label>
         <span v-if="visionMessage" class="ios-muted">{{ visionMessage }}</span>
       </div>
-      <label class="ios-label" style="margin-top: 14px">补充说明（每行一条，会作为约束）</label>
+      <label class="ios-label" style="margin-top: 14px">补充说明（可选）</label>
       <textarea v-model="notes" class="ios-textarea" rows="3" placeholder="例如：不想太早起床&#10;第三天想留半天休息" />
     </div>
 
@@ -141,7 +131,6 @@
       <button class="ios-btn ios-btn--primary submit-btn" :disabled="loading || visionLoading" @click="submit">
         {{ loading ? "正在生成行程..." : "开始规划" }}
       </button>
-      <p class="ios-muted submit-hint">G3 引擎毫秒级返回；G2 会调用 LLM Agent，速度较慢但偏好更灵活。</p>
       <p v-if="error" class="error-text">{{ error }}</p>
     </div>
 
@@ -149,7 +138,7 @@
       <div class="loading-card">
         <span class="loading-spinner"></span>
         <div class="loading-title">正在为你规划行程…</div>
-        <p class="ios-muted">选点 → 校验硬约束 → 计算费用；G3 通常不到 1 秒。</p>
+        <p class="ios-muted">正在安排景点、酒店和交通，请稍候。</p>
       </div>
     </div>
   </section>
@@ -368,3 +357,4 @@ onMounted(async () => {
   .hero h1 { font-size: 22px; }
 }
 </style>
+

@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- 2026-11-11 景点图片：新增 fetch_poi_photos.py 给本地 58 城 2300 个非美食 POI 补高德照片（photo/photos）；
+- 2026-11-11 前端文案精简：去掉 Demo 标签、技术/引擎/API/硬断言等内部说明；首页只保留目的地与偏好；结果页去掉地图 Key、RAG 版权、评分相关度等说明，攻略参考只展示可读摘要
+- 2026-11-11 景点图片：新增 fetch_poi_photos.py / fetch_missing_poi_photos.py，给本地 58 城 3024 个非美食 POI 补高德照片（photo/photos，非美食覆盖率 98.6%）；
   重点景点明细显示大图、景点地图照片气泡/真实地图标记图、每日行程主要景点缩略图；无图时回退类别渐变；
   按需城市在线抓取 POI 也带照片；schema/get_trip/types 增加 photo 字段
 - 2026-11-11 美食展示调整：美食 POI 不再列为景点——每日行程「主要景点」/重点景点明细/景点地图/景点数量均排除美食；
@@ -77,6 +78,9 @@
 - 数据 v2（deepseek-flash 历史）：G0 0%、G0+ 81.7%、G1 90%、G2 100%、G2c 100%、G3 100%；噪声底 0/10 翻转。
 - GLM-4-Flash：D6 的 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3 通过；全量 60 条复跑因免费额度限流中止。
 - 最终数字与复现命令见 `docs/evaluation.md` 与 `results/summary_baseline.md`。
+
+
+
 
 
 

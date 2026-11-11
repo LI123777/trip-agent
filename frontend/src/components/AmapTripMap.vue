@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="trip-map">
     <div v-if="mapReady" ref="mapContainer" class="trip-map__canvas"></div>
     <div v-else class="trip-map__fallback">
@@ -30,7 +30,7 @@
       </svg>
       <div class="map-legend">
         <span>共 {{ points.length }} 个点位</span>
-        <span>示意图 · 配置 VITE_AMAP_JS_KEY 可显示真实地图</span>
+        <span>行程点位示意</span>
       </div>
       <div class="fallback-grid">
         <div v-for="point in points" :key="point.key" class="fallback-item">
@@ -190,3 +190,4 @@ onBeforeUnmount(() => { mapInstance.value?.destroy?.(); mapInstance.value = null
 .fallback-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fallback-score { color: var(--ios-subtext); font-size: 12px; }
 </style>
+

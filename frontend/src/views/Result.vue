@@ -39,7 +39,7 @@
             </ul>
           </div>
           <details class="checks">
-            <summary>8 类硬断言校验 · 通过 {{ passedChecks }}/{{ trip.checks.length }}</summary>
+            <summary>行程检查 · 通过 {{ passedChecks }}/{{ trip.checks.length }}</summary>
             <CheckList :checks="trip.checks" />
           </details>
           <ViolationBanner :violations="trip.violations" />
@@ -71,13 +71,13 @@
 
         <!-- 攻略引用 -->
         <section class="ios-card full">
-          <div class="ios-card__header"><span>📚 攻略引用</span><span class="ios-muted">本地攻略 / 小红书 / 通用</span></div>
+          <div class="ios-card__header"><span>📚 攻略参考</span><span class="ios-muted">本地 / 小红书</span></div>
           <GuideEvidence :hits="guides" />
         </section>
 
         <!-- 智能调整 -->
         <section id="adjust" class="ios-card full">
-          <div class="ios-card__header"><span>🧩 智能调整行程</span><span class="ios-muted">G3 确定性规划</span></div>
+          <div class="ios-card__header"><span>🧩 智能调整行程</span></div>
           <div class="adjust-grid">
             <div>
               <label class="ios-label">调整范围</label>
@@ -92,14 +92,11 @@
           </div>
           <label class="ios-label" style="margin-top: 12px">调整说明</label>
           <textarea v-model="adjustNote" class="ios-textarea" rows="3" placeholder="例如：节奏更轻松一点，减少固定安排" />
-          <p class="adjust-hint">
-            当前引擎为 G3 确定性规划：按钮会按相同偏好重新生成一版；若想改预算/酒店/兴趣，请回规划页调整后重新生成。
-          </p>
         </section>
 
         <!-- 每天花费 -->
         <section id="cost" class="ios-card full">
-          <div class="ios-card__header"><span>📊 每天花费</span><span class="ios-muted">估算，非实时报价</span></div>
+          <div class="ios-card__header"><span>📊 每天花费</span><span class="ios-muted">费用估算</span></div>
           <div class="table-wrap">
             <table class="cost-table">
               <thead>
@@ -117,12 +114,12 @@
               </tbody>
             </table>
           </div>
-          <p class="table-note">餐饮/市内交通/住宿为按天均摊估算；城际路费 ¥{{ intercityCost }} 计入第 1 天交通，总额与预算明细一致（四舍五入可能有 ±几元误差）。</p>
+          <p class="table-note">费用为估算，实际以预订为准。</p>
         </section>
 
         <!-- 重点景点明细 -->
         <section id="highlights" class="ios-card full">
-          <div class="ios-card__header"><span>🏞️ 重点景点明细</span><span class="ios-muted">每天精选 1 个</span></div>
+          <div class="ios-card__header"><span>🏞️ 重点景点</span></div>
           <div class="highlight-grid">
             <article v-for="item in highlights" :key="item.day" class="highlight-card">
               <div class="highlight-photo" :style="{ background: item.gradient }">
@@ -223,8 +220,8 @@ const summary = computed(() => {
   if (!trip.value) return ''
   const interests = trip.value.request.interests.join('、') || '城市漫游'
   return `${trip.value.request.city} ${trip.value.request.days} 天行程，共 ${totalSpots.value} 个景点，偏好「${interests}」；` +
-    `估算总费用 ¥${totalCost.value}（含酒店/餐饮/交通/门票），${trip.value.checks.length ? `${passedChecks.value}/${trip.value.checks.length} 类硬断言通过` : '待校验'}。` +
-    (foodCount.value ? `含 ${foodCount.value} 个美食推荐，见每日行程「餐饮建议」。` : '')
+    `预估总费用 ¥${totalCost.value}（含酒店/餐饮/交通/门票）。` +
+    (foodCount.value ? `含 ${foodCount.value} 个美食推荐，见「餐饮建议」。` : '')
 })
 const tips = computed(() => {
   if (!trip.value) return []
@@ -233,9 +230,8 @@ const tips = computed(() => {
   if (constraints.length) result.push(`已记录偏好：${constraints.slice(0, 3).join('、')}`)
   result.push(`预算 ¥${trip.value.request.budget_cny ?? '未设置'}，当前估算总费用 ¥${totalCost.value}。`)
   if (hotelName.value) result.push(`住宿：${hotelName.value}（${hotelLevel.value}${breakdown.value?.hotel_rating ? `，⭐${breakdown.value.hotel_rating}` : ''}）`)
-  if (foodCount.value) result.push(`美食推荐 ${foodCount.value} 个，已放入每日行程的「餐饮建议」，不占用景点名额。`)
-  result.push('出发前查看天气，雨天建议准备室内备选；热门展馆请提前 1–3 天预约。')
-  result.push(`${trip.value.request.origin_city ? `城际路费按 ${trip.value.request.origin_city} 出发估算；` : ''}市内交通按天估算，早晚高峰预留时间。`)
+  if (foodCount.value) result.push(`美食推荐 ${foodCount.value} 个，见「餐饮建议」。`)
+  result.push('出发前查看天气，热门展馆建议提前预约。')
   return result
 })
 const mapPoints = computed<MapPoint[]>(() => {
@@ -280,7 +276,9 @@ function categoryInfo(category?: string) {
 }
 function highlightForDay(day: DayPlan) {
   const candidates = day.spots.filter((spot) => spot.category !== 'food')
-  const spot: Spot | undefined = [...candidates].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0]
+  const withPhoto = candidates.filter((spot) => spot.photo)
+  const pool = withPhoto.length ? withPhoto : candidates
+  const spot: Spot | undefined = [...pool].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0]
   if (!spot) return null
   const info = categoryInfo(spot.category)
   return {
@@ -429,3 +427,4 @@ onMounted(load)
   .adjust-grid > div { max-width: none; }
 }
 </style>
+

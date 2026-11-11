@@ -39,44 +39,45 @@ import requests  # noqa: E402
 
 API_URL = "https://restapi.amap.com/v5/place/text"
 KEY = os.getenv("AMAP_API_KEY", "")
-QUERIES = ["景点", "博物馆", "公园", "名胜古迹", "美术馆", "夜景"]
+QUERIES = ["景点", "博物馆", "公园", "名胜古迹", "美术馆", "夜景", "景区"]
 PAGE_SIZE = 25
 REQUEST_SLEEP = 0.25
 
 
-def fetch_city_photos(city: str, adcode: str) -> int:
+def fetch_city_photos(city: str, adcode: str, pages: list[int]) -> int:
     photos: dict[str, list[dict]] = {}
     for keyword in QUERIES:
-        params = {
-            "key": KEY,
-            "keywords": keyword,
-            "region": adcode,
-            "city_limit": "true",
-            "page_size": PAGE_SIZE,
-            "page_num": 1,
-            "show_fields": "business,photos",
-        }
-        try:
-            body = requests.get(API_URL, params=params, timeout=20).json()
-        except (requests.RequestException, ValueError) as exc:
-            print(f"  [warn] {city} {keyword}: {type(exc).__name__}")
-            continue
-        finally:
-            time.sleep(REQUEST_SLEEP)
-        if body.get("status") != "1":
-            continue
-        for poi in body.get("pois") or []:
-            poi_id = str(poi.get("id") or "")
-            items = []
-            for photo in poi.get("photos") or []:
-                url = str(photo.get("url") or "").strip()
-                if not url:
-                    continue
-                if url.startswith("http://"):
-                    url = "https://" + url[len("http://"):]
-                items.append({"url": url, "title": photo.get("title") or ""})
-            if poi_id and items:
-                photos[poi_id] = items[:3]
+        for page in pages:
+            params = {
+                "key": KEY,
+                "keywords": keyword,
+                "region": adcode,
+                "city_limit": "true",
+                "page_size": PAGE_SIZE,
+                "page_num": page,
+                "show_fields": "business,photos",
+            }
+            try:
+                body = requests.get(API_URL, params=params, timeout=20).json()
+            except (requests.RequestException, ValueError):
+                print(f"  [warn] {city} {keyword} page{page}")
+                continue
+            finally:
+                time.sleep(REQUEST_SLEEP)
+            if body.get("status") != "1":
+                continue
+            for poi in body.get("pois") or []:
+                poi_id = str(poi.get("id") or "")
+                items = []
+                for photo in poi.get("photos") or []:
+                    url = str(photo.get("url") or "").strip()
+                    if not url:
+                        continue
+                    if url.startswith("http://"):
+                        url = "https://" + url[len("http://"):]
+                    items.append({"url": url, "title": photo.get("title") or ""})
+                if poi_id and items:
+                    photos[poi_id] = items[:3]
 
     path = POI_DIR / f"{adcode}.json"
     if not path.exists():
@@ -102,6 +103,7 @@ def fetch_city_photos(city: str, adcode: str) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cities", nargs="*", default=None)
+    parser.add_argument("--pages", nargs="+", type=int, default=[1], help="高德搜索页码，如 --pages 1 2")
     args = parser.parse_args()
     if not KEY:
         print("AMAP_API_KEY 未配置")
@@ -111,7 +113,7 @@ def main() -> int:
         cities = [item for item in cities if item["city"] in args.cities]
     total = 0
     for index, item in enumerate(cities, start=1):
-        updated = fetch_city_photos(item["city"], item["adcode"])
+        updated = fetch_city_photos(item["city"], item["adcode"], args.pages)
         total += updated
         print(f"[{index}/{len(cities)}] {item['city']}: 补充图片 {updated} 个 POI")
     print(f"\n完成：{len(cities)} 城，共补充 {total} 个 POI 图片")

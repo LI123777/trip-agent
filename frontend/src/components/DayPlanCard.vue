@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <details class="day-card" :open="day.day === 1">
     <summary class="day-head">
       <div class="day-head__title">
@@ -36,7 +36,7 @@
             <strong>{{ spot.name }}</strong>
             <span v-if="spot.address" class="food-address">（{{ spot.address }}）</span>
           </div>
-          <div v-if="foodSpots.length === 0">建议在景点周边品尝本地特色（可回规划页添加「美食」偏好）</div>
+          <div v-if="foodSpots.length === 0">建议在景点周边品尝本地特色</div>
         </div>
       </div>
       <div v-if="hotelName && isOvernight" class="info-row">
@@ -45,11 +45,11 @@
       </div>
       <div class="info-row">
         <span class="info-label">交通信息</span>
-        <div class="info-value">市内交通估算约 ¥{{ localTransportPerDay }}/天；城际路费见预算明细</div>
+        <div class="info-value">市内交通约 ¥{{ localTransportPerDay }}/天</div>
       </div>
       <div class="info-row">
         <span class="info-label">备注</span>
-        <div class="info-value">共 {{ mainSpots.length }} 个景点，门票 ¥{{ ticketTotal }}；美食推荐见上方「餐饮建议」。出发前建议确认开放时间与预约要求。</div>
+        <div class="info-value">共 {{ mainSpots.length }} 个景点，门票 ¥{{ ticketTotal }}。</div>
       </div>
     </div>
   </details>
@@ -134,3 +134,4 @@ function hideThumb(event: Event) {
   .day-head { flex-direction: column; align-items: flex-start; }
 }
 </style>
+

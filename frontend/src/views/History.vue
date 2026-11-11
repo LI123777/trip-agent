@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <section class="history-page">
     <div class="ios-card">
       <div class="ios-card__header">
         <span>📚 历史行程</span>
         <button class="ios-btn ios-btn--ghost ios-btn--sm" :disabled="loading" @click="load">{{ loading ? '加载中...' : '刷新' }}</button>
       </div>
-      <p class="ios-muted" style="margin: 0">已保存到 SQLite 的行程记录</p>
+      <p class="ios-muted" style="margin: 0">你保存过的行程</p>
     </div>
 
     <div v-if="loading" class="ios-card ios-empty">正在加载...</div>
@@ -19,7 +19,7 @@
           <span class="history-card__city">{{ item.city }}</span>
           <span :class="['status-pill', statusClass(item.status)]">{{ item.status }}</span>
         </div>
-        <div class="ios-muted">{{ item.days }} 天 · 成本 ¥{{ item.cost_cny.toFixed(4) }}</div>
+        <div class="ios-muted">{{ item.days }} 天行程</div>
         <div class="ios-muted">生成时间：{{ formatTime(item.created_at) }}</div>
         <div class="history-card__actions">
           <RouterLink class="ios-btn ios-btn--primary ios-btn--sm" :to="`/result/${item.id}`">查看详情</RouterLink>
@@ -92,3 +92,4 @@ onMounted(load)
 .history-card__city { font-size: 20px; font-weight: 700; }
 .history-card__actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 0.5px solid var(--ios-border); }
 </style>
+
