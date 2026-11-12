@@ -62,6 +62,7 @@
           <select v-model="engine" class="ios-select">
             <option value="g3">快速规划（免费）</option>
             <option value="g2">精细规划（更慢）</option>
+            <option value="agent">Agent 模式（自主调用工具）</option>
           </select>
         </div>
       </div>

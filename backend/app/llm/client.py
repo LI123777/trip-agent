@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 from dataclasses import dataclass
 
 from openai import AsyncOpenAI
@@ -69,6 +70,49 @@ class LLMClient:
     async def chat_json(self, *, system: str, user: str, **kwargs) -> tuple[dict, LLMResult]:
         result = await self.chat(system=system, user=user, json_mode=True, **kwargs)
         return json.loads(result.content), result
+
+    async def chat_tools(
+        self,
+        *,
+        messages: list[dict],
+        tools: list[dict],
+        temperature: float = 0.1,
+        max_retries: int = 2,
+    ) -> dict:
+        """原生 function calling（OpenAI 兼容）。返回 content/tool_calls/usage。"""
+        last_error: Exception | None = None
+        for attempt in range(max_retries + 1):
+            try:
+                started = time.time()
+                response = await self.client.chat.completions.create(
+                    model=self.model,
+                    messages=messages,
+                    tools=tools,
+                    tool_choice="auto",
+                    temperature=temperature,
+                )
+                message = response.choices[0].message
+                calls = []
+                for call in message.tool_calls or []:
+                    calls.append(
+                        {
+                            "id": call.id,
+                            "name": call.function.name,
+                            "arguments": call.function.arguments or "{}",
+                        }
+                    )
+                usage = response.usage
+                return {
+                    "content": message.content or "",
+                    "tool_calls": calls,
+                    "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+                    "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+                    "latency_ms": int((time.time() - started) * 1000),
+                }
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                await asyncio.sleep(1.5 ** attempt)
+        raise RuntimeError(f"LLM tool calling 失败（已重试 {max_retries} 次）：{last_error}")
 
     async def chat_with_images(
         self,

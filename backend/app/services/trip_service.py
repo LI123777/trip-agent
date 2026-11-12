@@ -72,6 +72,7 @@ class TripService:
         token_usage = TokenUsage()
         cost = 0.0
         infeasible_reason = ""
+        trace: list[dict] = []
         if engine == "g3":
             result = schedule(request_dict, select_candidates(pois, request_dict, limit=15), poi_map)
             itinerary = result["itinerary"]
@@ -79,6 +80,29 @@ class TripService:
             status = "success" if checks and all(item["ok"] for item in checks) else ("honest_fail" if not itinerary else "partial")
             if not itinerary:
                 infeasible_reason = str(result.get("reason") or "预算/时间等硬约束下无可行行程")
+        elif engine == "agent":
+            from app.core.errors import AppError
+            from app.orchestrator.tool_agent import run_tool_agent
+
+            try:
+                agent = await run_tool_agent(request_dict, pois)
+            except Exception as exc:  # noqa: BLE001  配置缺失/初始化失败给用户可读错误
+                raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 模式暂不可用：{exc}") from exc
+            itinerary = agent.get("itinerary")
+            checks = agent.get("checks") or []
+            usage = agent.get("usage") or {}
+            prompt_tokens = int(usage.get("prompt_tokens", 0))
+            completion_tokens = int(usage.get("completion_tokens", 0))
+            token_usage = TokenUsage(
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=prompt_tokens + completion_tokens,
+            )
+            input_price, output_price = prices_for(settings.model_name)
+            cost = (prompt_tokens / 1_000_000) * input_price + (completion_tokens / 1_000_000) * output_price
+            status = STATUS_MAP.get(agent.get("status", "error"), "error")
+            trace = agent.get("trace") or []
+            infeasible_reason = str(agent.get("error") or "")
         else:
             agent = await run_agent(request_dict, pois, config=engine)
             itinerary = agent.get("itinerary")
@@ -109,6 +133,104 @@ class TripService:
             cost_cny=round(cost, 6),
             duration_ms=int((time.time() - started) * 1000),
             trip_id=0,
+            agent_trace=trace,
+        )
+        response.trip_id = self._save(request, response)
+        return response
+
+    async def revise(self, trip_id: int, instruction: str, scope: str = "") -> GenerateResponse:
+        """让 Agent 基于当前行程做一次真实修改，返回新行程并保存为新 trip。"""
+        from app.core.errors import AppError
+        from app.orchestrator.tool_agent import run_tool_agent
+
+        started = time.time()
+        with SessionLocal() as db:
+            trip = db.get(Trip, trip_id)
+            if trip is None:
+                raise AppError(404, "NOT_FOUND", f"trip {trip_id} not found")
+            request = TravelRequest(**json.loads(trip.request_json or "{}"))
+            current_itinerary = json.loads(trip.itinerary_json or "{}")
+        pois = load_city_pois(request.city)
+        if not pois:
+            raise AppError(404, "NO_POI_DATA", f"缺少 {request.city} 的 POI 数据")
+        poi_map = {poi["id"]: poi for poi in pois}
+        full_instruction = f"只调整{scope}：{instruction}" if scope and scope != "全部行程" else instruction
+        try:
+            agent = await run_tool_agent(
+                request.model_dump(),
+                pois,
+                current_itinerary=current_itinerary,
+                instruction=full_instruction,
+            )
+        except Exception as exc:  # noqa: BLE001
+            raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 调整暂不可用：{exc}") from exc
+        itinerary = agent.get("itinerary")
+        checks = agent.get("checks") or []
+        trace = agent.get("trace") or []
+        # 确定性护栏：Agent 修订时若漏天/重复点位，自动补回未修改天并去重，再统一跑校验
+        if itinerary:
+            current_by_day = {int(day.get("day") or index): day for index, day in enumerate(current_itinerary.get("days") or [], start=1)}
+            result_by_day = {int(day.get("day") or index): day for index, day in enumerate(itinerary.get("days") or [], start=1)}
+            merged_days = [result_by_day.get(day_no) or current_by_day.get(day_no) for day_no in range(1, request.days + 1)]
+            merged_days = [day for day in merged_days if day]
+            filled = [day_no for day_no in range(1, request.days + 1) if day_no not in result_by_day and day_no in current_by_day]
+
+            seen_ids: set[str] = set()
+            removed_duplicates: list[dict] = []
+            for day in merged_days:
+                kept = []
+                for spot in day.get("spots") or []:
+                    poi_id = str(spot.get("poi_id") or "")
+                    if poi_id and poi_id in seen_ids:
+                        removed_duplicates.append({"day": day.get("day"), "poi_id": poi_id, "name": spot.get("name")})
+                        continue
+                    if poi_id:
+                        seen_ids.add(poi_id)
+                    kept.append(spot)
+                day["spots"] = kept
+
+            if filled or removed_duplicates:
+                itinerary = {**itinerary, "days": merged_days}
+                checks = run_all(itinerary, request.model_dump(), poi_map)
+                trace = trace + [{
+                    "step": (trace[-1]["step"] + 1) if trace else 1,
+                    "node": "guardrail",
+                    "tool": "merge_days",
+                    "ok": True,
+                    "error_type": "",
+                    "detail": {
+                        "filled_days": filled,
+                        "removed_duplicates": removed_duplicates,
+                        "message": "自动补回未修改的天并去除重复点位，重新校验",
+                    },
+                    "latency_ms": 0,
+                    "tokens": {},
+                }]
+        usage = agent.get("usage") or {}
+        prompt_tokens = int(usage.get("prompt_tokens", 0))
+        completion_tokens = int(usage.get("completion_tokens", 0))
+        input_price, output_price = prices_for(settings.model_name)
+        cost = (prompt_tokens / 1_000_000) * input_price + (completion_tokens / 1_000_000) * output_price
+        status = "success" if checks and all(item["ok"] for item in checks) else ("partial" if itinerary else "error")
+        violations = [_to_violation(item) for item in checks if not item["ok"]]
+        if not itinerary and not violations:
+            violations = [Violation(type="infeasible", severity="high", detail=str(agent.get("error") or "Agent 未产出可行行程"))]
+            if status == "error":
+                status = "honest_fail"
+        response = GenerateResponse(
+            request=request,
+            itinerary=_to_itinerary(itinerary, request, poi_map),
+            violations=violations,
+            status=status,
+            token_usage=TokenUsage(
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                total_tokens=prompt_tokens + completion_tokens,
+            ),
+            cost_cny=round(cost, 6),
+            duration_ms=int((time.time() - started) * 1000),
+            trip_id=0,
+            agent_trace=trace,
         )
         response.trip_id = self._save(request, response)
         return response
@@ -155,6 +277,7 @@ class TripService:
                 "cost_cny": trip.cost_cny,
                 "duration_ms": trip.duration_ms,
                 "created_at": trip.created_at.isoformat(),
+                "agent_trace": json.loads(trip.trace_json or "[]"),
             }
 
     def _save(self, request: TravelRequest, response: GenerateResponse) -> int:
@@ -167,6 +290,7 @@ class TripService:
                 status=response.status,
                 cost_cny=response.cost_cny,
                 duration_ms=response.duration_ms,
+                trace_json=json.dumps(response.agent_trace, ensure_ascii=False),
             )
             db.add(trip)
             db.commit()

@@ -76,6 +76,7 @@ class GenerateResponse(BaseModel):
     duration_ms: int = 0
     trace_id: str = ""
     trip_id: int = 0
+    agent_trace: list[dict] = Field(default_factory=list)
 
 
 class TripSummary(BaseModel):
@@ -89,6 +90,11 @@ class TripSummary(BaseModel):
 
 class TripBatchDeleteRequest(BaseModel):
     ids: list[int] = Field(min_length=1, max_length=200)
+
+
+class TripReviseRequest(BaseModel):
+    instruction: str = Field(min_length=1, max_length=500)
+    scope: str = ""
 
 
 class RunSummary(BaseModel):

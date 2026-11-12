@@ -16,7 +16,7 @@
   </section>
 
   <section v-else-if="trip" class="result-shell">
-    <SideNav :trip-id="trip.id" :saved-message="savedMessage" @save="saveTrip" @pdf="printPdf" />
+    <SideNav :trip-id="trip.id" :saved-message="savedMessage" :show-agent="agentTrace.length > 0" @save="saveTrip" @pdf="printPdf" />
 
     <div class="result-main">
       <div class="result-grid">
@@ -75,9 +75,29 @@
           <GuideEvidence :hits="guides" />
         </section>
 
+        <!-- Agent 过程 -->
+        <section v-if="agentTrace.length" id="agent" class="ios-card full">
+          <div class="ios-card__header">
+            <span>🧠 Agent 过程</span>
+            <span class="ios-muted">{{ agentTrace.length }} 步 · {{ toolCallCount }} 次工具调用</span>
+          </div>
+          <div class="agent-timeline">
+            <div v-for="step in agentTrace" :key="`${step.step}-${step.node}-${step.tool}`" :class="['agent-step', { 'agent-step--fail': !step.ok }]">
+              <div class="agent-step__dot">{{ step.step }}</div>
+              <div class="agent-step__body">
+                <div class="agent-step__head">
+                  <strong>{{ traceTitle(step) }}</strong>
+                  <span :class="['status-pill', step.ok ? 'status-pill--success' : 'status-pill--partial']">{{ step.ok ? '完成' : '待处理' }}</span>
+                </div>
+                <p>{{ traceDetail(step) }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- 智能调整 -->
         <section id="adjust" class="ios-card full">
-          <div class="ios-card__header"><span>🧩 智能调整行程</span></div>
+          <div class="ios-card__header"><span>🧩 智能调整行程</span><span class="ios-muted">Agent 修改并重新校验</span></div>
           <div class="adjust-grid">
             <div>
               <label class="ios-label">调整范围</label>
@@ -86,12 +106,13 @@
                 <option v-for="day in trip.itinerary.days" :key="day.day">第{{ day.day }}天</option>
               </select>
             </div>
-            <button class="ios-btn ios-btn--primary adjust-btn" :disabled="regenerating" @click="regenerate">
-              {{ regenerating ? '重新生成中…' : '再规划一版' }}
+            <button class="ios-btn ios-btn--primary adjust-btn" :disabled="revising" @click="revise">
+              {{ revising ? 'Agent 调整中…' : '让 Agent 调整' }}
             </button>
           </div>
           <label class="ios-label" style="margin-top: 12px">调整说明</label>
-          <textarea v-model="adjustNote" class="ios-textarea" rows="3" placeholder="例如：节奏更轻松一点，减少固定安排" />
+          <textarea v-model="adjustNote" class="ios-textarea" rows="3" placeholder="例如：第 1 天别太早起，把博物馆换成户外景点" />
+          <p v-if="adjustError" class="error-text" style="margin: 8px 0 0">{{ adjustError }}</p>
         </section>
 
         <!-- 每天花费 -->
@@ -164,7 +185,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchGuides } from '../api/guides'
 import { toApiError } from '../api/client'
-import { generateTrip, getTrip } from '../api/trip'
+import { getTrip, reviseTrip } from '../api/trip'
 import AmapTripMap, { type MapPoint } from '../components/AmapTripMap.vue'
 import CheckList from '../components/CheckList.vue'
 import CostPanel from '../components/CostPanel.vue'
@@ -173,7 +194,7 @@ import GuideEvidence from '../components/GuideEvidence.vue'
 import SideNav from '../components/SideNav.vue'
 import ViolationBanner from '../components/ViolationBanner.vue'
 import WeatherPanel from '../components/WeatherPanel.vue'
-import type { DayPlan, GuideHit, Spot, TripDetail } from '../types'
+import type { AgentTraceStep, DayPlan, GuideHit, Spot, TripDetail } from '../types'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -181,10 +202,13 @@ const trip = ref<TripDetail | null>(null)
 const guides = ref<GuideHit[]>([])
 const loading = ref(true)
 const error = ref('')
-const regenerating = ref(false)
+const revising = ref(false)
 const savedMessage = ref('')
 const adjustScope = ref('全部行程')
 const adjustNote = ref('')
+const adjustError = ref('')
+const agentTrace = computed<AgentTraceStep[]>(() => trip.value?.agent_trace ?? [])
+const toolCallCount = computed(() => agentTrace.value.filter((step) => step.node === 'tool').length)
 
 const breakdown = computed(() => trip.value?.itinerary.budget_breakdown)
 const hotelName = computed(() => breakdown.value?.hotel_name || undefined)
@@ -349,21 +373,85 @@ async function load() {
   }
 }
 
-async function regenerate() {
+const TOOL_LABELS: Record<string, string> = {
+  search_pois: '搜索景点',
+  get_weather: '查询天气',
+  search_guides: '检索攻略',
+  get_hotels: '查询酒店',
+  submit_itinerary: '提交校验',
+  llm: '模型规划',
+}
+
+function traceTitle(step: AgentTraceStep): string {
+  if (step.node === 'plan') {
+    const calls = (step.detail?.tool_calls as string[] | undefined) ?? []
+    return calls.length ? `决定调用：${calls.map((name) => TOOL_LABELS[name] ?? name).join('、')}` : '模型规划'
+  }
+  if (step.node === 'tool') return TOOL_LABELS[step.tool] ?? step.tool
+  if (step.node === 'guardrail') return '自动补全与去重'
+  if (step.node === 'max_steps') return '达到最大步数'
+  if (step.node === 'error') return '执行失败'
+  return step.node
+}
+
+function traceDetail(step: AgentTraceStep): string {
+  const detail = (step.detail ?? {}) as Record<string, any>
+  if (step.node === 'plan') {
+    const calls = (detail.tool_calls as string[] | undefined) ?? []
+    return calls.length ? `工具：${calls.length} 个` : '继续规划'
+  }
+  if (step.tool === 'search_pois') {
+    const names = (detail.names as string[] | undefined) ?? []
+    return `「${detail.keyword || '全部'}」返回 ${detail.count ?? 0} 个点位${names.length ? `：${names.slice(0, 3).join('、')}` : ''}`
+  }
+  if (step.tool === 'get_weather') return `${detail.city || ''} 未来 ${detail.days ?? 0} 天天气`
+  if (step.tool === 'get_hotels') {
+    const hotels = (detail.hotels as string[] | undefined) ?? []
+    return `${detail.level || ''} · ${hotels.slice(0, 3).join(' / ') || '暂无酒店'}`
+  }
+  if (step.tool === 'search_guides') return `检索「${detail.query || ''}」· ${detail.count ?? 0} 条攻略`
+  if (step.tool === 'submit_itinerary') {
+    if (detail.ok || step.ok) return '8 类硬校验全部通过'
+    const violations = (detail.violations as Array<{ check?: string; detail?: string }> | undefined) ?? []
+    return violations.length
+      ? `待修复：${violations.map((item) => item.detail || item.check).slice(0, 2).join('；')}`
+      : '校验未通过，继续修复'
+  }
+  if (step.node === 'max_steps') return '达到最大步数，返回最后一次可用行程'
+  if (step.node === 'guardrail') {
+    const filled = (detail.filled_days as number[] | undefined) ?? []
+    const removed = (detail.removed_duplicates as Array<{ name?: string }> | undefined) ?? []
+    const parts = []
+    if (filled.length) parts.push(`补回未修改的第 ${filled.join('、')} 天`)
+    if (removed.length) parts.push(`去除重复点位 ${removed.map((item) => item.name).filter(Boolean).join('、')}`)
+    return parts.join('；') || '自动修正后重新校验'
+  }
+  if (step.node === 'error') return String(detail.error || '执行异常')
+  return step.error_type || '完成'
+}
+
+async function revise() {
   if (!trip.value) return
-  regenerating.value = true
+  const instruction = adjustNote.value.trim()
+  if (!instruction) {
+    adjustError.value = '请填写调整要求，例如：第 1 天别太早起'
+    return
+  }
+  revising.value = true
+  adjustError.value = ''
   try {
-    const request = { ...trip.value.request }
-    const response = await generateTrip(request, 'g3')
+    const response = await reviseTrip(trip.value.id, instruction, adjustScope.value)
     if (response.trip_id) {
       localStorage.setItem('last_trip_id', String(response.trip_id))
       router.push(`/result/${response.trip_id}`)
       window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      adjustError.value = 'Agent 未返回新行程'
     }
   } catch (err) {
-    error.value = toApiError(err).message
+    adjustError.value = toApiError(err).message
   } finally {
-    regenerating.value = false
+    revising.value = false
   }
 }
 
@@ -399,6 +487,19 @@ onMounted(load)
 .adjust-grid > div { flex: 1; max-width: 260px; }
 .adjust-btn { height: 38px; }
 .adjust-hint { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: #9a92b5; }
+.agent-timeline { display: grid; gap: 8px; }
+.agent-step { display: flex; gap: 10px; }
+.agent-step__dot {
+  width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%;
+  background: #f0ecff; color: var(--violet-700); font-size: 11px; font-weight: 700;
+  display: grid; place-items: center; margin-top: 2px;
+}
+.agent-step--fail .agent-step__dot { background: #fff3e2; color: #a86816; }
+.agent-step__body { flex: 1; padding: 0 0 10px; border-bottom: 1px dashed #f0ecff; }
+.agent-step:last-child .agent-step__body { border-bottom: none; padding-bottom: 0; }
+.agent-step__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.agent-step__head strong { font-size: 13px; color: var(--violet-900); }
+.agent-step__body p { margin: 3px 0 0; font-size: 12px; line-height: 1.6; color: #7c7497; }
 .table-wrap { overflow-x: auto; }
 .cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .cost-table th, .cost-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #f2eeff; white-space: nowrap; }

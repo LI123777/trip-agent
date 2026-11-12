@@ -12,3 +12,14 @@ def init_db() -> None:
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     config.FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+    _ensure_trip_columns()
+
+
+def _ensure_trip_columns() -> None:
+    """轻量迁移：SQLite 旧库补上 trace_json 列。"""
+    if not str(engine.url).startswith("sqlite"):
+        return
+    with engine.begin() as connection:
+        columns = {row[1] for row in connection.exec_driver_sql("PRAGMA table_info(trips)")}
+        if "trace_json" not in columns:
+            connection.exec_driver_sql("ALTER TABLE trips ADD COLUMN trace_json TEXT DEFAULT '[]'")

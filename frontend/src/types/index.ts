@@ -107,6 +107,17 @@ export interface CheckResult {
   detail?: string
 }
 
+export interface AgentTraceStep {
+  step: number
+  node: string
+  tool: string
+  ok: boolean
+  error_type?: string
+  detail?: Record<string, unknown>
+  latency_ms?: number
+  tokens?: { prompt?: number; completion?: number }
+}
+
 export interface GenerateResponse {
   request: TravelRequest
   itinerary: Itinerary | null
@@ -116,6 +127,7 @@ export interface GenerateResponse {
   cost_cny: number
   duration_ms: number
   trip_id: number
+  agent_trace?: AgentTraceStep[]
 }
 
 export interface TripDetail {
@@ -129,6 +141,7 @@ export interface TripDetail {
   cost_cny: number
   duration_ms: number
   created_at: string
+  agent_trace?: AgentTraceStep[]
 }
 
 export interface TripSummary {

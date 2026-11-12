@@ -1,6 +1,8 @@
 """REST API 集成测试（TestClient，G3 引擎不调用 LLM）。"""
 from __future__ import annotations
 
+import json
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -77,6 +79,80 @@ def test_batch_delete_rejects_empty_ids() -> None:
     with TestClient(app) as client:
         response = client.post("/trips/batch-delete", json={"ids": []})
         assert response.status_code == 422
+
+
+def test_agent_engine_and_revise_endpoints(monkeypatch) -> None:
+    with TestClient(app) as client:
+        generated = client.post("/trip/generate?engine=g3", json=REQUEST)
+        assert generated.status_code == 200, generated.text
+        source = generated.json()
+        source_id = source["trip_id"]
+        valid_itinerary = source["itinerary"]
+        checks = [{"check": "schema_valid", "ok": True}]
+        trace = [
+            {"step": 1, "node": "plan", "tool": "llm", "ok": True, "detail": {"tool_calls": ["search_pois"]}},
+            {"step": 1, "node": "tool", "tool": "search_pois", "ok": True, "detail": {"count": 3}},
+            {"step": 2, "node": "tool", "tool": "submit_itinerary", "ok": True, "detail": {"ok": True}},
+        ]
+
+        async def fake_agent(*args, **kwargs):
+            return {
+                "itinerary": valid_itinerary,
+                "checks": checks,
+                "status": "success",
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50, "latency_ms": 10, "calls": 3},
+                "trace": trace,
+            }
+
+        import app.orchestrator.tool_agent as tool_agent_module
+
+        monkeypatch.setattr(tool_agent_module, "run_tool_agent", fake_agent)
+
+        agent_response = client.post("/trip/generate?engine=agent", json=REQUEST)
+        assert agent_response.status_code == 200, agent_response.text
+        agent_payload = agent_response.json()
+        assert agent_payload["status"] == "success"
+        assert agent_payload["agent_trace"][1]["tool"] == "search_pois"
+        agent_trip_id = agent_payload["trip_id"]
+        assert client.get(f"/trip/{agent_trip_id}").json()["agent_trace"] == trace
+
+        revised = client.post(f"/trip/{source_id}/revise", json={"instruction": "第 1 天轻松一点", "scope": "第1天"})
+        assert revised.status_code == 200, revised.text
+        revised_payload = revised.json()
+        assert revised_payload["trip_id"] != source_id
+        assert revised_payload["agent_trace"] == trace
+
+
+def test_revise_guardrail_fills_missing_days(monkeypatch) -> None:
+    with TestClient(app) as client:
+        generated = client.post("/trip/generate?engine=g3", json=REQUEST)
+        assert generated.status_code == 200, generated.text
+        source = generated.json()
+        source_id = source["trip_id"]
+        partial_itinerary = json.loads(json.dumps(source["itinerary"]))
+        partial_itinerary["days"] = partial_itinerary["days"][:1]
+
+        async def fake_agent(*args, **kwargs):
+            return {
+                "itinerary": partial_itinerary,
+                "checks": [{"check": "day_count_ok", "ok": False, "error_type": "day_count", "detail": "expected 2, got 1"}],
+                "status": "partial",
+                "usage": {"prompt_tokens": 100, "completion_tokens": 50, "latency_ms": 10, "calls": 2},
+                "trace": [{"step": 1, "node": "tool", "tool": "submit_itinerary", "ok": False, "detail": {}}],
+            }
+
+        import app.orchestrator.tool_agent as tool_agent_module
+
+        monkeypatch.setattr(tool_agent_module, "run_tool_agent", fake_agent)
+        response = client.post(f"/trip/{source_id}/revise", json={"instruction": "第 1 天轻松一点"})
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        assert payload["status"] == "success"
+        assert len(payload["itinerary"]["days"]) == 2
+        assert any(step["node"] == "guardrail" for step in payload["agent_trace"])
+        stored = client.get(f"/trip/{payload['trip_id']}").json()
+        assert any(step["node"] == "guardrail" for step in stored["agent_trace"])
+
 
 
 def test_eval_summary_reads_results() -> None:

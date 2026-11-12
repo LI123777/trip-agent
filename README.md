@@ -12,7 +12,7 @@
 - 2026-11-10：D7 收尾：架构图（mermaid）、面试文档、演示脚本；GLM 全量复跑因免费额度限流中止，
   保留 DeepSeek 历史主表 + D6 的 GLM 实测（10 条）+ G2 冒烟 3/3。
 - 2026-11-10：D8–D10 全栈补齐：FastAPI 串起真实链路（G3/LLM 双引擎）、SQLite 历史、Markdown 导出、
-  Redis 降级缓存、Chroma RAG（16 chunk，向量+词法混合）、Vue3 三页前端、Docker Compose 配置、API 集成测试。
+  Redis 降级缓存、Chroma RAG（391 chunk，向量+词法混合）、Vue3 三页前端、Docker Compose 配置、API 集成测试。
 - 2026-11-10：**V1 截图 intake**（GLM-4V-Flash 抽取 + evidence/confidence + 澄清）与 **RAG 注入 Agent planner**
   （planner-v2-rag，每次检索 top-3 攻略提示）完成。
 - 2026-11-10：**多城市扩展**：58 城（31 个省级区域，省份/自治区各 2 城）、3759 个 POI、58 份交通矩阵
@@ -26,12 +26,15 @@
 - 2026-11-10：**外部费用集成**：酒店优先携程酒店 API（需合作资质）→ 酒店 MCP → 估算；城际路费优先旅行 MCP
   （如 12306）→ 高德实时驾车路径（真实距离/过路费）+ 火车/飞机估算 → 纯估算；费用明细带来源标签，
   查询失败自动降级，`GET /integrations/status` 可查配置。
-- 2026-11-11：**景点图片**：58 城 3024 个非美食 POI 补高德照片（非美食覆盖率 98.6%），重点景点/地图/每日行程均展示图片。\n- 2026-11-11：**酒店具体到名称**：抓取 58 城 **1339 家高德酒店名录**（经济/舒适/豪华，评分/地址/照片），
+- 2026-11-11：**景点图片**：58 城 3024 个非美食 POI 补高德照片（非美食覆盖率 98.6%），重点景点/地图/每日行程均展示图片。
+- 2026-11-11：**酒店具体到名称**：抓取 58 城 **1339 家高德酒店名录**（经济/舒适/豪华，评分/地址/照片），
   前端可自动推荐或指定具体酒店；行程/费用/导出都显示酒店名；结果页增加酒店卡与预算进度条。
 - 2026-11-11：**全国城市覆盖**：城市目录扩展为 **372 个地级市**（31 省级区域 + 港澳台）；
   原有 58 城为“本地就绪”（POI/酒店/交通矩阵/攻略），其余城市首次选中时按需在线拉取高德 POI/酒店并缓存；
   本地攻略仍只覆盖原 58 城（10 城小红书摘要 + 48 城本地 POI 攻略 + 通用指南），其余城市回退通用。
 - 2026-11-11：**天气修复**：天气工具原先只写死北京/成都坐标，其他城市返回 `unknown city` 导致前端"天气暂不可用"；现改为从全国城市目录（高德行政区划中心点）解析 372 城坐标，已实测北京/西安/杭州/洛阳/开封/香港/台湾/拉萨均返回 7 日预报。
+- 2026-11-12：**Agent 强化**：新增 `engine=agent` 原生 function calling Agent（自主调用搜索/天气/攻略/酒店工具，`submit_itinerary` 走 8 类硬校验）；结果页新增 Agent 过程时间线；新增 `POST /trip/{id}/revise` 基于当前行程真实修改（含补天/去重护栏）。详见 `docs/agent.md`。
+- 2026-11-12：**产品化打磨**：目的地改为省份→城市两级选择；历史记录支持多选/全选批量删除；景点补高德图片（非美食覆盖率 98.6%）；前端去除技术说明文案。
 - 计划文档：工作区根目录 智旅云图-整合版7天计划.md、智旅云图-全栈工程化扩展（前端·Docker·Redis·Chroma·SQLite）.md
 
 ## 环境（conda）
@@ -81,7 +84,8 @@ cd backend
 python -m app.eval.runner --configs g0 g0plus g1 g2 g2c g3 --split all --concurrency 6 --requests data/requests/eval_set.jsonl
 
 # 6) 噪声底（10 条 dev × 3 次重跑）
-python scripts\noise_floor.py
+python scripts
+oise_floor.py
 
 # 7) D6 实验：多智能体 vs best-of-3、LLM judge、契约集
 python scripts\run_d6.py
@@ -128,7 +132,9 @@ python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 - `travelers`：人数（餐饮/路费按人计，酒店按 2 人/间）。
 
 - `engine=g3`（默认）：CP-SAT 确定性求解，毫秒级、零 LLM 成本；
-- `engine=g2/g2c`：LLM Agent 循环（GLM 免费 / DeepSeek 计费），需要 `.env` 的 `LLM_*`。
+- `engine=g2/g2c`：手写状态机 Agent 循环（GLM 免费 / DeepSeek 计费），需要 `.env` 的 `LLM_*`；
+- `engine=agent`：**原生 function calling Agent**——模型自主调用搜索/天气/攻略/酒店工具，`submit_itinerary` 通过 8 类硬校验后结束；
+  结果页展示 Agent 过程，可用 `POST /trip/{id}/revise` 做真实修订（含补天/去重护栏）。详见 `docs/agent.md`。
 
 ### RAG（攻略检索）
 
@@ -178,7 +184,7 @@ npm run typecheck
 - **History**：历史列表 / 查看详情 / 单条删除 / **多选+全选批量删除**。
 
 `npm run build` 已验证可产出 `dist/`（Vite 6 + Vue 3 + vue-tsc）；`vite preview` 通过 `/api` 代理到 8000 可全链路联调。
-页面截图见 `backend/results/ui_home.png`、`ui_result.png`、`ui_history.png`，设计说明见 `docs/frontend.md`。
+页面截图见 `backend/results/ui_home.png`、`ui_result.png`、`ui_result_agent.png`、`ui_history.png`，设计说明见 `docs/frontend.md`。
 
 ### Docker Compose
 
@@ -286,7 +292,7 @@ docker compose down
 - 结论：多智能体在这个任务上**没有可测收益**，保留为负结果；硬约束已由 G2/G3 解决，多花 2–3 倍 token 不划算。
 
 ## 架构
-- 编排：`backend/app/orchestrator/`（planner / replanner / critic / semantic_critic / loop），状态机见 `docs/agent-loop.md`
+- 编排：`backend/app/orchestrator/`（planner / replanner / critic / semantic_critic / loop / **tool_agent**），状态机见 `docs/agent-loop.md`，工具调用 Agent 见 `docs/agent.md`
 - 求解器：`backend/app/optimizer/cpsat_scheduler.py`（两阶段：选点 IP + 枚举排序）
 - 分层：API → services → orchestrator/tools → checks/eval → data；详见 `docs/architecture.md`
 
@@ -319,6 +325,7 @@ docker compose down
 - `docs/architecture.md`：分层图 + 生成链路 + 数据流 + 状态机（mermaid）
 - `docs/evaluation.md`：评测集/断言/六组结果/D6 judge 与契约
 - `docs/agent-loop.md`：Agent 循环、规则修复、终止条件、trace
+- `docs/agent.md`：原生 function calling Agent（工具、提交校验、修订护栏、trace）
 - `docs/multi_agent.md`：M2 vs best-of-3（负结果）、judge 位置偏置
 - `docs/decisions.md`：ADR（为什么求解器管可行性、为什么不用多智能体等）
 - `docs/interview.md`：12 + 10 问面试问答 + 2 分钟项目介绍
@@ -335,6 +342,10 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
+
+
+
 
 
 

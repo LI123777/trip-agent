@@ -8,8 +8,9 @@ Base URL：`http://127.0.0.1:8000`（开发）；Docker Compose 下前端通过 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/health` | 健康检查（模型名、Redis 可用性） |
-| POST | `/trip/generate?engine=g3\|g2\|g2c` | 生成行程；`g3` 默认（CP-SAT，毫秒级、免费），`g2`/`g2c` 走 LLM Agent（较慢、按模型计费） |
-| GET | `/trip/{trip_id}` | 行程详情（request/itinerary/violations/token_usage/duration_ms） |
+| POST | `/trip/generate?engine=g3\|g2\|g2c\|agent` | 生成行程；`g3` 默认（CP-SAT，毫秒级、免费），`g2`/`g2c` 走状态机 Agent，`agent` 走原生 function calling Agent（较慢、按模型计费） |
+| GET | `/trip/{trip_id}` | 行程详情（request/itinerary/violations/token_usage/duration_ms/agent_trace） |
+| POST | `/trip/{trip_id}/revise` | Agent 修订当前行程，body `{"instruction":"第1天轻松点","scope":"第1天"}`，返回新 trip |
 | GET | `/trips?page=1&size=20` | 历史列表（SQLite） |
 | DELETE | `/trip/{trip_id}` | 删除单条历史 |
 | POST | `/trips/batch-delete` | 批量删除历史，body `{"ids":[1,2,3]}`，返回 `{"deleted":2,"not_found":[]}` |
@@ -49,7 +50,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8000/trip/generate?engine=g3' -Method P
 }
 ```
 
-`engine=g2`/`g2c` 需要 `.env` 里配置 `LLM_*`（GLM 免费或 DeepSeek），会写 trace（`results/traces/`）。
+`engine=g2`/`g2c`/`agent` 需要 `.env` 里配置 `LLM_*`（GLM 免费或 DeepSeek）；`agent` 走原生 tool calling 并返回 `agent_trace`。
 
 - `hotel_level`：`经济型/舒适型/豪华型`（默认舒适型），影响酒店/餐饮/市内交通估算；
 - `hotel_name`：可选，指定具体酒店（来自 `/hotels` 名录）；不传则自动推荐市中心评分最高酒店；
@@ -109,4 +110,6 @@ curl.exe http://127.0.0.1:8000/cities
 
 - 开发：`cd frontend && npm install && npm run dev`（Vite `:5173`，`/api` 代理到 `:8000`）
 - 生产：`npm run build` → `dist` 由 nginx 提供，`/api/` 反代到 `backend:8000`
+
+
 

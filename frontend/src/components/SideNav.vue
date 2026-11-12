@@ -21,19 +21,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const props = defineProps<{ tripId: number | string; savedMessage?: string }>()
+const props = defineProps<{ tripId: number | string; savedMessage?: string; showAgent?: boolean }>()
 const emit = defineEmits<{ save: []; pdf: [] }>()
 
-const sections = [
+const baseSections = [
   { id: 'overview', icon: '🧭', label: '行程概览' },
   { id: 'budget', icon: '💰', label: '预算明细' },
   { id: 'map', icon: '🗺️', label: '景点地图' },
   { id: 'weather', icon: '☀️', label: '天气信息' },
+]
+const sections = computed(() => [
+  ...baseSections,
+  ...(props.showAgent ? [{ id: 'agent', icon: '🧠', label: 'Agent 过程' }] : []),
   { id: 'adjust', icon: '🧩', label: '智能调整' },
   { id: 'cost', icon: '📊', label: '每天花费' },
   { id: 'highlights', icon: '🏞️', label: '重点景点' },
   { id: 'days', icon: '📅', label: '每日行程' },
-]
+])
 
 const exportUrl = computed(() => `/api/trip/${props.tripId}/export.md`)
 </script>
