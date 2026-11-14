@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2026-11-14 Docker + 一键启动：补全 backend/frontend Dockerfile（healthcheck、nginx `/api/` 反代 + Agent 300s 超时、静态缓存）、docker-compose（Redis/backend/frontend、健康检查、数据卷、依赖顺序）；新增 start.bat/stop.bat 与 start.ps1/stop.ps1（自动 Docker/本地模式、健康检查、日志、PID 管理、后台启动器 scripts/launch_detached.py）；本地模式实测 start/stop 通过，Docker 配置通过 YAML/结构校验（本机未安装 Docker，镜像构建未实测）；README/docs/docker.md/Makefile 更新
 - 2026-11-12 Agent 强化：新增 engine=agent 原生 function calling Agent（search_pois/get_weather/search_guides/get_hotels/submit_itinerary）；submit_itinerary 接 8 类硬校验，失败作为 observation 驱动模型修复；trip 新增 agent_trace 并在结果页展示时间线；新增 POST /trip/{id}/revise 真实修订（含补回未修改天/跨天去重确定性护栏）；新增 docs/agent.md 与单元测试（真实 GLM 冒烟 2 天北京 8/8 通过）
 - 2026-11-11 历史记录批量删除：新增 POST /trips/batch-delete（最多 200 条，返回 deleted/not_found）；历史页支持卡片多选、全选、已选计数、批量删除确认；单删保留；状态改为中文（可行/部分可行/无法满足/失败）；列表一次加载 100 条
 - 2026-11-11 目的地选择改为两级：先选「省份 / 直辖市」，再显示「城市」下拉；未选省份时城市为占位提示，酒店选择在选城市后出现；热门城市仍可一键同时选中省份+城市
@@ -81,6 +82,7 @@
 - 数据 v2（deepseek-flash 历史）：G0 0%、G0+ 81.7%、G1 90%、G2 100%、G2c 100%、G3 100%；噪声底 0/10 翻转。
 - GLM-4-Flash：D6 的 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3 通过；全量 60 条复跑因免费额度限流中止。
 - 最终数字与复现命令见 `docs/evaluation.md` 与 `results/summary_baseline.md`。
+
 
 
 

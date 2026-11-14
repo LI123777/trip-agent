@@ -1,7 +1,7 @@
 ﻿# Conda 环境 trip-agent（Windows 下若没有 make，直接执行对应命令即可）
 PY ?= python
 
-.PHONY: env env-recreate data rag eval-quick eval-all test demo api frontend-install frontend-build docker-up docker-down data-all
+.PHONY: env env-recreate data rag eval-quick eval-all test demo api frontend-install frontend-build docker-up docker-down data-all start start-local start-docker stop
 
 env:
 	powershell -ExecutionPolicy Bypass -File scripts/setup_conda_env.ps1
@@ -47,4 +47,17 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+start:
+	powershell -ExecutionPolicy Bypass -File start.ps1
+
+start-local:
+	powershell -ExecutionPolicy Bypass -File start.ps1 -Mode local
+
+start-docker:
+	powershell -ExecutionPolicy Bypass -File start.ps1 -Mode docker
+
+stop:
+	powershell -ExecutionPolicy Bypass -File stop.ps1
+
 

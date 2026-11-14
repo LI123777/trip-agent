@@ -33,5 +33,7 @@ frontend/dist/
 .pytest_cache/
 pytest-cache-files-*/
 *.log
+.run/
+logs/
 backend/results/traces/
 backend/results/_vision_test/

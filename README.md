@@ -35,6 +35,7 @@
 - 2026-11-11：**天气修复**：天气工具原先只写死北京/成都坐标，其他城市返回 `unknown city` 导致前端"天气暂不可用"；现改为从全国城市目录（高德行政区划中心点）解析 372 城坐标，已实测北京/西安/杭州/洛阳/开封/香港/台湾/拉萨均返回 7 日预报。
 - 2026-11-12：**Agent 强化**：新增 `engine=agent` 原生 function calling Agent（自主调用搜索/天气/攻略/酒店工具，`submit_itinerary` 走 8 类硬校验）；结果页新增 Agent 过程时间线；新增 `POST /trip/{id}/revise` 基于当前行程真实修改（含补天/去重护栏）。详见 `docs/agent.md`。
 - 2026-11-12：**产品化打磨**：目的地改为省份→城市两级选择；历史记录支持多选/全选批量删除；景点补高德图片（非美食覆盖率 98.6%）；前端去除技术说明文案。
+- 2026-11-14：**Docker + 一键启动**：补全 backend/frontend 镜像、nginx 反代、Compose 健康检查与数据卷；新增 `start.bat`/`stop.bat`（自动 Docker/本地模式、健康检查、日志、PID 管理），本地模式实测通过。
 - 计划文档：工作区根目录 智旅云图-整合版7天计划.md、智旅云图-全栈工程化扩展（前端·Docker·Redis·Chroma·SQLite）.md
 
 ## 环境（conda）
@@ -57,7 +58,26 @@ python -m pytest backend\tests -q
 - IDE 解释器：`C:\Users\92896\.conda\envs\trip-agent\python.exe`
 - LLM：`.env` 里 `LLM_API_KEY / LLM_BASE_URL / LLM_MODEL`（默认智谱 GLM，OpenAI 兼容）；`VISION_MODEL` 可选。
 
-## 快速开始
+## 一键启动（推荐）
+
+Windows 下双击 `start.bat`（或 PowerShell 执行 `.\start.ps1`）：
+
+- Docker Desktop 已启动时自动使用 Docker 模式（前端 8080 / API 8000）；
+- Docker 不可用时自动退回本地模式（conda + Vite，前端 5173 / API 8000）；
+- 自动创建 `.env`、构建依赖、等待健康检查并打开浏览器；
+- 停止：双击 `stop.bat`（或 `.\stop.ps1`）。
+
+```powershell
+.\start.bat                    # 自动选择
+.\start.bat -Mode docker       # 强制 Docker
+.\start.bat -Mode local        # 强制本地
+.\start.bat -NoBrowser         # 不打开浏览器
+.\stop.bat                     # 停止
+```
+
+详见 `docs/docker.md`。
+
+## 快速开始（数据/评测）
 
 ```powershell
 conda activate trip-agent
@@ -189,14 +209,18 @@ npm run typecheck
 ### Docker Compose
 
 ```powershell
+copy .env.example .env
 docker compose up --build -d     # backend:8000 + frontend:8080 + redis:6379
+docker compose ps
+docker compose logs -f backend
 docker compose down
 ```
 
-- backend 镜像：`backend/Dockerfile`（python:3.12-slim + requirements）
-- frontend 镜像：Vite build → nginx，`/api/` 反代 backend
-- Redis 不可用时后端自动降级（健康检查里 `redis_available=false`）
-- 本机未安装 Docker，compose 配置未实测（YAML 已校验；见“已知局限”）
+- backend 镜像：`backend/Dockerfile`（python:3.12-slim + requirements + 基础 data），`/health` 健康检查；
+- frontend 镜像：Node 22 构建 → nginx 托管，`/api/` 反代 backend，Agent 长请求超时 300s；
+- backend 只暴露 8000，frontend 8080；Redis 不可用时后端自动降级；
+- 数据卷：`./backend/data:/app/data`、`./backend/results:/app/results`；
+- 一键启动脚本会自动选择 Docker/本地模式；详见 `docs/docker.md`。
 
 ## 结果（数据 v2，n=60）
 
@@ -305,7 +329,7 @@ docker compose down
 - 语义 Critic（G2c）成本高（p95 18s）、软约束判定不稳定，当前性价比低
 - 多智能体（M2）无显著收益；pairwise judge 位置偏置严重（换序一致率 1/10），当前不可用
 - 契约集自动生成，infeasible 类有 2 条标签错误（"预算 300/100 元"其实可行），需人工复核
-- Docker 未安装，compose 未实测；`vite build` 已在本机验证通过（产出 dist/）
+- Docker Desktop 未安装：镜像构建未实测；`vite build`、本地一键启动与停止已实测
 - 费用为**估算**：酒店名称来自高德真实 POI，但房价仍是按档次估算；路费为高德实时路径+火车/飞机估算，不是实时报价
 - **携程没有公开免费酒店 API**：需开放平台/合作资质；适配器已实现（URL+Key 或 MCP），无凭证时用高德酒店名录 + 估算价
 - 实时 provider 未纳入 60 条主评测，只做功能/降级测试；社区 12306 MCP 可能受风控限制
@@ -333,6 +357,7 @@ docker compose down
 - `docs/rag.md`：小红书攻略语料/切块/建索引/混合检索/注入 Agent/通用回退
 - `docs/multimodal.md`：V1 截图 intake + 10 张评测集与指标
 - `docs/frontend.md`：前端页面结构、交互与截图（参考 zhilv-yuntu 风格）
+- `docs/docker.md`：Docker Compose、镜像、数据卷与一键启动/停止
 - `docs/integrations.md`：携程酒店 API / MCP 路费接入、优先级、降级与状态查询
 - `docs/evaluation.md`：评测集/断言/六组结果/D6/城市覆盖/截图评测/费用口径
 - `docs/` 其余：`docs/api.md`、`docs/architecture.md`、`docs/decisions.md`
@@ -342,6 +367,7 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
 
 
 
