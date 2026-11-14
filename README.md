@@ -75,7 +75,7 @@ Windows 下双击 `start.bat`（或 PowerShell 执行 `.\start.ps1`）：
 .\stop.bat                     # 停止
 ```
 
-详见 `docs/docker.md`。
+未安装 Docker Desktop 时，双击项目根目录的 `install-docker.bat`（会请求 UAC），安装完成后运行 `.\start.bat -Mode docker`。详见 `docs/docker.md`。
 
 ## 快速开始（数据/评测）
 
@@ -220,7 +220,7 @@ docker compose down
 - frontend 镜像：Node 22 构建 → nginx 托管，`/api/` 反代 backend，Agent 长请求超时 300s；
 - backend 只暴露 8000，frontend 8080；Redis 不可用时后端自动降级；
 - 数据卷：`./backend/data:/app/data`、`./backend/results:/app/results`；
-- 一键启动脚本会自动选择 Docker/本地模式；详见 `docs/docker.md`。
+- 一键启动脚本会自动选择 Docker/本地模式；未安装 Docker Desktop 时，双击项目根目录的 `install-docker.bat`（会请求 UAC），安装完成后运行 `.\start.bat -Mode docker`。详见 `docs/docker.md`。
 
 ## 结果（数据 v2，n=60）
 
@@ -367,6 +367,8 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
+
 
 
 

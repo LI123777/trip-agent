@@ -1,4 +1,16 @@
-# Docker 部署与一键启动
+﻿# Docker 部署与一键启动
+
+## 安装 Docker Desktop（如果没有装）
+
+Docker Desktop 安装需要管理员权限（UAC）。项目根目录已提供 `install-docker.bat`：
+
+1. 双击 `install-docker.bat`；
+2. 在 UAC 窗口点击“是”；
+3. 脚本会调用 `scripts/install_docker_windows.ps1` 安装 Docker Desktop，并尝试安装 WSL2；
+4. 如果提示重启 Windows，重启后打开 Docker Desktop，等待 Engine 启动，再运行 `.\start.bat -Mode docker`。
+
+安装包默认路径：`D:\agent_program\DockerDesktopInstaller.exe`（也可放到 `%USERPROFILE%\Downloads`）。
+本机当前未安装 Docker Desktop，Docker 模式配置已就绪；安装完成后即可构建运行。
 
 ## 一键启动（Windows 推荐）
 
@@ -97,3 +109,4 @@ GET http://127.0.0.1:8000/health     # 后端直连
 > 说明：本次已在 Windows 本地完成一键启动（本地模式）实测（启动 + 健康检查 + 停止）；
 > 当前开发机未安装 Docker，Compose/Dockerfile 已做 YAML 与结构校验，但未在本机执行镜像构建。
 > 在有 Docker Desktop 的机器上按上面的命令即可构建运行；如遇构建错误请贴日志继续修。
+
