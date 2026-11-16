@@ -106,7 +106,27 @@ GET http://127.0.0.1:8000/health     # 后端直连
 - **Agent 请求超时**：nginx 已设 300s；若仍超时检查模型网络；
 - **数据为空**：确认 `backend/data` 已挂载，或进入 backend 容器执行数据构建脚本。
 
-> 说明：本次已在 Windows 本地完成一键启动（本地模式）实测（启动 + 健康检查 + 停止）；
-> 当前开发机未安装 Docker，Compose/Dockerfile 已做 YAML 与结构校验，但未在本机执行镜像构建。
-> 在有 Docker Desktop 的机器上按上面的命令即可构建运行；如遇构建错误请贴日志继续修。
+### 国内网络 / Docker Hub 镜像加速
+
+如果 `docker compose up` 报 `registry-1.docker.io` 连接超时，在
+`C:\Users\<用户名>\.docker\daemon.json` 增加：
+
+```json
+{
+  "registry-mirrors": [
+    "https://docker.m.daocloud.io",
+    "https://docker.1ms.run",
+    "https://docker.1panel.live"
+  ]
+}
+```
+
+保存后在 Docker Desktop 里 Restart，或退出/重启 Docker Desktop；`docker info` 的
+`RegistryConfig.Mirrors` 应能看到这些地址。本项目已用上述镜像完成
+`redis:7-alpine`、`python:3.12-slim`、`node:22-alpine`、`nginx:1.27-alpine` 的拉取与构建。
+
+> 实测环境：Windows 11 + WSL2 + Docker Desktop 29.9.3 / Compose v5.7.0；
+> 已验证 `docker compose up --build -d`、三个容器 healthy、前端 8080 / API 8000、
+> 通过 `/api/trip/generate?engine=g3` 生成行程均正常。首次构建约 4–6 分钟。
+
 

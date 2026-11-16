@@ -36,6 +36,7 @@
 - 2026-11-12：**Agent 强化**：新增 `engine=agent` 原生 function calling Agent（自主调用搜索/天气/攻略/酒店工具，`submit_itinerary` 走 8 类硬校验）；结果页新增 Agent 过程时间线；新增 `POST /trip/{id}/revise` 基于当前行程真实修改（含补天/去重护栏）。详见 `docs/agent.md`。
 - 2026-11-12：**产品化打磨**：目的地改为省份→城市两级选择；历史记录支持多选/全选批量删除；景点补高德图片（非美食覆盖率 98.6%）；前端去除技术说明文案。
 - 2026-11-14：**Docker + 一键启动**：补全 backend/frontend 镜像、nginx 反代、Compose 健康检查与数据卷；新增 `start.bat`/`stop.bat`（自动 Docker/本地模式、健康检查、日志、PID 管理），本地模式实测通过。
+- 2026-11-16：**Docker Desktop 实测**：WSL2 就绪后 `docker compose up --build -d` 构建成功，backend/frontend/redis 全部 healthy；前端 8080、API 8000、容器内生成行程验证通过。Docker Hub 需镜像加速器，已在 `docs/docker.md` 记录。
 - 计划文档：工作区根目录 智旅云图-整合版7天计划.md、智旅云图-全栈工程化扩展（前端·Docker·Redis·Chroma·SQLite）.md
 
 ## 环境（conda）
@@ -329,7 +330,7 @@ docker compose down
 - 语义 Critic（G2c）成本高（p95 18s）、软约束判定不稳定，当前性价比低
 - 多智能体（M2）无显著收益；pairwise judge 位置偏置严重（换序一致率 1/10），当前不可用
 - 契约集自动生成，infeasible 类有 2 条标签错误（"预算 300/100 元"其实可行），需人工复核
-- Docker Desktop 未安装：镜像构建未实测；`vite build`、本地一键启动与停止已实测
+- Docker Desktop + WSL2 已实测：`docker compose up --build -d`、三容器 healthy、前端 8080 / API 8000、容器内生成行程均通过；本机 Docker Hub 需配置镜像加速器（见 `docs/docker.md`）
 - 费用为**估算**：酒店名称来自高德真实 POI，但房价仍是按档次估算；路费为高德实时路径+火车/飞机估算，不是实时报价
 - **携程没有公开免费酒店 API**：需开放平台/合作资质；适配器已实现（URL+Key 或 MCP），无凭证时用高德酒店名录 + 估算价
 - 实时 provider 未纳入 60 条主评测，只做功能/降级测试；社区 12306 MCP 可能受风控限制
@@ -367,6 +368,7 @@ docker compose down
   小红书攻略源 `data/xhs_notes.json`）
 - frontend/ Vue3 三页（Home/Result/History，iOS 风格卡片 + 58 城选择 + 费用明细 + 地图/天气/RAG/校验）
 - docs/     架构、评测、Agent 循环、RAG、多智能体、多模态、前端、决策与面试
+
 
 
 
