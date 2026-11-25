@@ -55,24 +55,34 @@ def build_selection_model(
     max_per_day: int = MAX_PER_DAY,
     enforce_interest: bool = True,
     fixed_cost: int = 0,
+    must_visit_ids: set[str] | None = None,
+    min_non_food_per_day: int = 0,
 ):
     """阶段 1：布尔变量 x[p][d]。返回 (model, x)。"""
     model = cp_model.CpModel()
     interests = set((weights or {}).get("interests") or [])
     scores = [score_poi(poi, interests) for poi in pois]
+    must_set = set(must_visit_ids or set())
     x: dict[tuple[int, int], cp_model.IntVar] = {}
     for index in range(len(pois)):
         for day in range(days):
             x[index, day] = model.NewBoolVar(f"x_{index}_{day}")
 
-    # 每个 POI 最多访问一次
+    # 每个 POI 最多访问一次；必去点恰好访问一次
     for index in range(len(pois)):
-        model.Add(sum(x[index, day] for day in range(days)) <= 1)
+        visit_sum = sum(x[index, day] for day in range(days))
+        if pois[index].get("id") in must_set:
+            model.Add(visit_sum == 1)
+        else:
+            model.Add(visit_sum <= 1)
 
-    # 每天点数
+    # 每天点数（及可选的每日最少非美食景点约束）
+    non_food_indexes = [index for index in range(len(pois)) if pois[index].get("category") != "food"]
     for day in range(days):
         model.Add(sum(x[index, day] for index in range(len(pois))) >= min_per_day)
         model.Add(sum(x[index, day] for index in range(len(pois))) <= max_per_day)
+        if min_non_food_per_day > 0 and non_food_indexes:
+            model.Add(sum(x[index, day] for index in non_food_indexes) >= min_non_food_per_day)
 
     # 预算：只约束门票；酒店/餐饮/交通等固定费用先扣除
     if budget is not None:
@@ -184,29 +194,232 @@ def _fallback(request: dict, candidates: list[dict], pois: dict) -> dict | None:
     return {"city": request.get("city"), "days": days_out}
 
 
-def schedule(request: dict, candidates: list[dict], pois: dict) -> dict:
-    """完整排程。返回 {status, itinerary, objective, solve_ms, fallback}。"""
+def _parse_start_min(options: dict) -> int:
+    raw = options.get("earliest_start_min")
+    if isinstance(raw, (int, float)):
+        return max(6 * 60, min(int(raw), 18 * 60))
+    hhmm = options.get("earliest_start")
+    if isinstance(hhmm, str) and ":" in hhmm:
+        try:
+            return max(6 * 60, min(to_min(hhmm.strip()), 18 * 60))
+        except (TypeError, ValueError):
+            pass
+    return START_MIN
+
+
+def _diagnose_infeasibility(
+    *,
+    budget: int | None,
+    effective_fixed: int,
+    candidates: list[dict],
+    free_days_count: int,
+    min_per_day: int,
+    max_per_day: int,
+    must_visit_ids: set[str],
+    missing_must_visit: list[str],
+    pois: dict,
+    earliest_start_min: int,
+    min_non_food_per_day: int,
+) -> dict:
+    """结构化不可行诊断：定位冲突原因并给出可执行的松弛建议，供 Agent 自主修复或诚实解释。"""
+    if budget is not None and effective_fixed > int(budget):
+        return {
+            "reason_code": "fixed_cost_exceeds_budget",
+            "message": f"固定费用（含锁定天门票）¥{effective_fixed} 已超过总预算 ¥{int(budget)}",
+            "relaxation_hints": ["提高总预算", "降低酒店档次（如改为经济型）", "减少行程天数"],
+        }
+    if missing_must_visit:
+        return {
+            "reason_code": "must_visit_not_found",
+            "message": f"必去点不在当前城市 POI 库中：{missing_must_visit[:5]}",
+            "relaxation_hints": ["先用 search_pois 核实有效 poi_id 后再传入 must_visit_ids"],
+        }
+    if len(must_visit_ids) > free_days_count * max_per_day:
+        return {
+            "reason_code": "too_many_must_visit",
+            "message": f"必去点数 {len(must_visit_ids)} 超过可排容量（{free_days_count} 天 × 每日最多 {max_per_day} 点）",
+            "relaxation_hints": ["减少 must_visit_ids 数量", "调大 max_per_day（最多 4）或增加行程天数"],
+        }
+    if budget is not None and must_visit_ids:
+        must_tickets = sum(int(pois[pid].get("ticket_cny") or 0) for pid in must_visit_ids if pid in pois)
+        available = max(int(budget) - effective_fixed, 0)
+        if must_tickets > available:
+            return {
+                "reason_code": "must_visit_exceeds_budget",
+                "message": f"必去点门票合计 ¥{must_tickets} 超过剩余门票预算 ¥{available}",
+                "relaxation_hints": ["移除部分高门票必去点", "提高预算或降低酒店档次"],
+            }
+    if len(candidates) < free_days_count * min_per_day:
+        return {
+            "reason_code": "insufficient_candidates",
+            "message": f"可用候选点仅 {len(candidates)} 个，不足以安排 {free_days_count} 天 × 每天至少 {min_per_day} 个点",
+            "relaxation_hints": ["减少 exclude_ids / exclude_categories 过滤条件", "扩大候选 POI 池"],
+        }
+    if min_non_food_per_day > 0:
+        non_food_count = sum(1 for poi in candidates if poi.get("category") != "food")
+        if non_food_count < free_days_count * min_non_food_per_day:
+            return {
+                "reason_code": "insufficient_non_food_candidates",
+                "message": f"非美食候选点仅 {non_food_count} 个，无法满足每天至少 {min_non_food_per_day} 个非美食景点",
+                "relaxation_hints": ["补充非美食景点候选或放宽 exclude_categories"],
+            }
+    closed_conflicts = [
+        pois[pid]["name"]
+        for pid in must_visit_ids
+        if pid in pois and max(earliest_start_min, to_min(pois[pid].get("open", "09:00"))) + int(pois[pid].get("duration_min") or 90) > to_min(pois[pid].get("close", "17:00"))
+    ]
+    if closed_conflicts:
+        return {
+            "reason_code": "time_window_conflict",
+            "message": f"出发时间 {_to_hhmm(earliest_start_min)} 与必去点营业时间冲突：{closed_conflicts[:4]}",
+            "relaxation_hints": ["提早 earliest_start（如改为 09:00 或 09:30）", "调整必去点列表"],
+        }
+    return {
+        "reason_code": "constraints_overconstrained",
+        "message": "预算、营业时间、出发时间或必去/排除约束组合下无可行解",
+        "relaxation_hints": ["放宽 earliest_start", "减少 must_visit_ids 或 exclude_ids", "放宽预算或每日点位上限"],
+    }
+
+
+def schedule(
+    request: dict,
+    candidates: list[dict],
+    pois: dict,
+    *,
+    solver_options: dict | None = None,
+) -> dict:
+    """完整排程。支持可选 solver_options（must_visit_ids / exclude_ids / exclude_categories /
+    earliest_start / earliest_start_min / max_per_day / min_per_day / min_non_food_per_day / locked_days）。
+
+    返回 {status, itinerary, objective, solve_ms, fallback, reason?, diagnosis?}。
+    """
     started = time.time()
+    options = dict(solver_options or {})
     days = int(request.get("days") or 1)
     budget = request.get("budget_cny")
     fixed = fixed_cost(request)
-    if budget is not None and fixed > int(budget):
-        return {"status": "infeasible", "itinerary": None, "objective": 0,
-                "solve_ms": int((time.time() - started) * 1000), "fallback": False,
-                "reason": f"fixed_cost {fixed} > budget {budget}"}
-    interests = list(request.get("interests") or [])
-    candidates = [poi for poi in candidates if poi.get("id") in pois]
-    if not candidates or len(candidates) < days * MIN_PER_DAY:
-        return {"status": "infeasible", "itinerary": None, "objective": 0,
-                "solve_ms": int((time.time() - started) * 1000), "fallback": False}
 
+    raw_locked = options.get("locked_days") or {}
+    locked_days: dict[int, list[dict]] = {}
+    locked_poi_ids: set[str] = set()
+    locked_tickets = 0
+    for day_key, spots in raw_locked.items():
+        try:
+            day_no = int(day_key)
+        except (TypeError, ValueError):
+            continue
+        if not (1 <= day_no <= days) or not isinstance(spots, list):
+            continue
+        normalized_spots = []
+        for spot in spots:
+            if not isinstance(spot, dict):
+                continue
+            pid = str(spot.get("poi_id") or "")
+            if pid:
+                locked_poi_ids.add(pid)
+                locked_tickets += int((pois.get(pid) or {}).get("ticket_cny") or 0)
+            normalized_spots.append(dict(spot))
+        if normalized_spots:
+            locked_days[day_no] = normalized_spots
+
+    effective_fixed = fixed + locked_tickets
+    free_day_numbers = [day_no for day_no in range(1, days + 1) if day_no not in locked_days]
+    if not free_day_numbers:
+        days_out = [{"day": day_no, "spots": locked_days[day_no]} for day_no in range(1, days + 1)]
+        return {
+            "status": "ok",
+            "itinerary": {"city": request.get("city"), "days": days_out},
+            "objective": 0,
+            "solve_ms": int((time.time() - started) * 1000),
+            "fallback": False,
+        }
+
+    exclude_ids = {str(pid) for pid in (options.get("exclude_ids") or []) if pid} | locked_poi_ids
+    exclude_categories = {str(cat) for cat in (options.get("exclude_categories") or []) if cat}
+    raw_must_ids = [str(pid) for pid in (options.get("must_visit_ids") or []) if pid]
+    missing_must_visit = [pid for pid in raw_must_ids if pid not in pois]
+    must_visit_ids = {pid for pid in raw_must_ids if pid in pois and pid not in locked_poi_ids and pid not in exclude_ids}
+
+    earliest_start_min = _parse_start_min(options)
+    min_per_day = max(1, min(int(options.get("min_per_day") or MIN_PER_DAY), 4))
+    max_per_day_opt = max(min_per_day, min(int(options.get("max_per_day") or MAX_PER_DAY), 4))
+    min_non_food_per_day = max(0, min(int(options.get("min_non_food_per_day") or 0), max_per_day_opt))
+
+    # 过滤候选池并确保有效 must_visit_ids 在候选池中
+    seen_ids: set[str] = set()
+    filtered_candidates: list[dict] = []
+    for poi in candidates:
+        pid = poi.get("id")
+        if not pid or pid not in pois or pid in seen_ids or pid in exclude_ids:
+            continue
+        if poi.get("category") in exclude_categories and pid not in must_visit_ids:
+            continue
+        seen_ids.add(pid)
+        filtered_candidates.append(poi)
+    for pid in must_visit_ids:
+        if pid not in seen_ids:
+            seen_ids.add(pid)
+            filtered_candidates.append(pois[pid])
+
+    def _infeasible(reason: str | None = None) -> dict:
+        diagnosis = _diagnose_infeasibility(
+            budget=budget,
+            effective_fixed=effective_fixed,
+            candidates=filtered_candidates,
+            free_days_count=len(free_day_numbers),
+            min_per_day=min_per_day,
+            max_per_day=max_per_day_opt,
+            must_visit_ids=must_visit_ids,
+            missing_must_visit=missing_must_visit,
+            pois=pois,
+            earliest_start_min=earliest_start_min,
+            min_non_food_per_day=min_non_food_per_day,
+        )
+        return {
+            "status": "infeasible",
+            "itinerary": None,
+            "objective": 0,
+            "solve_ms": int((time.time() - started) * 1000),
+            "fallback": False,
+            "reason": reason or diagnosis["message"],
+            "diagnosis": diagnosis,
+        }
+
+    if budget is not None and effective_fixed > int(budget):
+        return _infeasible(f"fixed_cost {effective_fixed} > budget {budget}")
+    if missing_must_visit:
+        return _infeasible()
+    if not filtered_candidates or len(filtered_candidates) < len(free_day_numbers) * min_per_day:
+        return _infeasible()
+
+    interests = list(request.get("interests") or [])
     itinerary = None
     objective = 0
-    for max_per_day, enforce_interest in ((MAX_PER_DAY, True), (MIN_PER_DAY, True),
-                                          (MAX_PER_DAY, False), (MIN_PER_DAY, False)):
-        model, x = build_selection_model(candidates, days, budget, weights={"interests": interests},
-                                         max_per_day=max_per_day, enforce_interest=enforce_interest,
-                                         fixed_cost=fixed)
+    attempt_configs = [
+        (max_per_day_opt, True, min_non_food_per_day),
+        (min_per_day, True, min(min_non_food_per_day, min_per_day)),
+        (max_per_day_opt, False, min_non_food_per_day),
+        (min_per_day, False, min(min_non_food_per_day, min_per_day)),
+    ]
+    # 去重避免重复求解
+    unique_attempts: list[tuple[int, bool, int]] = []
+    for cfg in attempt_configs:
+        if cfg not in unique_attempts:
+            unique_attempts.append(cfg)
+
+    for attempt_max, enforce_interest, attempt_non_food in unique_attempts:
+        model, x = build_selection_model(
+            filtered_candidates,
+            len(free_day_numbers),
+            budget,
+            weights={"interests": interests},
+            min_per_day=min_per_day,
+            max_per_day=attempt_max,
+            enforce_interest=enforce_interest,
+            fixed_cost=effective_fixed,
+            must_visit_ids=must_visit_ids,
+            min_non_food_per_day=attempt_non_food,
+        )
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = MAX_SOLVE_SECONDS
         solver.parameters.num_search_workers = 1
@@ -215,26 +428,35 @@ def schedule(request: dict, candidates: list[dict], pois: dict) -> dict:
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             continue
         selected = [
-            [candidates[index]["id"] for index in range(len(candidates)) if solver.Value(x[index, day])]
-            for day in range(days)
+            [filtered_candidates[index]["id"] for index in range(len(filtered_candidates)) if solver.Value(x[index, day_idx])]
+            for day_idx in range(len(free_day_numbers))
         ]
-        days_out: list[dict] = []
+        solved_by_day: dict[int, list[dict]] = {}
         feasible = True
-        for day, poi_ids in enumerate(selected):
-            ordered = order_day(poi_ids, pois)
+        for day_no, poi_ids in zip(free_day_numbers, selected):
+            ordered = order_day(poi_ids, pois, start_min=earliest_start_min)
             if ordered is None:
                 feasible = False
                 break
-            days_out.append({"day": day + 1, "spots": ordered["spots"]})
+            solved_by_day[day_no] = ordered["spots"]
         if feasible:
-            itinerary = {"city": request.get("city"), "days": days_out}
+            merged_days = [
+                {"day": day_no, "spots": locked_days.get(day_no) or solved_by_day[day_no]}
+                for day_no in range(1, days + 1)
+            ]
+            itinerary = {"city": request.get("city"), "days": merged_days}
             objective = int(solver.ObjectiveValue())
             break
 
     if itinerary is None:
-        fallback = _fallback(request, candidates, pois)
+        # 显式指定了 must_visit_ids 或 locked_days 时不悄悄用贪心丢掉约束，直接返回不可行诊断
+        if must_visit_ids or locked_days or options:
+            return _infeasible()
+        fallback = _fallback(request, filtered_candidates, pois)
+        if not fallback:
+            return _infeasible()
         return {
-            "status": "fallback" if fallback else "infeasible",
+            "status": "fallback",
             "itinerary": fallback,
             "objective": 0,
             "solve_ms": int((time.time() - started) * 1000),

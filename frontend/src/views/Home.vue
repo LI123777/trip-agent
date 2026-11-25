@@ -60,9 +60,10 @@
         <div>
           <label class="ios-label">生成引擎</label>
           <select v-model="engine" class="ios-select">
-            <option value="g3">快速规划（免费）</option>
-            <option value="g2">精细规划（更慢）</option>
-            <option value="agent">Agent 模式（自主调用工具）</option>
+            <option value="g3">快速规划（CP-SAT，免费）</option>
+            <option value="hybrid">智能协同（Agent + CP-SAT，推荐）</option>
+            <option value="agent">Agent 模式（纯 ReAct 工具调用）</option>
+            <option value="g2">精细规划（状态机）</option>
           </select>
         </div>
       </div>
@@ -143,7 +144,15 @@
     </div>
 
     <div v-if="loading" class="loading-mask">
-      <div class="loading-card">
+      <div v-if="isStreamEngine" class="stream-modal">
+        <AgentStreamPanel
+          :title="engine === 'hybrid' ? '智能协同规划中（Agent + CP-SAT）…' : 'Agent 自主规划中…'"
+          :steps="streamSteps"
+          cancelable
+          @cancel="cancelStream"
+        />
+      </div>
+      <div v-else class="loading-card">
         <span class="loading-spinner"></span>
         <div class="loading-title">正在为你规划行程…</div>
         <p class="ios-muted">正在安排景点、酒店和交通，请稍候。</p>
@@ -157,10 +166,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchCities } from '../api/cities'
 import { toApiError } from '../api/client'
-import { generateTrip, type Engine } from '../api/trip'
+import { generateTrip, generateTripStream, type Engine } from '../api/trip'
 import { uploadVision } from '../api/vision'
+import AgentStreamPanel from '../components/AgentStreamPanel.vue'
 import HotelPicker from '../components/HotelPicker.vue'
-import type { Constraint, TravelRequest } from '../types'
+import type { AgentTraceStep, Constraint, TravelRequest } from '../types'
 
 const router = useRouter()
 const interestOptions = ['历史', '自然', '美食', '艺术', '夜景', '亲子']
@@ -191,6 +201,9 @@ const interests = ref<string[]>(['历史', '美食'])
 const constraints = ref<string[]>(['不早起'])
 const notes = ref('')
 const loading = ref(false)
+const streamSteps = ref<AgentTraceStep[]>([])
+const isStreamEngine = computed(() => engine.value === 'agent' || engine.value === 'hybrid')
+let streamController: AbortController | null = null
 const visionLoading = ref(false)
 const visionMessage = ref('')
 const error = ref('')
@@ -300,6 +313,10 @@ async function onScreenshot(event: Event) {
   }
 }
 
+function cancelStream() {
+  streamController?.abort()
+}
+
 async function submit() {
   error.value = ''
   if (!province.value) {
@@ -319,15 +336,32 @@ async function submit() {
     return
   }
   loading.value = true
+  streamSteps.value = []
   try {
-    const response = await generateTrip(buildRequest(), engine.value)
+    let response
+    if (isStreamEngine.value) {
+      streamController = new AbortController()
+      response = await generateTripStream(buildRequest(), engine.value, {
+        signal: streamController.signal,
+        onStep: (step) => {
+          streamSteps.value = [...streamSteps.value, step]
+        },
+      })
+    } else {
+      response = await generateTrip(buildRequest(), engine.value)
+    }
     if (response.trip_id) {
       localStorage.setItem('last_trip_id', String(response.trip_id))
       router.push(`/result/${response.trip_id}`)
     } else error.value = '生成成功但未返回 trip_id'
   } catch (err) {
-    error.value = toApiError(err).message
+    if ((err as { name?: string })?.name === 'AbortError') {
+      error.value = '已取消本次流式规划'
+    } else {
+      error.value = toApiError(err).message
+    }
   } finally {
+    streamController = null
     loading.value = false
   }
 }
@@ -377,6 +411,7 @@ onMounted(async () => {
 .submit-btn { width: 100%; max-width: 420px; padding: 14px 32px; font-size: 17px; font-weight: 600; border-radius: 12px; }
 .submit-hint { margin-top: 10px; }
 .loading-mask { position: fixed; inset: 0; z-index: 200; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 20px; }
+.stream-modal { width: 100%; max-width: 560px; box-shadow: 0 20px 50px rgba(24, 16, 64, 0.25); border-radius: 16px; }
 .loading-card { background: #fff; border-radius: 16px; padding: 26px 32px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); text-align: center; display: grid; justify-items: center; gap: 10px; max-width: 340px; }
 .loading-title { font-size: 16px; font-weight: 700; }
 .loading-spinner { width: 28px; height: 28px; border: 3px solid #e5e7eb; border-top-color: var(--ios-blue); border-radius: 50%; animation: spin 0.8s linear infinite; }

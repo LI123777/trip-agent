@@ -21,7 +21,8 @@ import time
 from typing import Any
 
 from app.config import settings
-from app.integrations.mcp_client import MCPClient, MCPError
+from app.integrations.mcp_client import MCPError
+from app.integrations.mcp_pool import configured_agent_mcp_servers, mcp_pool
 from app.utils.cost_model import (
     HOTEL_BASE_PER_NIGHT,
     city_center,
@@ -188,8 +189,13 @@ def get_travel_cost(request: dict) -> dict:
 
     if _realtime_enabled() and settings.travel_mcp_cmd:
         try:
-            with MCPClient(settings.travel_mcp_cmd, timeout=settings.mcp_timeout_sec) as client:
-                payload = client.call_tool(settings.travel_mcp_tool, _travel_args(request))
+            payload = mcp_pool.call_tool(
+                settings.travel_mcp_cmd,
+                settings.travel_mcp_tool,
+                _travel_args(request),
+                server_name="travel",
+                timeout=settings.mcp_timeout_sec,
+            )
             result = _normalize_mcp_travel(payload, request)
             _cache_set(key, result)
             return result
@@ -386,8 +392,13 @@ def _hotel_mcp(request: dict) -> dict | None:
         "guests": guests,
         "checkin": request.get("dates") or "",
     }
-    with MCPClient(settings.hotel_mcp_cmd, timeout=settings.mcp_timeout_sec) as client:
-        payload = client.call_tool(settings.hotel_mcp_tool, args)
+    payload = mcp_pool.call_tool(
+        settings.hotel_mcp_cmd,
+        settings.hotel_mcp_tool,
+        args,
+        server_name="hotel",
+        timeout=settings.mcp_timeout_sec,
+    )
     total = payload.get("total")
     hotels = payload.get("hotels") or []
     if total is None and hotels:
@@ -466,6 +477,8 @@ def provider_status() -> dict:
         "hotel_mcp": bool(settings.hotel_mcp_cmd),
         "travel_tool": settings.travel_mcp_tool,
         "hotel_tool": settings.hotel_mcp_tool,
+        "agent_mcp_servers": list(configured_agent_mcp_servers().keys()),
+        "mcp_pool": mcp_pool.status(),
         "fallback": "高德路径+估算 / 本地估算",
         "cache_ttl_sec": CACHE_TTL_SEC,
     }

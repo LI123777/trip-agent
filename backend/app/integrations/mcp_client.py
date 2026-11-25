@@ -34,7 +34,18 @@ class MCPClient:
         self._lock = threading.Lock()
 
     # ---------- 生命周期 ----------
-    def __enter__(self) -> "MCPClient":
+    @property
+    def pid(self) -> int | None:
+        return self._process.pid if self._process is not None else None
+
+    def is_alive(self) -> bool:
+        return self._process is not None and self._process.poll() is None
+
+    def open(self) -> "MCPClient":
+        if self.is_alive():
+            return self
+        self.close()
+        self._queue = queue.Queue()
         env = dict(os.environ)
         env.setdefault("PYTHONPATH", str(BACKEND_DIR))
         env.setdefault("PYTHONIOENCODING", "utf-8")
@@ -65,6 +76,9 @@ class MCPClient:
             raise MCPError("initialize failed")
         self._notify("notifications/initialized", {})
         return self
+
+    def __enter__(self) -> "MCPClient":
+        return self.open()
 
     def close(self) -> None:
         if self._process is None:

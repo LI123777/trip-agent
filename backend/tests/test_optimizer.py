@@ -78,3 +78,76 @@ def test_order_day_returns_time_ordered_spots() -> None:
     assert ordered is not None
     assert len(ordered["spots"]) == 2
     assert ordered["spots"][0]["start"] <= ordered["spots"][1]["start"]
+
+
+def test_schedule_with_must_visit_exclude_and_earliest_start() -> None:
+    request, candidates, poi_map = _setup(city="北京", days=2, interests=["历史"], budget=2500)
+    non_food = [poi for poi in candidates if poi.get("category") != "food"]
+    must_id = non_food[0]["id"]
+    exclude_id = non_food[1]["id"]
+    result = schedule(
+        request,
+        candidates,
+        poi_map,
+        solver_options={
+            "must_visit_ids": [must_id],
+            "exclude_ids": [exclude_id],
+            "earliest_start": "10:00",
+            "max_per_day": 2,
+            "min_non_food_per_day": 2,
+        },
+    )
+    assert result["status"] == "ok", result
+    itinerary = result["itinerary"]
+    assert itinerary is not None
+    all_spots = [spot for day in itinerary["days"] for spot in day["spots"]]
+    all_ids = {spot["poi_id"] for spot in all_spots}
+    assert must_id in all_ids
+    assert exclude_id not in all_ids
+    assert all(spot["start"] >= "10:00" for spot in all_spots)
+    checks = run_all(itinerary, request, poi_map)
+    assert all(item["ok"] for item in checks), checks
+
+
+def test_schedule_with_locked_days_preserves_locked_and_avoids_duplicates() -> None:
+    request, candidates, poi_map = _setup(city="北京", days=2, interests=["历史"], budget=2500)
+    initial = schedule(request, candidates, poi_map)
+    assert initial["itinerary"] is not None
+    locked_day2 = initial["itinerary"]["days"][1]["spots"]
+    locked_ids = {spot["poi_id"] for spot in locked_day2}
+
+    revised = schedule(
+        request,
+        candidates,
+        poi_map,
+        solver_options={
+            "locked_days": {2: locked_day2},
+            "earliest_start": "10:00",
+            "min_non_food_per_day": 2,
+        },
+    )
+    assert revised["status"] == "ok", revised
+    itinerary = revised["itinerary"]
+    assert itinerary is not None
+    assert [s["poi_id"] for s in itinerary["days"][1]["spots"]] == [s["poi_id"] for s in locked_day2]
+    day1_ids = {s["poi_id"] for s in itinerary["days"][0]["spots"]}
+    assert not (day1_ids & locked_ids)
+    assert all(item["ok"] for item in run_all(itinerary, request, poi_map))
+
+
+def test_schedule_returns_structured_infeasibility_diagnosis() -> None:
+    request, candidates, poi_map = _setup(city="北京", days=2, interests=["历史"], budget=2500)
+    missing = schedule(request, candidates, poi_map, solver_options={"must_visit_ids": ["nonexistent_poi"]})
+    assert missing["status"] == "infeasible"
+    assert missing["diagnosis"]["reason_code"] == "must_visit_not_found"
+    assert missing["diagnosis"]["relaxation_hints"]
+
+    late = schedule(
+        request,
+        candidates,
+        poi_map,
+        solver_options={"must_visit_ids": [candidates[0]["id"]], "earliest_start": "16:30"},
+    )
+    assert late["status"] == "infeasible"
+    assert late["diagnosis"]["reason_code"] in ("time_window_conflict", "constraints_overconstrained")
+    assert late["diagnosis"]["relaxation_hints"]

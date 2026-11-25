@@ -71,12 +71,29 @@ class GenerateResponse(BaseModel):
     itinerary: Itinerary | None = None
     violations: list[Violation] = Field(default_factory=list)
     status: Literal["success", "partial", "honest_fail", "error"] = "success"
+    engine: str = ""
     token_usage: TokenUsage = TokenUsage()
     cost_cny: float = 0
     duration_ms: int = 0
     trace_id: str = ""
     trip_id: int = 0
+    session_id: str = ""
+    parent_trip_id: int | None = None
+    revision_note: str = ""
+    diff: dict | None = None
     agent_trace: list[dict] = Field(default_factory=list)
+
+
+class TripRevisionItem(BaseModel):
+    id: int
+    version: int
+    parent_trip_id: int | None = None
+    engine: str = ""
+    status: str = ""
+    revision_note: str = ""
+    diff_summary: str = ""
+    cost_cny: float = 0
+    created_at: str = ""
 
 
 class TripSummary(BaseModel):
@@ -95,6 +112,7 @@ class TripBatchDeleteRequest(BaseModel):
 class TripReviseRequest(BaseModel):
     instruction: str = Field(min_length=1, max_length=500)
     scope: str = ""
+    engine: Literal["hybrid", "agent"] = "hybrid"
 
 
 class RunSummary(BaseModel):

@@ -1,8 +1,9 @@
-"""原生工具调用 Agent：LLM 自主选工具 -> 观察 -> 提交校验 -> 修复 -> 完成。
+"""原生工具调用 Agent（支持纯 ReAct `agent` 与神经符号协同 `hybrid` 双模式 + MCP 动态挂载 + SSE 事件回调）。
 
-与 g2 手写状态机不同：G2 的工具结果由流程预先塞给模型，本模块让 LLM 通过
-OpenAI function calling 自己决定调用 search_pois / get_weather / search_guides /
-get_hotels，最后调用 submit_itinerary，由硬校验器返回 violations 驱动下一轮修复。
+- mode="agent"：LLM 自主调用 search_pois / get_weather / search_guides / get_hotels，自行编排并 submit_itinerary；
+- mode="hybrid"：额外注入 CP-SAT 精确排程工具 `optimize_schedule`，由 LLM 翻译软约束并交给求解器毫秒求解，
+  再通过 `submit_itinerary(use_solved=True)` 零抄写幻觉提交；
+- 上下文工程：自动压缩修订上下文、注入多轮修订摘要，并在超预算时折叠早期大型 tool observation。
 """
 from __future__ import annotations
 
@@ -13,12 +14,84 @@ import time
 from typing import Any, Awaitable, Callable
 
 from app.checks.itinerary import run_all
+from app.config import settings
+from app.integrations.mcp_pool import MCPConnectionPool, configured_agent_mcp_servers, mcp_pool
 from app.llm.client import LLMClient, load_prompt
+from app.optimizer.cpsat_scheduler import schedule as cpsat_schedule
+from app.orchestrator.context import (
+    MAX_CONTEXT_CHARS,
+    compact_itinerary_for_context,
+    format_revision_history,
+    trim_agent_messages,
+)
+from app.tools.poi_search import select_candidates
 
 MAX_STEPS = 8
 TOOL_RESULT_LIMIT = 8000
 
 ChatFn = Callable[[list[dict], list[dict]], Awaitable[dict]]
+EventCallback = Callable[[dict], Any]
+
+OPTIMIZE_SCHEDULE_TOOL: dict = {
+    "type": "function",
+    "function": {
+        "name": "optimize_schedule",
+        "description": (
+            "调用 CP-SAT 精确排程求解器（毫秒级）。将用户软约束与候选池转成结构化参数，"
+            "在满足全费用预算、营业时间、点间交通与兴趣覆盖下产出最优行程；若无解会返回结构化冲突诊断。"
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "candidate_poi_ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "优先考虑的候选 poi_id 列表，可为空（系统会自动补齐高分候选）",
+                },
+                "must_visit_ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "用户明确指定必去的 poi_id 列表",
+                },
+                "exclude_ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "需要排除的 poi_id 列表（如用户不想去或修订要替换掉的点）",
+                },
+                "exclude_categories": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": ["attraction", "museum", "park", "food", "art", "night"],
+                    },
+                    "description": "需要排除的类别（例如雨天排除 park）",
+                },
+                "earliest_start": {
+                    "type": "string",
+                    "description": "每日最早出发时间 HH:MM（如不早起传 '10:00' 或 '10:30'，默认 '09:00'）",
+                },
+                "max_per_day": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 4,
+                    "description": "每天最多安排几个点（轻松节奏/带老人建议传 2，默认 3）",
+                },
+                "min_non_food_per_day": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "每天至少安排的非美食景点数，默认 2",
+                },
+                "locked_days": {
+                    "type": "array",
+                    "items": {"type": "integer"},
+                    "description": "局部修订时保持原行程不变的天号列表（如只改第1天则传 [2, 3]）",
+                },
+            },
+            "required": [],
+        },
+    },
+}
 
 TOOLS: list[dict] = [
     {
@@ -81,16 +154,24 @@ TOOLS: list[dict] = [
         "type": "function",
         "function": {
             "name": "submit_itinerary",
-            "description": "提交完整行程，系统会运行 8 类硬校验；校验不通过会返回 violations，请据此修复后再次提交。",
+            "description": "提交完整行程，系统会运行 8 类硬校验；在 hybrid 模式下若已通过 optimize_schedule，可直接传 use_solved=true。",
             "parameters": {
                 "type": "object",
                 "properties": {
                     "itinerary": {
                         "type": "object",
                         "description": "完整行程对象：{city, days:[{day, spots:[{poi_id,name,start,end}]}]}",
-                    }
+                    },
+                    "use_solved": {
+                        "type": "boolean",
+                        "description": "hybrid 模式下直接提交最近一次 optimize_schedule 产出的可行行程",
+                    },
+                    "summary_note": {
+                        "type": "string",
+                        "description": "简短的规划/调整说明（可选）",
+                    },
                 },
-                "required": ["itinerary"],
+                "required": [],
             },
         },
     },
@@ -112,8 +193,16 @@ def _compact_poi(poi: dict) -> dict:
     }
 
 
-def _trace_step(step: int, node: str, tool: str = "", ok: bool = True, detail: Any = None,
-                latency_ms: int = 0, tokens: dict | None = None, error_type: str = "") -> dict:
+def _trace_step(
+    step: int,
+    node: str,
+    tool: str = "",
+    ok: bool = True,
+    detail: Any = None,
+    latency_ms: int = 0,
+    tokens: dict | None = None,
+    error_type: str = "",
+) -> dict:
     return {
         "step": step,
         "node": node,
@@ -148,13 +237,28 @@ def _extract_json(text: str) -> dict | None:
 
 
 class AgentToolbox:
-    def __init__(self, request: dict, pois: list[dict], current_itinerary: dict | None = None) -> None:
+    def __init__(
+        self,
+        request: dict,
+        pois: list[dict],
+        *,
+        current_itinerary: dict | None = None,
+        locked_days: dict[int, list[dict]] | None = None,
+        mcp_routing: dict[str, tuple[str, str, tuple[str, ...]]] | None = None,
+        pool: MCPConnectionPool | None = None,
+    ) -> None:
         self.request = request
         self.pois = pois
         self.poi_map = {poi["id"]: poi for poi in pois}
         self.current_itinerary = current_itinerary
+        self.default_locked_days = dict(locked_days or {})
+        self.mcp_routing = dict(mcp_routing or {})
+        self.pool = pool or mcp_pool
         self.last_itinerary: dict | None = None
         self.last_checks: list[dict] = []
+        self.last_solved_itinerary: dict | None = None
+        self.last_solved_checks: list[dict] = []
+        self.summary_note: str = ""
 
     async def call(self, name: str, arguments: dict) -> dict:
         handlers = {
@@ -162,10 +266,13 @@ class AgentToolbox:
             "get_weather": self._get_weather,
             "search_guides": self._search_guides,
             "get_hotels": self._get_hotels,
+            "optimize_schedule": self._optimize_schedule,
             "submit_itinerary": self._submit_itinerary,
         }
         handler = handlers.get(name)
         if handler is None:
+            if name in self.mcp_routing:
+                return await self._call_mcp_tool(name, arguments)
             return {"ok": False, "error": f"unknown tool: {name}"}
         try:
             result = handler(arguments)
@@ -235,14 +342,14 @@ class AgentToolbox:
             ],
         }
 
-    def _get_hotels(self, args: dict) -> dict:
+    async def _get_hotels(self, args: dict) -> dict:
         from app.hotels.catalog import list_hotels
 
         level = str(args.get("level") or self.request.get("hotel_level") or "舒适型")
         city = str(self.request.get("city") or "")
         nights = max(int(self.request.get("days") or 1) - 1, 0)
         guests = max(int(self.request.get("travelers") or 1), 1)
-        result = list_hotels(city, level=level, nights=nights, guests=guests, limit=3)
+        result = await asyncio.to_thread(list_hotels, city, level=level, nights=nights, guests=guests, limit=3)
         options = [
             {
                 "name": hotel.get("name"),
@@ -256,15 +363,129 @@ class AgentToolbox:
         ]
         return {"ok": True, "city": city, "level": level, "hotels": options, "recommended": (result.get("recommended") or {}).get("name")}
 
+    def _resolve_locked_days(self, args: dict) -> dict[int, list[dict]]:
+        if "locked_days" in args and isinstance(args.get("locked_days"), list) and self.current_itinerary:
+            day_nos = set()
+            for item in args["locked_days"]:
+                try:
+                    day_nos.add(int(item))
+                except (TypeError, ValueError):
+                    continue
+            resolved: dict[int, list[dict]] = {}
+            for index, day in enumerate(self.current_itinerary.get("days") or [], start=1):
+                if not isinstance(day, dict):
+                    continue
+                day_no = int(day.get("day") or index)
+                if day_no in day_nos:
+                    resolved[day_no] = [
+                        {
+                            "poi_id": spot.get("poi_id"),
+                            "name": spot.get("name"),
+                            "start": spot.get("start") or "",
+                            "end": spot.get("end") or "",
+                        }
+                        for spot in (day.get("spots") or [])
+                        if isinstance(spot, dict) and spot.get("poi_id")
+                    ]
+            return resolved
+        return dict(self.default_locked_days)
+
+    async def _optimize_schedule(self, args: dict) -> dict:
+        """神经符号协同核心：把 LLM 翻译出的结构化软约束交给 CP-SAT 求解并返回结果或冲突诊断。"""
+        explicit_ids = [str(pid) for pid in (args.get("candidate_poi_ids") or []) if str(pid) in self.poi_map]
+        seen: set[str] = set()
+        candidate_pool: list[dict] = []
+        for pid in explicit_ids:
+            if pid not in seen:
+                seen.add(pid)
+                candidate_pool.append(self.poi_map[pid])
+        for poi in select_candidates(self.pois, self.request, limit=25):
+            if poi["id"] not in seen:
+                seen.add(poi["id"])
+                candidate_pool.append(poi)
+
+        locked_days = self._resolve_locked_days(args)
+        solver_options: dict[str, Any] = {
+            "must_visit_ids": list(args.get("must_visit_ids") or []),
+            "exclude_ids": list(args.get("exclude_ids") or []),
+            "exclude_categories": list(args.get("exclude_categories") or []),
+            "earliest_start": args.get("earliest_start") or "09:00",
+            "max_per_day": int(args.get("max_per_day") or 3),
+            "min_non_food_per_day": int(args.get("min_non_food_per_day") or 2),
+            "locked_days": locked_days,
+        }
+        solved = await asyncio.to_thread(
+            cpsat_schedule,
+            self.request,
+            candidate_pool,
+            self.poi_map,
+            solver_options=solver_options,
+        )
+        itinerary = solved.get("itinerary")
+        if not itinerary:
+            return {
+                "ok": False,
+                "stage": "solver_infeasible",
+                "solve_ms": solved.get("solve_ms", 0),
+                "reason": solved.get("reason") or "CP-SAT 无可行解",
+                "diagnosis": solved.get("diagnosis") or {},
+            }
+
+        checks = await asyncio.to_thread(run_all, itinerary, self.request, self.poi_map)
+        failed = [item for item in checks if not item.get("ok")]
+        self.last_solved_itinerary = itinerary
+        self.last_solved_checks = checks
+        self.last_itinerary = itinerary
+        self.last_checks = checks
+        return {
+            "ok": not failed,
+            "stage": "solved" if not failed else "checks",
+            "solve_ms": solved.get("solve_ms", 0),
+            "checks_passed": sum(1 for item in checks if item.get("ok")),
+            "checks_total": len(checks),
+            "itinerary": compact_itinerary_for_context(itinerary),
+            "violations": [
+                {"check": item.get("check"), "error_type": item.get("error_type"), "detail": item.get("detail")}
+                for item in failed
+            ],
+            "hint": "校验已通过，可直接调用 submit_itinerary({'use_solved': true}) 完成提交。" if not failed else "请根据 violations 调整约束后重试。",
+        }
+
+    async def _call_mcp_tool(self, namespaced_name: str, arguments: dict) -> dict:
+        server_name, orig_name, command = self.mcp_routing[namespaced_name]
+        try:
+            payload = await asyncio.to_thread(
+                self.pool.call_tool,
+                command,
+                orig_name,
+                arguments,
+                server_name=server_name,
+                timeout=settings.mcp_timeout_sec,
+            )
+            return {"ok": True, "server": server_name, "tool": orig_name, "result": payload}
+        except Exception as exc:  # noqa: BLE001  外部 MCP 故障/熔断时降级给 Agent 观察
+            return {
+                "ok": False,
+                "degraded": True,
+                "server": server_name,
+                "tool": orig_name,
+                "error": str(exc),
+            }
+
     async def _submit_itinerary(self, args: dict) -> dict:
+        if args.get("summary_note"):
+            self.summary_note = str(args.get("summary_note") or "").strip()[:500]
+
         itinerary = args.get("itinerary")
+        if itinerary is None and args.get("use_solved") and self.last_solved_itinerary is not None:
+            itinerary = json.loads(json.dumps(self.last_solved_itinerary))
         if isinstance(itinerary, str):
             try:
                 itinerary = json.loads(itinerary)
             except json.JSONDecodeError:
                 return {"ok": False, "stage": "schema", "error": "itinerary 不是合法 JSON"}
         if not isinstance(itinerary, dict):
-            return {"ok": False, "stage": "schema", "error": "itinerary 必须是对象"}
+            return {"ok": False, "stage": "schema", "error": "itinerary 必须是对象（或先调用 optimize_schedule 后传 use_solved=true）"}
 
         data = json.loads(json.dumps(itinerary))
         data["city"] = data.get("city") or self.request.get("city")
@@ -343,61 +564,151 @@ def default_tool_chat(llm: LLMClient | None = None) -> ChatFn:
     return _chat
 
 
-def _build_user_message(request: dict, current_itinerary: dict | None, instruction: str) -> str:
-    import json as _json
-
+def _build_user_message(
+    request: dict,
+    current_itinerary: dict | None,
+    instruction: str,
+    *,
+    mode: str = "agent",
+    revision_history: list[dict] | None = None,
+    locked_days: dict[int, list[dict]] | None = None,
+) -> str:
     parts = [
         "旅行需求：",
-        _json.dumps(request, ensure_ascii=False),
+        json.dumps(request, ensure_ascii=False),
         "",
     ]
     if current_itinerary:
         days_count = len(request.get("days") or []) if isinstance(request.get("days"), list) else request.get("days")
+        compact = compact_itinerary_for_context(current_itinerary)
         parts.extend(
             [
-                f"当前行程（共 {days_count} 天，修订时必须提交全部 {days_count} 天；只改用户指定范围，其他天保留原点位）：",
-                _json.dumps(current_itinerary, ensure_ascii=False)[:6000],
+                f"当前行程（共 {days_count} 天，修订时必须保持全部 {days_count} 天；只改用户指定范围，其他天保留原点位）：",
+                json.dumps(compact, ensure_ascii=False)[:4000],
                 "",
             ]
         )
+        if locked_days:
+            parts.append(f"系统已默认锁定未修改天：{sorted(locked_days.keys())}（调用 optimize_schedule 时会自动保留）。")
+            parts.append("")
+    history_text = format_revision_history(revision_history or [])
+    if history_text:
+        parts.extend(["同会话历史修订记录（请避免改回用户之前明确删除的点位）：", history_text, ""])
     if instruction:
         parts.extend(["用户修改要求：", instruction, ""])
-    parts.append("现在开始规划。先调用工具获取信息，最后必须调用 submit_itinerary。")
+    if mode == "hybrid":
+        parts.append("请先调用检索工具了解 POI/天气/攻略，再调用 optimize_schedule 求解精确排程，最后调用 submit_itinerary。")
+    else:
+        parts.append("现在开始规划。先调用工具获取信息，最后必须调用 submit_itinerary。")
     return "\n".join(parts)
+
+
+async def _emit(on_event: EventCallback | None, event: dict) -> None:
+    if on_event is None:
+        return
+    try:
+        outcome = on_event(event)
+        if hasattr(outcome, "__await__"):
+            await outcome
+    except Exception:  # noqa: BLE001  流式通知异常不影响主逻辑
+        pass
 
 
 async def run_tool_agent(
     request: dict,
     pois: list[dict],
     *,
+    mode: str = "agent",
     max_steps: int = MAX_STEPS,
     chat_fn: ChatFn | None = None,
     current_itinerary: dict | None = None,
     instruction: str = "",
+    revision_history: list[dict] | None = None,
+    locked_days: dict[int, list[dict]] | None = None,
+    on_event: EventCallback | None = None,
+    mcp_servers: dict[str, str | list[str]] | None = None,
+    mcp_pool_override: MCPConnectionPool | None = None,
+    max_context_chars: int = MAX_CONTEXT_CHARS,
 ) -> dict:
-    """运行 function calling Agent，返回 itinerary/checks/usage/trace/status。"""
+    """运行 function calling Agent（agent / hybrid），返回 itinerary/checks/usage/trace/status。"""
     if hasattr(request, "model_dump"):
         request = request.model_dump()
     else:
         request = dict(request)
     chat = chat_fn or default_tool_chat()
-    toolbox = AgentToolbox(request, pois, current_itinerary=current_itinerary)
+    pool = mcp_pool_override or mcp_pool
 
-    system = load_prompt("agent_planner")
+    # 动态发现已配置的外部 MCP 工具（默认关闭，不拖慢离线/单测）
+    servers_cfg = configured_agent_mcp_servers() if mcp_servers is None else mcp_servers
+    mcp_tool_schemas: list[dict] = []
+    mcp_routing: dict[str, tuple[str, str, tuple[str, ...]]] = {}
+    trace: list[dict] = []
+    if servers_cfg:
+        started_mcp = time.time()
+        mcp_tool_schemas, mcp_routing = await asyncio.to_thread(
+            pool.discover_openai_tools,
+            servers_cfg,
+            timeout=settings.mcp_timeout_sec,
+        )
+        if mcp_tool_schemas:
+            step_evt = _trace_step(
+                0,
+                "mcp_discover",
+                tool="mcp_pool",
+                ok=True,
+                detail={"tools": [item["function"]["name"] for item in mcp_tool_schemas]},
+                latency_ms=int((time.time() - started_mcp) * 1000),
+            )
+            trace.append(step_evt)
+            await _emit(on_event, {"event": "step", "data": step_evt})
+
+    active_tools = list(TOOLS)
+    if mode == "hybrid":
+        active_tools = [*TOOLS[:-1], OPTIMIZE_SCHEDULE_TOOL, TOOLS[-1]]
+    if mcp_tool_schemas:
+        active_tools = [*active_tools, *mcp_tool_schemas]
+
+    toolbox = AgentToolbox(
+        request,
+        pois,
+        current_itinerary=current_itinerary,
+        locked_days=locked_days,
+        mcp_routing=mcp_routing,
+        pool=pool,
+    )
+
+    system = load_prompt("hybrid_planner" if mode == "hybrid" else "agent_planner")
     messages: list[dict] = [
         {"role": "system", "content": system},
-        {"role": "user", "content": _build_user_message(request, current_itinerary, instruction)},
+        {
+            "role": "user",
+            "content": _build_user_message(
+                request,
+                current_itinerary,
+                instruction,
+                mode=mode,
+                revision_history=revision_history,
+                locked_days=locked_days,
+            ),
+        },
     ]
-    trace: list[dict] = []
     usage = {"prompt_tokens": 0, "completion_tokens": 0, "latency_ms": 0, "calls": 0, "cache_hits": 0}
     best_itinerary: dict | None = None
     best_checks: list[dict] = []
 
     for step in range(1, max_steps + 1):
+        messages, trim_stats = trim_agent_messages(messages, max_chars=max_context_chars)
+        if trim_stats.get("trimmed"):
+            trim_step = _trace_step(step, "context_trim", tool="context", ok=True, detail=trim_stats)
+            trace.append(trim_step)
+            await _emit(on_event, {"event": "step", "data": trim_step})
+
         try:
-            response = await chat(messages, TOOLS)
+            response = await chat(messages, active_tools)
         except Exception as exc:  # noqa: BLE001
-            trace.append(_trace_step(step, "error", error_type="llm_error", ok=False, detail={"error": str(exc)}))
+            err_step = _trace_step(step, "error", error_type="llm_error", ok=False, detail={"error": str(exc)})
+            trace.append(err_step)
+            await _emit(on_event, {"event": "step", "data": err_step})
             return {
                 "itinerary": best_itinerary,
                 "checks": best_checks,
@@ -412,23 +723,27 @@ async def run_tool_agent(
         usage["latency_ms"] += int(response.get("latency_ms", 0) or 0)
         usage["calls"] += 1
         calls = response.get("tool_calls") or []
-        trace.append(
-            _trace_step(
-                step,
-                "plan",
-                tool="llm",
-                ok=True,
-                detail={"tool_calls": [call.get("name") for call in calls]},
-                latency_ms=int(response.get("latency_ms", 0) or 0),
-                tokens={"prompt": int(response.get("prompt_tokens", 0) or 0),
-                        "completion": int(response.get("completion_tokens", 0) or 0)},
-            )
+        plan_step = _trace_step(
+            step,
+            "plan",
+            tool="llm",
+            ok=True,
+            detail={"tool_calls": [call.get("name") for call in calls], "mode": mode},
+            latency_ms=int(response.get("latency_ms", 0) or 0),
+            tokens={
+                "prompt": int(response.get("prompt_tokens", 0) or 0),
+                "completion": int(response.get("completion_tokens", 0) or 0),
+            },
         )
+        trace.append(plan_step)
+        await _emit(on_event, {"event": "step", "data": plan_step})
 
         if not calls:
             itinerary = _extract_json(str(response.get("content") or ""))
             if itinerary is not None:
                 calls = [{"id": f"fallback-{step}", "name": "submit_itinerary", "arguments": json.dumps({"itinerary": itinerary}, ensure_ascii=False)}]
+            elif mode == "hybrid" and toolbox.last_solved_itinerary is not None:
+                calls = [{"id": f"fallback-solved-{step}", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True}, ensure_ascii=False)}]
             else:
                 messages.append({"role": "assistant", "content": response.get("content") or ""})
                 messages.append({"role": "user", "content": "不要只输出文字；请调用工具，完成后必须调用 submit_itinerary。"})
@@ -466,7 +781,9 @@ async def run_tool_agent(
             return outcome, int((time.time() - started) * 1000)
 
         results_by_idx: dict[int, tuple[dict, int]] = {}
-        readonly_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name != "submit_itinerary"]
+        sequential_tools = {"optimize_schedule", "submit_itinerary"}
+        readonly_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name not in sequential_tools]
+        solver_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name == "optimize_schedule"]
         submit_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name == "submit_itinerary"]
 
         if readonly_indices:
@@ -476,30 +793,32 @@ async def run_tool_agent(
             for idx, outcome in zip(readonly_indices, readonly_outputs):
                 results_by_idx[idx] = outcome
 
-        for idx in submit_indices:
+        for idx in solver_indices + submit_indices:
             _, name, args = parsed_calls[idx]
             results_by_idx[idx] = await _run_one(name, args)
 
         submitted_success: dict | None = None
         for idx, (call_id, tool_name, parsed_args) in enumerate(parsed_calls):
             result, latency = results_by_idx[idx]
-            if result.get("itinerary"):
+            if tool_name == "submit_itinerary" and result.get("itinerary"):
                 best_itinerary = result["itinerary"]
                 best_checks = result.get("checks") or []
             elif toolbox.last_itinerary is not None:
                 best_itinerary = toolbox.last_itinerary
                 best_checks = toolbox.last_checks
-            trace.append(
-                _trace_step(
-                    step,
-                    "tool",
-                    tool=tool_name,
-                    ok=bool(result.get("ok")),
-                    detail=_tool_detail(tool_name, parsed_args, result),
-                    latency_ms=latency,
-                    error_type=str(result.get("stage") or "") if not result.get("ok") else "",
-                )
+            tool_step = _trace_step(
+                step,
+                "tool",
+                tool=tool_name,
+                ok=bool(result.get("ok")),
+                detail=_tool_detail(tool_name, parsed_args, result),
+                latency_ms=latency,
+                error_type=str(result.get("stage") or ("mcp_degraded" if result.get("degraded") else ""))
+                if not result.get("ok")
+                else "",
             )
+            trace.append(tool_step)
+            await _emit(on_event, {"event": "step", "data": tool_step})
             messages.append(
                 {
                     "role": "tool",
@@ -518,17 +837,27 @@ async def run_tool_agent(
                 "status": "success",
                 "usage": usage,
                 "trace": trace,
+                "summary_note": toolbox.summary_note,
                 "tool_calls": sum(1 for item in trace if item.get("node") == "tool"),
             }
 
-    trace.append(_trace_step(max_steps + 1, "max_steps", tool="submit_itinerary", ok=False, error_type="max_steps",
-                             detail={"message": "达到最大步数仍未提交有效行程"}))
+    max_step_evt = _trace_step(
+        max_steps + 1,
+        "max_steps",
+        tool="submit_itinerary",
+        ok=False,
+        error_type="max_steps",
+        detail={"message": "达到最大步数仍未提交有效行程"},
+    )
+    trace.append(max_step_evt)
+    await _emit(on_event, {"event": "step", "data": max_step_evt})
     return {
         "itinerary": best_itinerary,
         "checks": best_checks,
         "status": "partial" if best_itinerary else "error",
         "usage": usage,
         "trace": trace,
+        "summary_note": toolbox.summary_note,
         "error": "达到最大步数仍未提交有效行程",
     }
 
@@ -547,13 +876,33 @@ def _tool_detail(tool_name: str, args: dict, result: dict) -> dict:
         return {"query": args.get("query", ""), "count": result.get("count")}
     if tool_name == "get_hotels":
         return {"level": result.get("level"), "hotels": [hotel.get("name") for hotel in (result.get("hotels") or [])]}
+    if tool_name == "optimize_schedule":
+        return {
+            "ok": result.get("ok"),
+            "solve_ms": result.get("solve_ms"),
+            "earliest_start": args.get("earliest_start") or "09:00",
+            "must_visit_count": len(args.get("must_visit_ids") or []),
+            "exclude_count": len(args.get("exclude_ids") or []),
+            "checks_passed": result.get("checks_passed"),
+            "checks_total": result.get("checks_total"),
+            "diagnosis": result.get("diagnosis"),
+        }
     if tool_name == "submit_itinerary":
         return {
             "ok": result.get("ok"),
+            "use_solved": bool(args.get("use_solved")),
             "stage": result.get("stage"),
             "violations": [
                 {"check": item.get("check"), "detail": item.get("detail")}
                 for item in (result.get("violations") or [])[:6]
             ],
+        }
+    if tool_name.startswith("mcp__"):
+        return {
+            "ok": result.get("ok"),
+            "degraded": bool(result.get("degraded")),
+            "server": result.get("server"),
+            "tool": result.get("tool"),
+            "error": result.get("error", ""),
         }
     return {"ok": result.get("ok")}

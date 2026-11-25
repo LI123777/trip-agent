@@ -148,3 +148,132 @@ def test_tool_agent_parallel_tool_calls_preserve_ids_and_args() -> None:
 
     tool_trace = [step for step in result["trace"] if step["node"] == "tool"]
     assert [step["tool"] for step in tool_trace] == ["search_pois", "search_pois", "get_hotels", "submit_itinerary"]
+
+
+def test_hybrid_agent_calls_optimize_schedule_and_submits_solved() -> None:
+    pois, _ = _valid_itinerary()
+    seen_tool_names: list[list[str]] = []
+    streamed_events: list[dict] = []
+
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [
+                {"id": "h1", "name": "search_pois", "arguments": json.dumps({"keyword": "故宫", "limit": 5})},
+                {"id": "h2", "name": "optimize_schedule", "arguments": json.dumps({"earliest_start": "10:00", "max_per_day": 2})},
+            ],
+            "prompt_tokens": 30,
+            "completion_tokens": 20,
+            "latency_ms": 3,
+        },
+        {
+            "content": "",
+            "tool_calls": [
+                {"id": "h3", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True, "summary_note": "已按不早起安排"})},
+            ],
+            "prompt_tokens": 40,
+            "completion_tokens": 15,
+            "latency_ms": 2,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        seen_tool_names.append([tool["function"]["name"] for tool in tools])
+        return responses.pop(0)
+
+    result = asyncio.run(
+        run_tool_agent(
+            REQUEST,
+            pois,
+            mode="hybrid",
+            chat_fn=fake_chat,
+            on_event=lambda evt: streamed_events.append(evt),
+            mcp_servers={},
+        )
+    )
+    assert result["status"] == "success", result
+    assert "optimize_schedule" in seen_tool_names[0]
+    assert result["summary_note"] == "已按不早起安排"
+    assert all(item["ok"] for item in result["checks"])
+    all_spots = [spot for day in result["itinerary"]["days"] for spot in day["spots"]]
+    assert all(spot["start"] >= "10:00" for spot in all_spots)
+    assert any(evt["data"]["tool"] == "optimize_schedule" for evt in streamed_events if evt.get("event") == "step")
+
+
+def test_hybrid_agent_recovers_from_solver_infeasible_diagnosis() -> None:
+    pois, _ = _valid_itinerary()
+    observations: list[dict] = []
+
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [{"id": "r1", "name": "optimize_schedule", "arguments": json.dumps({"must_visit_ids": ["ghost_id"]})}],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+        {
+            "content": "",
+            "tool_calls": [{"id": "r2", "name": "optimize_schedule", "arguments": json.dumps({"earliest_start": "09:30", "max_per_day": 3})}],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+        {
+            "content": "",
+            "tool_calls": [{"id": "r3", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True})}],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        for msg in messages:
+            if msg.get("role") == "tool" and msg.get("tool_call_id") == "r1":
+                observations.append(json.loads(msg["content"]))
+        return responses.pop(0)
+
+    result = asyncio.run(run_tool_agent(REQUEST, pois, mode="hybrid", chat_fn=fake_chat, mcp_servers={}))
+    assert result["status"] == "success", result
+    assert observations and observations[0]["ok"] is False
+    assert observations[0]["diagnosis"]["reason_code"] == "must_visit_not_found"
+
+
+def test_context_trimming_and_itinerary_diff() -> None:
+    from app.orchestrator.context import compute_itinerary_diff, trim_agent_messages
+
+    pois, valid = _valid_itinerary()
+    # 1) 测试上下文超长时折叠早期 tool observation
+    big_obs = json.dumps({"ok": True, "count": 10, "pois": [{"poi_id": f"p{i}", "name": f"景点{i}", "desc": "x" * 200} for i in range(10)]}, ensure_ascii=False)
+    messages = [
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "req"},
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "t1", "type": "function", "function": {"name": "search_pois", "arguments": "{}"}}]},
+        {"role": "tool", "tool_call_id": "t1", "name": "search_pois", "content": big_obs},
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "t2", "type": "function", "function": {"name": "get_hotels", "arguments": "{}"}}]},
+        {"role": "tool", "tool_call_id": "t2", "name": "get_hotels", "content": '{"ok": true}'},
+        {"role": "assistant", "content": "", "tool_calls": [{"id": "t3", "type": "function", "function": {"name": "optimize_schedule", "arguments": "{}"}}]},
+        {"role": "tool", "tool_call_id": "t3", "name": "optimize_schedule", "content": '{"ok": true}'},
+    ]
+    trimmed, stats = trim_agent_messages(messages, max_chars=500, keep_recent_turns=2)
+    assert stats["trimmed"] is True
+    assert stats["compressed_count"] == 1
+    assert stats["chars_after"] < stats["chars_before"]
+    assert '"compressed": true' in trimmed[3]["content"]
+    assert trimmed[5]["content"] == '{"ok": true}'  # 最近 2 轮保留原样
+
+    # 2) 测试行程结构化 Diff
+    after = json.loads(json.dumps(valid))
+    after["days"][0]["spots"][0]["start"] = "10:00"
+    after["days"][0]["spots"][0]["end"] = "12:00"
+    after["days"][0]["spots"][1] = {"poi_id": pois[-1]["id"], "name": pois[-1]["name"], "start": "13:00", "end": "14:30"}
+    valid["total_cost_cny"] = 2000
+    after["total_cost_cny"] = 1940
+    diff = compute_itinerary_diff(valid, after)
+    assert diff["changed"] is True
+    assert diff["added_count"] == 1
+    assert diff["removed_count"] == 1
+    assert diff["time_changed_count"] == 1
+    assert diff["cost_delta_cny"] == -60
+    assert "第1天" in diff["summary"]

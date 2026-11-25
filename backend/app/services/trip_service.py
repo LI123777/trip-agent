@@ -1,9 +1,13 @@
-"""行程服务门面：求解/编排 + 校验 + 保存。"""
+"""行程服务门面：求解/神经符号编排 + 校验 + 会话血缘 Diff + 流式事件推送。"""
 from __future__ import annotations
 
 import asyncio
 import json
 import time
+import uuid
+from typing import Any, Callable
+
+from sqlalchemy import select
 
 from app.checks.itinerary import run_all
 from app.config import settings
@@ -12,9 +16,12 @@ from app.eval.runner import prices_for
 from app.models.db_models import Trip
 from app.models.schemas import GenerateResponse, Itinerary, TokenUsage, TravelRequest, Violation
 from app.optimizer.cpsat_scheduler import schedule
+from app.orchestrator.context import compute_itinerary_diff, locked_days_from_scope
 from app.orchestrator.loop import run_agent
 from app.orchestrator.preflight import check_deterministic_preflight, check_hard_conflict
 from app.tools.poi_search import load_city_pois, select_candidates
+
+EventCallback = Callable[[dict], Any]
 
 STATUS_MAP = {
     "success": "success",
@@ -23,6 +30,17 @@ STATUS_MAP = {
     "silent_fail": "error",
     "error": "error",
 }
+
+
+async def _emit(on_event: EventCallback | None, event: dict) -> None:
+    if on_event is None:
+        return
+    try:
+        outcome = on_event(event)
+        if hasattr(outcome, "__await__"):
+            await outcome
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _to_violation(item: dict) -> Violation:
@@ -60,8 +78,30 @@ def _to_itinerary(itinerary: dict | None, request: TravelRequest, poi_map: dict)
 
 
 class TripService:
-    async def _preflight_fail(self, request: TravelRequest, preflight: dict, started: float) -> GenerateResponse:
+    async def _preflight_fail(
+        self,
+        request: TravelRequest,
+        preflight: dict,
+        started: float,
+        *,
+        engine: str = "",
+        session_id: str = "",
+        parent_trip_id: int | None = None,
+        revision_note: str = "",
+        on_event: EventCallback | None = None,
+    ) -> GenerateResponse:
         elapsed_ms = int((time.time() - started) * 1000)
+        step = {
+            "step": 0,
+            "node": "preflight",
+            "tool": "preflight",
+            "ok": False,
+            "error_type": str(preflight.get("error_type") or "preflight"),
+            "detail": {"message": preflight.get("message") or preflight.get("detail") or ""},
+            "latency_ms": elapsed_ms,
+            "tokens": {},
+        }
+        await _emit(on_event, {"event": "step", "data": step})
         response = GenerateResponse(
             request=request,
             itinerary=None,
@@ -73,39 +113,41 @@ class TripService:
                 )
             ],
             status="honest_fail",
+            engine=engine,
             token_usage=TokenUsage(),
             cost_cny=0.0,
             duration_ms=elapsed_ms,
             trip_id=0,
-            agent_trace=[
-                {
-                    "step": 0,
-                    "node": "preflight",
-                    "tool": "preflight",
-                    "ok": False,
-                    "error_type": str(preflight.get("error_type") or "preflight"),
-                    "detail": {"message": preflight.get("message") or preflight.get("detail") or ""},
-                    "latency_ms": elapsed_ms,
-                    "tokens": {},
-                }
-            ],
+            session_id=session_id or uuid.uuid4().hex[:16],
+            parent_trip_id=parent_trip_id,
+            revision_note=revision_note,
+            agent_trace=[step],
         )
         response.trip_id = await asyncio.to_thread(self._save, request, response)
+        await _emit(on_event, {"event": "done", "data": response.model_dump()})
         return response
 
-    async def generate(self, request: TravelRequest, engine: str = "g3") -> GenerateResponse:
-        """engine=g3：CP-SAT 快速构造（默认，零 LLM 成本）；g2/g2c/agent：LLM 编排。"""
+    async def generate(
+        self,
+        request: TravelRequest,
+        engine: str = "g3",
+        *,
+        on_event: EventCallback | None = None,
+    ) -> GenerateResponse:
+        """engine=g3：CP-SAT 快速构造；g2/g2c：状态机；agent：纯 ReAct；hybrid：Agent + CP-SAT 协同。"""
         started = time.time()
         request_dict = request.model_dump()
+        session_id = uuid.uuid4().hex[:16]
+        await _emit(on_event, {"event": "start", "data": {"engine": engine, "city": request.city, "days": request.days, "session_id": session_id}})
 
         preflight = await asyncio.to_thread(check_deterministic_preflight, request_dict)
         if preflight is not None:
-            return await self._preflight_fail(request, preflight, started)
+            return await self._preflight_fail(request, preflight, started, engine=engine, session_id=session_id, on_event=on_event)
 
-        if engine in ("g2", "g2c", "agent"):
+        if engine in ("g2", "g2c", "agent", "hybrid"):
             conflict = await check_hard_conflict(request_dict)
             if conflict is not None:
-                return await self._preflight_fail(request, conflict, started)
+                return await self._preflight_fail(request, conflict, started, engine=engine, session_id=session_id, on_event=on_event)
 
         pois = await asyncio.to_thread(load_city_pois, request.city)
         if not pois:
@@ -125,12 +167,28 @@ class TripService:
             status = "success" if checks and all(item["ok"] for item in checks) else ("honest_fail" if not itinerary else "partial")
             if not itinerary:
                 infeasible_reason = str(result.get("reason") or "预算/时间等硬约束下无可行行程")
-        elif engine == "agent":
+            g3_step = {
+                "step": 1,
+                "node": "tool",
+                "tool": "optimize_schedule",
+                "ok": status == "success",
+                "error_type": "" if status == "success" else "solver_infeasible",
+                "detail": {
+                    "ok": status == "success",
+                    "solve_ms": result.get("solve_ms", 0),
+                    "checks_passed": sum(1 for item in checks if item.get("ok")),
+                    "checks_total": len(checks),
+                },
+                "latency_ms": result.get("solve_ms", 0),
+                "tokens": {},
+            }
+            await _emit(on_event, {"event": "step", "data": g3_step})
+        elif engine in ("agent", "hybrid"):
             from app.core.errors import AppError
             from app.orchestrator.tool_agent import run_tool_agent
 
             try:
-                agent = await run_tool_agent(request_dict, pois)
+                agent = await run_tool_agent(request_dict, pois, mode=engine, on_event=on_event)
             except Exception as exc:  # noqa: BLE001  配置缺失/初始化失败给用户可读错误
                 raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 模式暂不可用：{exc}") from exc
             itinerary = agent.get("itinerary")
@@ -175,16 +233,19 @@ class TripService:
             itinerary=normalized_itinerary,
             violations=violations,
             status=status,
+            engine=engine,
             token_usage=token_usage,
             cost_cny=round(cost, 6),
             duration_ms=int((time.time() - started) * 1000),
             trip_id=0,
+            session_id=session_id,
             agent_trace=trace,
         )
         response.trip_id = await asyncio.to_thread(self._save, request, response)
+        await _emit(on_event, {"event": "done", "data": response.model_dump()})
         return response
 
-    def _load_trip_record(self, trip_id: int) -> tuple[TravelRequest, dict]:
+    def _load_trip_with_history(self, trip_id: int) -> tuple[TravelRequest, dict, str, list[dict]]:
         from app.core.errors import AppError
 
         with SessionLocal() as db:
@@ -193,32 +254,114 @@ class TripService:
                 raise AppError(404, "NOT_FOUND", f"trip {trip_id} not found")
             request = TravelRequest(**json.loads(trip.request_json or "{}"))
             current_itinerary = json.loads(trip.itinerary_json or "{}")
-            return request, current_itinerary
+            session_id = trip.session_id or f"s-{trip.id}"
+            if not trip.session_id:
+                trip.session_id = session_id
+                db.commit()
+            revisions = self._session_revisions_in_db(db, session_id)
+            return request, current_itinerary, session_id, revisions
 
-    async def revise(self, trip_id: int, instruction: str, scope: str = "") -> GenerateResponse:
-        """让 Agent 基于当前行程做一次真实修改，返回新行程并保存为新 trip。"""
+    def _session_revisions_in_db(self, db, session_id: str) -> list[dict]:
+        if not session_id:
+            return []
+        rows = db.scalars(select(Trip).where(Trip.session_id == session_id).order_by(Trip.id.asc())).all()
+        items: list[dict] = []
+        for version, row in enumerate(rows, start=1):
+            diff_obj = json.loads(row.diff_json or "{}") if row.diff_json else {}
+            items.append(
+                {
+                    "id": row.id,
+                    "version": version,
+                    "parent_trip_id": row.parent_trip_id,
+                    "engine": row.engine or "g3",
+                    "status": row.status,
+                    "revision_note": row.revision_note or "",
+                    "diff_summary": str(diff_obj.get("summary") or ""),
+                    "cost_cny": row.cost_cny,
+                    "created_at": row.created_at.isoformat(),
+                }
+            )
+        return items
+
+    async def list_revisions(self, trip_id: int) -> list[dict]:
+        def _query() -> list[dict]:
+            from app.core.errors import AppError
+
+            with SessionLocal() as db:
+                trip = db.get(Trip, trip_id)
+                if trip is None:
+                    raise AppError(404, "NOT_FOUND", f"trip {trip_id} not found")
+                if not trip.session_id:
+                    return [
+                        {
+                            "id": trip.id,
+                            "version": 1,
+                            "parent_trip_id": trip.parent_trip_id,
+                            "engine": trip.engine or "g3",
+                            "status": trip.status,
+                            "revision_note": trip.revision_note or "",
+                            "diff_summary": "",
+                            "cost_cny": trip.cost_cny,
+                            "created_at": trip.created_at.isoformat(),
+                        }
+                    ]
+                return self._session_revisions_in_db(db, trip.session_id)
+
+        return await asyncio.to_thread(_query)
+
+    async def revise(
+        self,
+        trip_id: int,
+        instruction: str,
+        scope: str = "",
+        *,
+        engine: str = "hybrid",
+        on_event: EventCallback | None = None,
+    ) -> GenerateResponse:
+        """基于当前行程做多轮修订（默认 hybrid 神经符号协同），记录会话血缘与结构化 Diff。"""
         from app.core.errors import AppError
         from app.orchestrator.tool_agent import run_tool_agent
 
         started = time.time()
-        request, current_itinerary = await asyncio.to_thread(self._load_trip_record, trip_id)
+        request, current_itinerary, session_id, revisions = await asyncio.to_thread(self._load_trip_with_history, trip_id)
         request_dict = request.model_dump()
+        await _emit(
+            on_event,
+            {
+                "event": "start",
+                "data": {"engine": engine, "city": request.city, "days": request.days, "parent_trip_id": trip_id, "session_id": session_id},
+            },
+        )
 
         preflight = await asyncio.to_thread(check_deterministic_preflight, request_dict, instruction)
         if preflight is not None:
-            return await self._preflight_fail(request, preflight, started)
+            return await self._preflight_fail(
+                request,
+                preflight,
+                started,
+                engine=engine,
+                session_id=session_id,
+                parent_trip_id=trip_id,
+                revision_note=instruction,
+                on_event=on_event,
+            )
 
         pois = await asyncio.to_thread(load_city_pois, request.city)
         if not pois:
             raise AppError(404, "NO_POI_DATA", f"缺少 {request.city} 的 POI 数据")
         poi_map = {poi["id"]: poi for poi in pois}
         full_instruction = f"只调整{scope}：{instruction}" if scope and scope != "全部行程" else instruction
+        locked_days = locked_days_from_scope(current_itinerary, scope, request.days) if engine == "hybrid" else {}
         try:
             agent = await run_tool_agent(
                 request_dict,
                 pois,
+                mode=engine,
                 current_itinerary=current_itinerary,
                 instruction=full_instruction,
+                revision_history=revisions,
+                locked_days=locked_days,
+                on_event=on_event,
             )
         except Exception as exc:  # noqa: BLE001
             raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 调整暂不可用：{exc}") from exc
@@ -250,7 +393,7 @@ class TripService:
             if filled or removed_duplicates:
                 itinerary = {**itinerary, "days": merged_days}
                 checks = await asyncio.to_thread(run_all, itinerary, request_dict, poi_map)
-                trace = trace + [{
+                guardrail_step = {
                     "step": (trace[-1]["step"] + 1) if trace else 1,
                     "node": "guardrail",
                     "tool": "merge_days",
@@ -263,7 +406,9 @@ class TripService:
                     },
                     "latency_ms": 0,
                     "tokens": {},
-                }]
+                }
+                trace = trace + [guardrail_step]
+                await _emit(on_event, {"event": "step", "data": guardrail_step})
         usage = agent.get("usage") or {}
         prompt_tokens = int(usage.get("prompt_tokens", 0))
         completion_tokens = int(usage.get("completion_tokens", 0))
@@ -276,11 +421,17 @@ class TripService:
             if status == "error":
                 status = "honest_fail"
         normalized_itinerary = await asyncio.to_thread(_to_itinerary, itinerary, request, poi_map)
+        diff = (
+            compute_itinerary_diff(current_itinerary, normalized_itinerary.model_dump())
+            if normalized_itinerary is not None
+            else None
+        )
         response = GenerateResponse(
             request=request,
             itinerary=normalized_itinerary,
             violations=violations,
             status=status,
+            engine=engine,
             token_usage=TokenUsage(
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
@@ -289,9 +440,14 @@ class TripService:
             cost_cny=round(cost, 6),
             duration_ms=int((time.time() - started) * 1000),
             trip_id=0,
+            session_id=session_id,
+            parent_trip_id=trip_id,
+            revision_note=instruction,
+            diff=diff,
             agent_trace=trace,
         )
         response.trip_id = await asyncio.to_thread(self._save, request, response)
+        await _emit(on_event, {"event": "done", "data": response.model_dump()})
         return response
 
     def _get_trip_sync(self, trip_id: int) -> dict:
@@ -325,6 +481,8 @@ class TripService:
             itinerary["budget_breakdown"] = breakdown
             itinerary["total_cost_cny"] = breakdown["total"]
             checks = _run_all(itinerary, request, poi_map) if itinerary.get("days") else []
+            diff_obj = json.loads(trip.diff_json or "{}") if trip.diff_json else {}
+            revisions = self._session_revisions_in_db(db, trip.session_id) if trip.session_id else []
             return {
                 "id": trip.id,
                 "request": request,
@@ -333,9 +491,15 @@ class TripService:
                 "checks": checks,
                 "token_usage": json.loads(trip.token_usage_json or "{}"),
                 "status": trip.status,
+                "engine": trip.engine or "g3",
                 "cost_cny": trip.cost_cny,
                 "duration_ms": trip.duration_ms,
                 "created_at": trip.created_at.isoformat(),
+                "session_id": trip.session_id or "",
+                "parent_trip_id": trip.parent_trip_id,
+                "revision_note": trip.revision_note or "",
+                "diff": diff_obj if diff_obj else None,
+                "revisions": revisions,
                 "agent_trace": json.loads(trip.trace_json or "[]"),
             }
 
@@ -350,9 +514,14 @@ class TripService:
                 violations_json=json.dumps([item.model_dump() for item in response.violations], ensure_ascii=False),
                 token_usage_json=response.token_usage.model_dump_json(),
                 status=response.status,
+                engine=response.engine or "g3",
                 cost_cny=response.cost_cny,
                 duration_ms=response.duration_ms,
                 trace_json=json.dumps(response.agent_trace, ensure_ascii=False),
+                session_id=response.session_id or "",
+                parent_trip_id=response.parent_trip_id,
+                revision_note=response.revision_note or "",
+                diff_json=json.dumps(response.diff or {}, ensure_ascii=False),
             )
             db.add(trip)
             db.commit()

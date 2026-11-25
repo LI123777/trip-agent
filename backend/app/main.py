@@ -18,6 +18,7 @@ from app.api.routes import integrations as integration_routes
 from app.core.errors import install_error_handlers
 from app.core.logging import get_logger, request_id_ctx, setup_logging
 from app.db.init_db import init_db
+from app.integrations.mcp_pool import mcp_pool
 from app.services.stats_service import cache_service
 
 logger = get_logger(__name__)
@@ -29,6 +30,7 @@ async def lifespan(_: FastAPI):
     init_db()
     await cache_service.start()
     yield
+    mcp_pool.close_all()
     await cache_service.close()
 
 

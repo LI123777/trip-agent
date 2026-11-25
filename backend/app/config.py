@@ -69,6 +69,10 @@ class Settings:
     travel_mcp_tool: str = field(default_factory=lambda: os.getenv("TRAVEL_MCP_TOOL", "travel_cost"))
     hotel_mcp_tool: str = field(default_factory=lambda: os.getenv("HOTEL_MCP_TOOL", "search_hotels"))
     mcp_timeout_sec: float = field(default_factory=lambda: float(os.getenv("MCP_TIMEOUT_SEC", "6")))
+    agent_mcp_servers: str = field(default_factory=lambda: os.getenv("AGENT_MCP_SERVERS", ""))
+    agent_enable_demo_mcp: bool = field(
+        default_factory=lambda: os.getenv("AGENT_ENABLE_DEMO_MCP", "0").lower() in ("1", "true", "yes", "on")
+    )
 
 
 settings = Settings()

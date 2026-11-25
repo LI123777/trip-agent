@@ -57,6 +57,14 @@
           />
         </section>
 
+        <!-- 多轮版本链与本次修订 Diff -->
+        <RevisionDiffCard
+          :current-trip-id="trip.id"
+          :revision-note="trip.revision_note"
+          :diff="trip.diff"
+          :revisions="trip.revisions ?? []"
+        />
+
         <!-- 景点地图 -->
         <section id="map" class="ios-card map-card">
           <div class="ios-card__header"><span>🗺️ 景点地图</span><span class="ios-muted">{{ mapPoints.length }} 个点位</span></div>
@@ -97,7 +105,7 @@
 
         <!-- 智能调整 -->
         <section id="adjust" class="ios-card full">
-          <div class="ios-card__header"><span>🧩 智能调整行程</span><span class="ios-muted">Agent 修改并重新校验</span></div>
+          <div class="ios-card__header"><span>🧩 智能调整行程</span><span class="ios-muted">支持局部锁定 + 实时流式修订</span></div>
           <div class="adjust-grid">
             <div>
               <label class="ios-label">调整范围</label>
@@ -106,12 +114,27 @@
                 <option v-for="day in trip.itinerary.days" :key="day.day">第{{ day.day }}天</option>
               </select>
             </div>
+            <div>
+              <label class="ios-label">修订引擎</label>
+              <select v-model="adjustEngine" class="ios-select">
+                <option value="hybrid">智能协同（Agent + CP-SAT）</option>
+                <option value="agent">纯 Agent（ReAct）</option>
+              </select>
+            </div>
             <button class="ios-btn ios-btn--primary adjust-btn" :disabled="revising" @click="revise">
-              {{ revising ? 'Agent 调整中…' : '让 Agent 调整' }}
+              {{ revising ? '流式调整中…' : '让 Agent 调整' }}
             </button>
           </div>
           <label class="ios-label" style="margin-top: 12px">调整说明</label>
           <textarea v-model="adjustNote" class="ios-textarea" rows="3" placeholder="例如：第 1 天别太早起，把博物馆换成户外景点" />
+          <div v-if="revising" style="margin-top: 12px">
+            <AgentStreamPanel
+              title="正在流式修订行程…"
+              :steps="reviseSteps"
+              cancelable
+              @cancel="cancelRevise"
+            />
+          </div>
           <p v-if="adjustError" class="error-text" style="margin: 8px 0 0">{{ adjustError }}</p>
         </section>
 
@@ -185,12 +208,14 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchGuides } from '../api/guides'
 import { toApiError } from '../api/client'
-import { getTrip, reviseTrip } from '../api/trip'
+import { getTrip, reviseTripStream } from '../api/trip'
+import AgentStreamPanel from '../components/AgentStreamPanel.vue'
 import AmapTripMap, { type MapPoint } from '../components/AmapTripMap.vue'
 import CheckList from '../components/CheckList.vue'
 import CostPanel from '../components/CostPanel.vue'
 import DayPlanCard from '../components/DayPlanCard.vue'
 import GuideEvidence from '../components/GuideEvidence.vue'
+import RevisionDiffCard from '../components/RevisionDiffCard.vue'
 import SideNav from '../components/SideNav.vue'
 import ViolationBanner from '../components/ViolationBanner.vue'
 import WeatherPanel from '../components/WeatherPanel.vue'
@@ -203,6 +228,9 @@ const guides = ref<GuideHit[]>([])
 const loading = ref(true)
 const error = ref('')
 const revising = ref(false)
+const reviseSteps = ref<AgentTraceStep[]>([])
+const adjustEngine = ref<'hybrid' | 'agent'>('hybrid')
+let reviseController: AbortController | null = null
 const savedMessage = ref('')
 const adjustScope = ref('全部行程')
 const adjustNote = ref('')
@@ -378,16 +406,32 @@ const TOOL_LABELS: Record<string, string> = {
   get_weather: '查询天气',
   search_guides: '检索攻略',
   get_hotels: '查询酒店',
+  optimize_schedule: 'CP-SAT 求解排程',
   submit_itinerary: '提交校验',
+  preflight: '请求预检',
+  mcp_pool: '动态挂载 MCP',
+  context: '上下文压缩',
   llm: '模型规划',
 }
 
+function toolLabel(name: string): string {
+  if (TOOL_LABELS[name]) return TOOL_LABELS[name]
+  if (name.startsWith('mcp__')) {
+    const parts = name.split('__')
+    return `MCP:${parts[1] || 'ext'}/${parts[2] || name}`
+  }
+  return name
+}
+
 function traceTitle(step: AgentTraceStep): string {
+  if (step.node === 'preflight') return '请求预检护栏'
+  if (step.node === 'mcp_discover') return '动态发现 MCP 工具'
+  if (step.node === 'context_trim') return '上下文窗口压缩'
   if (step.node === 'plan') {
     const calls = (step.detail?.tool_calls as string[] | undefined) ?? []
-    return calls.length ? `决定调用：${calls.map((name) => TOOL_LABELS[name] ?? name).join('、')}` : '模型规划'
+    return calls.length ? `决定调用：${calls.map(toolLabel).join('、')}` : '模型规划'
   }
-  if (step.node === 'tool') return TOOL_LABELS[step.tool] ?? step.tool
+  if (step.node === 'tool') return toolLabel(step.tool)
   if (step.node === 'guardrail') return '自动补全与去重'
   if (step.node === 'max_steps') return '达到最大步数'
   if (step.node === 'error') return '执行失败'
@@ -396,6 +440,14 @@ function traceTitle(step: AgentTraceStep): string {
 
 function traceDetail(step: AgentTraceStep): string {
   const detail = (step.detail ?? {}) as Record<string, any>
+  if (step.node === 'preflight') return String(detail.message || '预检未通过')
+  if (step.node === 'mcp_discover') {
+    const tools = (detail.tools as string[] | undefined) ?? []
+    return `已挂载 ${tools.length} 个 MCP 工具：${tools.join('、')}`
+  }
+  if (step.node === 'context_trim') {
+    return `折叠 ${detail.compressed_count ?? 0} 条早期观察（${detail.chars_before} → ${detail.chars_after} 字符）`
+  }
   if (step.node === 'plan') {
     const calls = (detail.tool_calls as string[] | undefined) ?? []
     return calls.length ? `工具：${calls.length} 个` : '继续规划'
@@ -410,12 +462,22 @@ function traceDetail(step: AgentTraceStep): string {
     return `${detail.level || ''} · ${hotels.slice(0, 3).join(' / ') || '暂无酒店'}`
   }
   if (step.tool === 'search_guides') return `检索「${detail.query || ''}」· ${detail.count ?? 0} 条攻略`
+  if (step.tool === 'optimize_schedule') {
+    if (step.ok) {
+      return `CP-SAT 求解 ${detail.solve_ms ?? 0}ms（出发 ${detail.earliest_start || '09:00'}）· 硬校验 ${detail.checks_passed ?? 0}/${detail.checks_total ?? 8}`
+    }
+    const diag = (detail.diagnosis as { message?: string } | undefined)?.message
+    return diag || '求解冲突，等待 Agent 松弛约束'
+  }
   if (step.tool === 'submit_itinerary') {
-    if (detail.ok || step.ok) return '8 类硬校验全部通过'
+    if (detail.ok || step.ok) return detail.use_solved ? '使用 CP-SAT 求解结果直接提交，8 类硬校验全通过' : '8 类硬校验全部通过'
     const violations = (detail.violations as Array<{ check?: string; detail?: string }> | undefined) ?? []
     return violations.length
       ? `待修复：${violations.map((item) => item.detail || item.check).slice(0, 2).join('；')}`
       : '校验未通过，继续修复'
+  }
+  if (step.tool.startsWith('mcp__')) {
+    return step.ok ? `外部 MCP 工具 ${detail.tool || ''} 调用成功` : `降级处理：${detail.error || 'MCP 不可用'}`
   }
   if (step.node === 'max_steps') return '达到最大步数，返回最后一次可用行程'
   if (step.node === 'guardrail') {
@@ -430,6 +492,10 @@ function traceDetail(step: AgentTraceStep): string {
   return step.error_type || '完成'
 }
 
+function cancelRevise() {
+  reviseController?.abort()
+}
+
 async function revise() {
   if (!trip.value) return
   const instruction = adjustNote.value.trim()
@@ -438,9 +504,16 @@ async function revise() {
     return
   }
   revising.value = true
+  reviseSteps.value = []
   adjustError.value = ''
   try {
-    const response = await reviseTrip(trip.value.id, instruction, adjustScope.value)
+    reviseController = new AbortController()
+    const response = await reviseTripStream(trip.value.id, instruction, adjustScope.value, adjustEngine.value, {
+      signal: reviseController.signal,
+      onStep: (step) => {
+        reviseSteps.value = [...reviseSteps.value, step]
+      },
+    })
     if (response.trip_id) {
       localStorage.setItem('last_trip_id', String(response.trip_id))
       router.push(`/result/${response.trip_id}`)
@@ -449,8 +522,13 @@ async function revise() {
       adjustError.value = 'Agent 未返回新行程'
     }
   } catch (err) {
-    adjustError.value = toApiError(err).message
+    if ((err as { name?: string })?.name === 'AbortError') {
+      adjustError.value = '已取消本次修订'
+    } else {
+      adjustError.value = toApiError(err).message
+    }
   } finally {
+    reviseController = null
     revising.value = false
   }
 }

@@ -18,9 +18,14 @@ class Trip(Base):
     violations_json: Mapped[str] = mapped_column(Text, default="[]")
     token_usage_json: Mapped[str] = mapped_column(Text, default="{}")
     status: Mapped[str] = mapped_column(String(32), default="success")
+    engine: Mapped[str] = mapped_column(String(32), default="g3")
     cost_cny: Mapped[float] = mapped_column(Float, default=0.0)
     duration_ms: Mapped[int] = mapped_column(Integer, default=0)
     trace_json: Mapped[str] = mapped_column(Text, default="[]")
+    session_id: Mapped[str] = mapped_column(String(64), default="")
+    parent_trip_id: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    revision_note: Mapped[str] = mapped_column(Text, default="")
+    diff_json: Mapped[str] = mapped_column(Text, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

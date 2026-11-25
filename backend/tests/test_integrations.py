@@ -93,3 +93,107 @@ def test_mcp_messages_are_valid_json() -> None:
     assert response is not None
     json.dumps(response)  # 可序列化
     assert isinstance(response.get("tools"), list)
+
+
+def test_mcp_pool_reuses_pid_and_reconnects_after_crash() -> None:
+    from app.integrations.mcp_pool import MCPConnectionPool
+
+    pool = MCPConnectionPool(failure_threshold=3, recovery_timeout_sec=30.0)
+    try:
+        r1 = pool.call_tool(DEMO_CMD, "travel_cost", {"origin": "上海", "destination": "北京", "travelers": 1}, server_name="demo", timeout=15)
+        pid1 = pool.status()["servers"][0]["pid"]
+        r2 = pool.call_tool(DEMO_CMD, "travel_cost", {"origin": "杭州", "destination": "北京", "travelers": 2}, server_name="demo", timeout=15)
+        pid2 = pool.status()["servers"][0]["pid"]
+        assert r1["cost"] > 0 and r2["cost"] > 0
+        assert pid1 is not None and pid1 == pid2  # 复用同一长连接子进程
+
+        # 模拟子进程意外退出 -> 连接池应自动重连并成功返回
+        slot = next(iter(pool._slots.values()))
+        assert slot.client is not None
+        slot.client.close()
+        r3 = pool.call_tool(DEMO_CMD, "travel_cost", {"origin": "上海", "destination": "北京", "travelers": 1}, server_name="demo", timeout=15)
+        pid3 = pool.status()["servers"][0]["pid"]
+        assert r3["cost"] > 0
+        assert pid3 is not None and pid3 != pid1
+    finally:
+        pool.close_all()
+
+
+def test_mcp_pool_circuit_breaker_opens_on_repeated_failures() -> None:
+    from app.integrations.mcp_client import MCPError
+    from app.integrations.mcp_pool import MCPConnectionPool
+
+    pool = MCPConnectionPool(failure_threshold=2, recovery_timeout_sec=60.0)
+    bad_cmd = [PYTHON, "-c", "import sys; sys.exit(1)"]
+    try:
+        for _ in range(2):
+            with pytest.raises(MCPError):
+                pool.call_tool(bad_cmd, "travel_cost", {}, server_name="broken", timeout=3)
+        status = pool.status()["servers"][0]
+        assert status["circuit_state"] == "open"
+        with pytest.raises(MCPError, match="circuit breaker is open"):
+            pool.call_tool(bad_cmd, "travel_cost", {}, server_name="broken", timeout=3)
+    finally:
+        pool.close_all()
+
+
+def test_mcp_dynamic_discovery_mounts_into_tool_agent() -> None:
+    import asyncio
+    from app.integrations.mcp_pool import MCPConnectionPool
+    from app.orchestrator.tool_agent import run_tool_agent
+    from app.tools.poi_search import load_city_pois
+
+    pois = load_city_pois("北京")
+    pool = MCPConnectionPool()
+    seen_tools: list[str] = []
+    mcp_obs: list[dict] = []
+
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [
+                {"id": "m1", "name": "mcp__demo__travel_cost", "arguments": json.dumps({"origin": "上海", "destination": "北京", "travelers": 2})},
+                {"id": "m2", "name": "optimize_schedule", "arguments": json.dumps({"earliest_start": "09:30"})},
+            ],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+        {
+            "content": "",
+            "tool_calls": [{"id": "m3", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True})}],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        if not seen_tools:
+            seen_tools.extend(tool["function"]["name"] for tool in tools)
+        for msg in messages:
+            if msg.get("role") == "tool" and msg.get("name") == "mcp__demo__travel_cost":
+                mcp_obs.append(json.loads(msg["content"]))
+        return responses.pop(0)
+
+    try:
+        req = {
+            "city": "北京", "days": 2, "budget_cny": 6000, "origin_city": "上海",
+            "interests": ["历史", "美食"], "constraints": [], "travelers": 2, "hotel_level": "舒适型",
+        }
+        result = asyncio.run(
+            run_tool_agent(
+                req,
+                pois,
+                mode="hybrid",
+                chat_fn=fake_chat,
+                mcp_servers={"demo": DEMO_CMD},
+                mcp_pool_override=pool,
+            )
+        )
+        assert result["status"] == "success", result
+        assert "mcp__demo__travel_cost" in seen_tools
+        assert any(step["node"] == "mcp_discover" for step in result["trace"])
+        assert mcp_obs and mcp_obs[0]["ok"] is True and mcp_obs[0]["result"]["cost"] > 0
+    finally:
+        pool.close_all()

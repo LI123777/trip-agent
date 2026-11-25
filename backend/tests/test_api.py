@@ -298,3 +298,83 @@ def test_online_preflight_blocks_out_of_scope_and_prompt_injection_without_llm(m
         assert r4.json()["status"] == "honest_fail"
 
         assert called["agent"] == 0
+
+
+def _parse_sse_events(body: str) -> list[tuple[str, dict]]:
+    events: list[tuple[str, dict]] = []
+    for raw_block in body.split("\n\n"):
+        block = raw_block.strip()
+        if not block or block.startswith(":"):
+            continue
+        event_name = "message"
+        data_lines = []
+        for line in block.splitlines():
+            if line.startswith("event:"):
+                event_name = line[6:].strip()
+            elif line.startswith("data:"):
+                data_lines.append(line[5:].strip())
+        if data_lines:
+            events.append((event_name, json.loads("\n".join(data_lines))))
+    return events
+
+
+def test_stream_generate_and_multi_turn_revision_diff_lineage(monkeypatch) -> None:
+    with TestClient(app) as client:
+        # 1) SSE 流式生成
+        stream_resp = client.post("/trip/generate/stream?engine=g3", json=REQUEST)
+        assert stream_resp.status_code == 200, stream_resp.text
+        assert "text/event-stream" in stream_resp.headers.get("content-type", "")
+        events = _parse_sse_events(stream_resp.text)
+        event_names = [name for name, _ in events]
+        assert "start" in event_names and "step" in event_names and "done" in event_names
+        done_payload = next(data for name, data in events if name == "done")
+        base_id = done_payload["trip_id"]
+        session_id = done_payload["session_id"]
+        assert base_id > 0 and session_id
+
+        # 2) SSE 流式修订（mock hybrid agent 返回替换了 1 个景点且延迟出发的行程）
+        base_itinerary = done_payload["itinerary"]
+        modified = json.loads(json.dumps(base_itinerary))
+        modified["days"][0]["spots"][0]["start"] = "10:30"
+        modified["days"][0]["spots"][0]["end"] = "12:30"
+
+        async def fake_hybrid_agent(request, pois, **kwargs):
+            on_event = kwargs.get("on_event")
+            step_evt = {"step": 1, "node": "tool", "tool": "optimize_schedule", "ok": True, "detail": {"solve_ms": 5}}
+            if on_event:
+                await on_event({"event": "step", "data": step_evt})
+            return {
+                "itinerary": modified,
+                "checks": [{"check": "schema_valid", "ok": True}],
+                "status": "success",
+                "usage": {"prompt_tokens": 50, "completion_tokens": 20, "latency_ms": 15, "calls": 2},
+                "trace": [step_evt],
+            }
+
+        import app.orchestrator.tool_agent as tool_agent_module
+
+        monkeypatch.setattr(tool_agent_module, "run_tool_agent", fake_hybrid_agent)
+        revise_resp = client.post(
+            f"/trip/{base_id}/revise/stream",
+            json={"instruction": "第1天晚点出发", "scope": "第1天", "engine": "hybrid"},
+        )
+        assert revise_resp.status_code == 200, revise_resp.text
+        rev_events = _parse_sse_events(revise_resp.text)
+        rev_done = next(data for name, data in rev_events if name == "done")
+        revised_id = rev_done["trip_id"]
+        assert revised_id != base_id
+        assert rev_done["session_id"] == session_id
+        assert rev_done["parent_trip_id"] == base_id
+        assert rev_done["diff"]["changed"] is True
+        assert rev_done["diff"]["time_changed_count"] >= 1
+
+        # 3) 查询多轮版本链 & 详情持久化 Diff
+        revisions = client.get(f"/trip/{revised_id}/revisions").json()
+        assert len(revisions) == 2
+        assert [item["version"] for item in revisions] == [1, 2]
+        assert revisions[1]["revision_note"] == "第1天晚点出发"
+
+        detail = client.get(f"/trip/{revised_id}").json()
+        assert detail["parent_trip_id"] == base_id
+        assert detail["diff"]["time_changed_count"] >= 1
+        assert len(detail["revisions"]) == 2

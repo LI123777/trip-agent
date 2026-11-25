@@ -118,15 +118,67 @@ export interface AgentTraceStep {
   tokens?: { prompt?: number; completion?: number }
 }
 
+export interface TripDiffSpot {
+  poi_id: string
+  name: string
+  start?: string
+  end?: string
+}
+
+export interface TripDiffTimeChange {
+  poi_id: string
+  name: string
+  before_start: string
+  before_end: string
+  after_start: string
+  after_end: string
+}
+
+export interface TripDiffDay {
+  day: number
+  added: TripDiffSpot[]
+  removed: TripDiffSpot[]
+  time_changed: TripDiffTimeChange[]
+}
+
+export interface TripDiff {
+  changed: boolean
+  added_count: number
+  removed_count: number
+  time_changed_count: number
+  cost_before_cny: number
+  cost_after_cny: number
+  cost_delta_cny: number
+  days: TripDiffDay[]
+  summary: string
+}
+
+export interface TripRevisionItem {
+  id: number
+  version: number
+  parent_trip_id?: number | null
+  engine?: string
+  status: string
+  revision_note: string
+  diff_summary: string
+  cost_cny: number
+  created_at: string
+}
+
 export interface GenerateResponse {
   request: TravelRequest
   itinerary: Itinerary | null
   violations: Violation[]
   status: 'success' | 'partial' | 'honest_fail' | 'error'
+  engine?: string
   token_usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number }
   cost_cny: number
   duration_ms: number
   trip_id: number
+  session_id?: string
+  parent_trip_id?: number | null
+  revision_note?: string
+  diff?: TripDiff | null
   agent_trace?: AgentTraceStep[]
 }
 
@@ -138,9 +190,15 @@ export interface TripDetail {
   checks: CheckResult[]
   token_usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number }
   status: string
+  engine?: string
   cost_cny: number
   duration_ms: number
   created_at: string
+  session_id?: string
+  parent_trip_id?: number | null
+  revision_note?: string
+  diff?: TripDiff | null
+  revisions?: TripRevisionItem[]
   agent_trace?: AgentTraceStep[]
 }
 
