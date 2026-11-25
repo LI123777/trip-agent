@@ -96,23 +96,81 @@ def interest_match(itinerary: dict, request: dict, pois: dict) -> dict:
     return {"ok": True}
 
 
+def _parse_hhmm(value: object) -> int | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if ":" not in text:
+        return None
+    parts = text.split(":")
+    if len(parts) != 2 or not (parts[0].isdigit() and parts[1].isdigit()):
+        return None
+    hour, minute = int(parts[0]), int(parts[1])
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        return None
+    return hour * 60 + minute
+
+
 def time_feasible(itinerary: dict, pois: dict, limit_h: float = 10.0) -> dict:
     for day in itinerary.get("days", []):
         clock = 9 * 60
+        day_start: int | None = None
         prev = None
         for spot in day.get("spots", []):
             poi = pois.get(spot["poi_id"])
             if poi is None:
                 continue
+            open_min = to_min(poi.get("open", "09:00"))
+            close_min = to_min(poi.get("close", "17:00"))
+            duration = int(poi.get("duration_min", 90))
+            travel = 0
             if prev is not None:
                 dist = haversine_km(prev["lat"], prev["lon"], poi["lat"], poi["lon"])
-                clock += travel_minutes(dist)
-            clock = max(clock, to_min(poi.get("open", "09:00")))
-            clock += int(poi.get("duration_min", 90))
-            if clock > to_min(poi.get("close", "17:00")):
-                return {"ok": False, "error_type": "time_overrun", "detail": spot["poi_id"]}
+                travel = travel_minutes(dist)
+
+            raw_start = spot.get("start")
+            raw_end = spot.get("end")
+            if raw_start or raw_end:
+                start_min = _parse_hhmm(raw_start)
+                end_min = _parse_hhmm(raw_end)
+                if start_min is None or end_min is None or start_min >= end_min:
+                    return {
+                        "ok": False,
+                        "error_type": "invalid_time_slot",
+                        "detail": f"{spot['poi_id']} ({raw_start}-{raw_end})",
+                    }
+                if prev is not None and start_min < clock:
+                    return {
+                        "ok": False,
+                        "error_type": "time_overlap",
+                        "detail": f"{spot['poi_id']} ({raw_start} 早于上一点结束)",
+                    }
+                if prev is not None and start_min < clock + travel:
+                    return {
+                        "ok": False,
+                        "error_type": "insufficient_travel_time",
+                        "detail": f"{spot['poi_id']} 需交通约 {travel} 分钟",
+                    }
+                if start_min < open_min or end_min > close_min:
+                    return {
+                        "ok": False,
+                        "error_type": "outside_open_hours",
+                        "detail": f"{spot['poi_id']} ({raw_start}-{raw_end} 超出营业 {poi.get('open', '09:00')}-{poi.get('close', '17:00')})",
+                    }
+                if day_start is None:
+                    day_start = start_min
+                clock = end_min
+            else:
+                if prev is not None:
+                    clock += travel
+                clock = max(clock, open_min)
+                if day_start is None:
+                    day_start = 9 * 60
+                clock += duration
+                if clock > close_min:
+                    return {"ok": False, "error_type": "time_overrun", "detail": spot["poi_id"]}
             prev = poi
-        if clock - 9 * 60 > limit_h * 60:
+        if day_start is not None and clock - day_start > limit_h * 60:
             return {"ok": False, "error_type": "day_too_long", "detail": day.get("day")}
     return {"ok": True}
 

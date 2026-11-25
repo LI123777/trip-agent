@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 
@@ -17,6 +18,7 @@ from app.rag.vector_store import ChromaStore
 VECTOR_WEIGHT = 0.6
 LEXICAL_WEIGHT = 0.4
 logger = logging.getLogger(__name__)
+_TOKEN_CACHE: dict[tuple[str, int], set[str]] = {}
 
 
 def _tokenize(text: str) -> set[str]:
@@ -25,6 +27,16 @@ def _tokenize(text: str) -> set[str]:
     cjk = [char for char in lowered if "\u4e00" <= char <= "\u9fff"]
     tokens.update(cjk)
     tokens.update(cjk[index] + cjk[index + 1] for index in range(len(cjk) - 1))
+    return tokens
+
+
+def _chunk_tokens(chunk: dict) -> set[str]:
+    text = chunk["text"]
+    key = (str(chunk.get("id") or ""), len(text))
+    tokens = _TOKEN_CACHE.get(key)
+    if tokens is None:
+        tokens = _tokenize(text)
+        _TOKEN_CACHE[key] = tokens
     return tokens
 
 
@@ -37,7 +49,7 @@ def lexical_search(query: str, city: str | None = None, top_k: int = 8) -> list[
         metadata = chunk.get("metadata") or {}
         if city and metadata.get("city") != city:
             continue
-        chunk_tokens = _tokenize(chunk["text"])
+        chunk_tokens = _chunk_tokens(chunk)
         overlap = len(query_tokens & chunk_tokens)
         if overlap == 0:
             continue
@@ -61,7 +73,7 @@ async def vector_search(query: str, city: str | None = None, top_k: int = 8) -> 
     embedding = (await embed_texts([query]))[0]
     store = ChromaStore()
     where = {"city": city} if city else None
-    result = store.query(embedding=embedding, where=where, top_k=top_k)
+    result = await asyncio.to_thread(store.query, embedding=embedding, where=where, top_k=top_k)
     ids = (result.get("ids") or [[]])[0]
     documents = (result.get("documents") or [[]])[0]
     metadatas = (result.get("metadatas") or [[]])[0]
@@ -88,7 +100,7 @@ async def retrieve(query: str, city: str | None = None, top_k: int = 5) -> list[
     except Exception as exc:  # noqa: BLE001  向量不可用时降级
         logger.warning("vector search failed, fallback to lexical: %s", exc)
         vector_hits = []
-    lexical_hits = lexical_search(query=query, city=city, top_k=top_k * 2)
+    lexical_hits = await asyncio.to_thread(lexical_search, query=query, city=city, top_k=top_k * 2)
 
     merged: dict[str, dict] = {}
     for hit in vector_hits:

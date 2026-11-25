@@ -181,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchGuides } from '../api/guides'
 import { toApiError } from '../api/client'
@@ -454,6 +454,19 @@ async function revise() {
     revising.value = false
   }
 }
+
+watch(
+  () => props.id,
+  (nextId, prevId) => {
+    if (nextId && nextId !== prevId) {
+      adjustNote.value = ''
+      adjustError.value = ''
+      savedMessage.value = ''
+      adjustScope.value = '全部行程'
+      load()
+    }
+  },
+)
 
 onMounted(load)
 </script>

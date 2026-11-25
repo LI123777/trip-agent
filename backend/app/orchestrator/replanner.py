@@ -11,9 +11,14 @@ FIX_HINTS = {
     "city_consistency": "只能使用请求城市的 POI",
     "day_count_ok": "days 数量必须等于请求天数",
     "no_duplicate": "同一个景点不能重复出现",
-    "budget_ok": "门票总价超预算：换免费或更便宜的候选点，或减少景点",
+    "budget_ok": "总费用（门票+酒店+餐饮+交通）超预算：换免费或更便宜的候选点，或减少收费景点",
+    "budget_exceeded": "总费用（门票+酒店+餐饮+交通）超预算：换免费或更便宜的候选点，或减少收费景点",
     "interest_match": "优先选择与请求兴趣标签匹配的候选点",
-    "time_feasible": "当天时间不够：减少景点、换更近的点，或降低单个点游览时长",
+    "time_feasible": "当天时间不够：减少景点、换更近的点，或调整时间段",
+    "invalid_time_slot": "景点 start/end 必须是合法 HH:MM 且 start 早于 end",
+    "time_overlap": "同日景点时间重叠：确保后一个景点的 start 不早于前一个景点的 end",
+    "insufficient_travel_time": "同日相邻景点间交通时间不足：留足通勤时间或换更近的点位",
+    "outside_open_hours": "景点安排超出营业时间：调整 start/end 至景点 open-close 范围内",
     "schema_valid": "输出必须符合 schema：city + days + spots + poi_id/name/start/end",
     "invalid_json": "输出必须是合法 JSON，不能有解释文字",
     "pacing": "节奏太赶：每天减少 1 个景点",
@@ -123,18 +128,27 @@ def apply_rule_repair(
             changed = True
         day["spots"] = cleaned
 
-    # 3) 超预算：从最贵的点开始删
+    # 3) 超预算（全费用口径）：固定费用未超预算时，仅从最贵的收费点开始删
     budget = request.get("budget_cny")
-    while budget is not None and _total_ticket(working, poi_map) > budget:
-        spots = [spot for day in days for spot in day.get("spots") or []]
-        if not spots:
-            break
-        expensive = max(spots, key=lambda spot: float(poi_map.get(spot["poi_id"], {}).get("ticket_cny", 0)))
-        for day in days:
-            if expensive in (day.get("spots") or []):
-                day["spots"].remove(expensive)
-                changed = True
+    if budget is not None:
+        from app.utils.cost_model import fixed_cost
+
+        allowed_tickets = int(budget) - fixed_cost(request)
+        while allowed_tickets >= 0 and _total_ticket(working, poi_map) > allowed_tickets:
+            paid_spots = [
+                spot
+                for day in days
+                for spot in day.get("spots") or []
+                if float(poi_map.get(spot["poi_id"], {}).get("ticket_cny", 0)) > 0
+            ]
+            if not paid_spots:
                 break
+            expensive = max(paid_spots, key=lambda spot: float(poi_map.get(spot["poi_id"], {}).get("ticket_cny", 0)))
+            for day in days:
+                if expensive in (day.get("spots") or []):
+                    day["spots"].remove(expensive)
+                    changed = True
+                    break
 
     # 4) 兴趣不匹配：用未使用的候选替换
     if interests:
@@ -183,7 +197,18 @@ def apply_rule_repair(
     for _ in range(8):
         checks = run_hard_checks(working, request, poi_map)
         failing = {item.get("error_type") for item in checks if not item["ok"]}
-        if not ({"time_overrun", "day_too_long", "time_feasible"} & failing):
+        if not (
+            {
+                "time_overrun",
+                "day_too_long",
+                "time_feasible",
+                "invalid_time_slot",
+                "time_overlap",
+                "insufficient_travel_time",
+                "outside_open_hours",
+            }
+            & failing
+        ):
             break
         busiest = max(days, key=lambda day: len(day.get("spots") or []), default=None)
         if not busiest or not busiest.get("spots"):

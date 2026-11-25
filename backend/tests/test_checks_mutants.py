@@ -127,6 +127,27 @@ def mutate_time_overrun_2(it: dict) -> dict:
     return it
 
 
+def mutate_time_reverse_slot(it: dict) -> dict:
+    it["days"][0]["spots"][0]["start"] = "11:00"
+    it["days"][0]["spots"][0]["end"] = "10:00"
+    return it
+
+
+def mutate_time_overlap(it: dict) -> dict:
+    it["days"][0]["spots"][0]["start"] = "09:00"
+    it["days"][0]["spots"][0]["end"] = "12:00"
+    it["days"][0]["spots"][1]["start"] = "11:30"
+    it["days"][0]["spots"][1]["end"] = "13:00"
+    return it
+
+
+def mutate_time_outside_open_hours(it: dict) -> dict:
+    it["days"][0]["spots"][0]["start"] = "16:30"
+    it["days"][0]["spots"][0]["end"] = "18:00"
+    it["days"][0]["spots"] = [it["days"][0]["spots"][0]]
+    return it
+
+
 MUTANTS = [
     ("schema_valid", mutate_missing_city),
     ("schema_valid", mutate_missing_poi_id),
@@ -140,6 +161,9 @@ MUTANTS = [
     ("interest_match", mutate_interest),
     ("time_feasible", mutate_time_overrun),
     ("time_feasible", mutate_time_overrun_2),
+    ("time_feasible", mutate_time_reverse_slot),
+    ("time_feasible", mutate_time_overlap),
+    ("time_feasible", mutate_time_outside_open_hours),
 ]
 
 
@@ -160,3 +184,28 @@ def test_run_all_never_raises_on_broken_shapes() -> None:
     result = checks_of(broken)
     assert len(result) == 8
     assert result["schema_valid"]["ok"] is False
+
+
+def test_late_start_explicit_schedule_respects_day_span() -> None:
+    pois = {
+        **POIS,
+        "p_night": {
+            "id": "p_night", "name": "Night", "city": "北京", "lat": 39.92, "lon": 116.42,
+            "category": "night", "open": "17:00", "close": "22:00", "duration_min": 120,
+            "ticket_cny": 0, "tags": ["历史"],
+        },
+    }
+    late_itinerary = {
+        "city": "北京",
+        "days": [
+            {
+                "day": 1,
+                "spots": [
+                    {"poi_id": "p1", "name": "A", "start": "10:30", "end": "12:30"},
+                    {"poi_id": "p_night", "name": "Night", "start": "18:00", "end": "20:00"},
+                ],
+            }
+        ],
+    }
+    results = {item["check"]: item for item in run_all(late_itinerary, {**REQUEST, "interests": ["历史"]}, pois)}
+    assert results["time_feasible"]["ok"] is True, results["time_feasible"]

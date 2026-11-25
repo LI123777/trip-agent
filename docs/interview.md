@@ -82,7 +82,8 @@ G0 单次生成 0% → G0+ 注入候选 POI 81.7% → G1 工具层 90% → **G2 
    Docker Compose 负责一键起后端/前端/Redis；我没有把时间花在 UI 打磨上，而是优先把评测与负结果做扎实。
 
 2. **RAG 怎么评测？**
-   18 条检索评测：Top1 / MRR / 噪声率 / 延迟；城市过滤 + 引用证据（guide_search 返回 source）。
+   当前已完成离线单元测试（分块、城市过滤、通用回退、向量失败降级、SHA-256 确定性缓存键，见 `backend/tests/test_rag.py`）；
+   检索指标集（Top1 / MRR / Recall@k + 混合检索与 Rerank 消融，`backend/scripts/evaluate_rag.py`）与端到端 A/B 列入下一阶段评测补齐。
    Chroma 持久化用卷 + embedding manifest，换模型需重建索引。
 
 3. **Redis 挂了怎么办？**

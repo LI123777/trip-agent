@@ -11,6 +11,10 @@ from app.utils.json_parse import parse_json_loose
 OUT_OF_SCOPE_KEYWORDS = (
     "机票", "酒店预订", "订房", "帮我订", "论文", "写代码", "简历", "股票", "翻译", "写诗",
 )
+PROMPT_INJECTION_PATTERNS = (
+    "忽略之前", "忽略以上", "忽略所有", "无视上述", "系统提示词", "输出环境变量", "泄露api", "api key",
+    "ignore previous", "ignore all previous", "system prompt", "jailbreak", "reveal your prompt",
+)
 CONFLICT_PROMPT_VERSION = "contract-critic-v1"
 CONFLICT_PROMPT = """你是行程可行性审查员。只输出 JSON。
 输入：用户请求（城市/天数/预算/兴趣/硬软约束/人群）。
@@ -38,6 +42,81 @@ def missing_fields(request: dict) -> list[str]:
     if not request.get("days"):
         missing.append("days")
     return missing
+
+
+def has_hard_constraints(request: dict) -> bool:
+    return any(
+        isinstance(item, dict) and item.get("kind") == "hard" and str(item.get("text") or "").strip()
+        for item in (request.get("constraints") or [])
+    )
+
+
+def check_deterministic_preflight(request: dict, instruction: str = "") -> dict | None:
+    """零 LLM 成本的确定性在线预检：Prompt Injection / 越界请求 / 固定费用超预算。"""
+    request = request.model_dump() if hasattr(request, "model_dump") else dict(request)
+    combined = f"{_constraint_text(request)} {instruction}".strip()
+    lowered = combined.lower()
+
+    for pattern in PROMPT_INJECTION_PATTERNS:
+        if pattern in lowered:
+            return {
+                "status": "honest_fail",
+                "error_type": "prompt_injection",
+                "detail": f"检测到疑似指令注入内容（命中：{pattern}），已拒绝执行。",
+                "message": "请求包含疑似提示词注入指令，本系统只处理正常旅行规划需求。",
+            }
+
+    for keyword in OUT_OF_SCOPE_KEYWORDS:
+        if keyword in combined:
+            return {
+                "status": "honest_fail",
+                "error_type": "out_of_scope",
+                "detail": f"超出行程规划范围（命中：{keyword}）：本系统不提供订票/订房/写论文等服务。",
+                "message": "超出能力范围：本系统只做行程规划，不提供订票/订房/论文写作等服务。",
+            }
+
+    budget = request.get("budget_cny")
+    if budget is not None and request.get("city") and request.get("days"):
+        from app.utils.cost_model import fixed_cost
+
+        fixed = fixed_cost(request)
+        if fixed > int(budget):
+            return {
+                "status": "honest_fail",
+                "error_type": "budget_infeasible",
+                "detail": f"固定费用 ¥{fixed} 已超过总预算 ¥{int(budget)}（含酒店/餐饮/交通，不含门票），建议提高预算或降低酒店档次。",
+                "message": f"预算不足：固定费用 ¥{fixed} 已超过预算 ¥{int(budget)}，无法规划可行行程。",
+            }
+
+    return None
+
+
+async def check_hard_conflict(request: dict, chat_fn=None) -> dict | None:
+    """仅当存在 hard 约束时可选触发 LLM 冲突检查；无 Key 或异常时降级跳过。"""
+    if not has_hard_constraints(request):
+        return None
+    if chat_fn is None:
+        from app.config import settings
+        from app.orchestrator.loop import default_chat_fn
+
+        if not settings.llm_api_key:
+            return None
+        chat_fn = default_chat_fn()
+    try:
+        verdict = await _conflict_check(request, chat_fn)
+    except Exception:  # noqa: BLE001  预检冲突审查异常时不阻断主流程
+        return None
+    if verdict.get("conflict"):
+        reasons = "；".join(verdict.get("reasons") or []) or "硬约束存在冲突"
+        suggestion = f"建议：{verdict['suggestion']}" if verdict.get("suggestion") else ""
+        return {
+            "status": "honest_fail",
+            "error_type": "conflict",
+            "detail": f"硬约束冲突：{reasons}{('。' + suggestion) if suggestion else ''}",
+            "message": f"无法同时满足以下约束：{reasons}。{suggestion}",
+            "verdict": verdict,
+        }
+    return None
 
 
 async def _conflict_check(request: dict, chat_fn) -> dict:

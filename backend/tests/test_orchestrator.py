@@ -193,3 +193,45 @@ async def test_run_agent_injects_guide_hints() -> None:
     assert result["guide_hits"] == 1
     assert result["status"] == "success"
     assert "guide_hints" in captured["user"] or "攻略" in captured["system"]
+
+
+def test_rule_repair_uses_full_cost_budget_model() -> None:
+    from app.orchestrator.replanner import apply_rule_repair
+    from app.utils.cost_model import fixed_cost
+
+    poi_map = {poi["id"]: poi for poi in POIS}
+    # 固定费用约 105（1天经济型餐饮80+市内交通25）；设置预算 120，剩余门票预算仅 15
+    req = {**REQUEST, "budget_cny": fixed_cost(REQUEST) + 15}
+    itinerary = {
+        "city": "北京",
+        "days": [{"day": 1, "spots": [{"poi_id": "p1", "name": "A"}, {"poi_id": "p2", "name": "B"}]}],
+    }
+    repaired, changed = apply_rule_repair(
+        itinerary,
+        [{"check": "budget_ok", "error_type": "budget_exceeded"}],
+        req,
+        poi_map,
+        POIS,
+    )
+    assert changed is True
+    remaining_ids = [spot["poi_id"] for spot in repaired["days"][0]["spots"]]
+    assert remaining_ids == ["p2"]  # 删掉门票 60 的 p1，保留免费 p2
+
+
+def test_rule_repair_does_not_wipe_itinerary_when_fixed_cost_exceeds_budget() -> None:
+    from app.orchestrator.replanner import apply_rule_repair
+
+    poi_map = {poi["id"]: poi for poi in POIS}
+    req = {**REQUEST, "budget_cny": 10}  # 远低于固定费用
+    itinerary = {
+        "city": "北京",
+        "days": [{"day": 1, "spots": [{"poi_id": "p2", "name": "B"}]}],
+    }
+    repaired, _ = apply_rule_repair(
+        itinerary,
+        [{"check": "budget_ok", "error_type": "budget_exceeded"}],
+        req,
+        poi_map,
+        POIS,
+    )
+    assert len(repaired["days"][0]["spots"]) == 1

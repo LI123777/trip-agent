@@ -6,6 +6,7 @@ get_hotels，最后调用 submit_itinerary，由硬校验器返回 violations �
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -312,7 +313,7 @@ class AgentToolbox:
         if issues:
             return {"ok": False, "stage": "schema", "violations": issues}
 
-        checks = run_all(data, self.request, self.poi_map)
+        checks = await asyncio.to_thread(run_all, data, self.request, self.poi_map)
         self.last_itinerary = data
         self.last_checks = checks
         failed = [item for item in checks if not item.get("ok")]
@@ -459,12 +460,29 @@ async def run_tool_agent(
         # OpenAI 协议要求 assistant(tool_calls) 在 tool 结果之前
         messages.append({"role": "assistant", "content": response.get("content") or "", "tool_calls": tool_calls_payload})
 
-        for call_id, tool_name, parsed_args in parsed_calls:
-            tool_name = str(call.get("name") or "")
-            call_id = next(item["id"] for item in tool_calls_payload if item["function"]["name"] == tool_name)
+        async def _run_one(name: str, args: dict) -> tuple[dict, int]:
             started = time.time()
-            result = await toolbox.call(tool_name, parsed_args)
-            latency = int((time.time() - started) * 1000)
+            outcome = await toolbox.call(name, args)
+            return outcome, int((time.time() - started) * 1000)
+
+        results_by_idx: dict[int, tuple[dict, int]] = {}
+        readonly_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name != "submit_itinerary"]
+        submit_indices = [idx for idx, (_, name, _) in enumerate(parsed_calls) if name == "submit_itinerary"]
+
+        if readonly_indices:
+            readonly_outputs = await asyncio.gather(
+                *(_run_one(parsed_calls[idx][1], parsed_calls[idx][2]) for idx in readonly_indices)
+            )
+            for idx, outcome in zip(readonly_indices, readonly_outputs):
+                results_by_idx[idx] = outcome
+
+        for idx in submit_indices:
+            _, name, args = parsed_calls[idx]
+            results_by_idx[idx] = await _run_one(name, args)
+
+        submitted_success: dict | None = None
+        for idx, (call_id, tool_name, parsed_args) in enumerate(parsed_calls):
+            result, latency = results_by_idx[idx]
             if result.get("itinerary"):
                 best_itinerary = result["itinerary"]
                 best_checks = result.get("checks") or []
@@ -490,15 +508,18 @@ async def run_tool_agent(
                     "content": json.dumps(result, ensure_ascii=False)[:TOOL_RESULT_LIMIT],
                 }
             )
-            if tool_name == "submit_itinerary" and result.get("ok"):
-                return {
-                    "itinerary": result["itinerary"],
-                    "checks": result.get("checks") or [],
-                    "status": "success",
-                    "usage": usage,
-                    "trace": trace,
-                    "tool_calls": sum(1 for item in trace if item.get("node") == "tool"),
-                }
+            if tool_name == "submit_itinerary" and result.get("ok") and submitted_success is None:
+                submitted_success = result
+
+        if submitted_success is not None:
+            return {
+                "itinerary": submitted_success["itinerary"],
+                "checks": submitted_success.get("checks") or [],
+                "status": "success",
+                "usage": usage,
+                "trace": trace,
+                "tool_calls": sum(1 for item in trace if item.get("node") == "tool"),
+            }
 
     trace.append(_trace_step(max_steps + 1, "max_steps", tool="submit_itinerary", ok=False, error_type="max_steps",
                              detail={"message": "达到最大步数仍未提交有效行程"}))

@@ -97,3 +97,54 @@ def test_tool_agent_stops_at_max_steps() -> None:
     assert result["status"] == "error"
     assert result["itinerary"] is None
     assert any(step["node"] == "max_steps" for step in result["trace"])
+
+
+def test_tool_agent_parallel_tool_calls_preserve_ids_and_args() -> None:
+    pois, valid = _valid_itinerary()
+    seen_messages: list[list[dict]] = []
+
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [
+                {"id": "call_poi_1", "name": "search_pois", "arguments": json.dumps({"keyword": "故宫", "limit": 3})},
+                {"id": "call_poi_2", "name": "search_pois", "arguments": json.dumps({"keyword": "北海", "limit": 3})},
+                {"id": "call_hotels", "name": "get_hotels", "arguments": json.dumps({"level": "舒适型"})},
+            ],
+            "prompt_tokens": 20,
+            "completion_tokens": 15,
+            "latency_ms": 2,
+        },
+        {
+            "content": "",
+            "tool_calls": [{"id": "call_submit", "name": "submit_itinerary", "arguments": json.dumps({"itinerary": valid})}],
+            "prompt_tokens": 30,
+            "completion_tokens": 25,
+            "latency_ms": 2,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        seen_messages.append(json.loads(json.dumps(messages, ensure_ascii=False)))
+        return responses.pop(0)
+
+    result = asyncio.run(run_tool_agent(REQUEST, pois, chat_fn=fake_chat))
+    assert result["status"] == "success", result
+    assert len(seen_messages) == 2
+
+    # 第二轮请求必须带回三个独立且顺序正确的 tool observation
+    tool_msgs = [msg for msg in seen_messages[1] if msg.get("role") == "tool"]
+    assert [(msg["tool_call_id"], msg["name"]) for msg in tool_msgs] == [
+        ("call_poi_1", "search_pois"),
+        ("call_poi_2", "search_pois"),
+        ("call_hotels", "get_hotels"),
+    ]
+    poi_res_1 = json.loads(tool_msgs[0]["content"])
+    poi_res_2 = json.loads(tool_msgs[1]["content"])
+    hotel_res = json.loads(tool_msgs[2]["content"])
+    assert any("故宫" in item["name"] for item in poi_res_1["pois"])
+    assert any("北海" in item["name"] for item in poi_res_2["pois"])
+    assert hotel_res["ok"] is True and hotel_res["level"] == "舒适型"
+
+    tool_trace = [step for step in result["trace"] if step["node"] == "tool"]
+    assert [step["tool"] for step in tool_trace] == ["search_pois", "search_pois", "get_hotels", "submit_itinerary"]

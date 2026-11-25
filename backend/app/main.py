@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import time
+import uuid
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import eval as eval_routes
@@ -14,9 +16,11 @@ from app.api.routes import health, history, trip, vision, weather
 from app.api.routes import hotels as hotel_routes
 from app.api.routes import integrations as integration_routes
 from app.core.errors import install_error_handlers
-from app.core.logging import setup_logging
+from app.core.logging import get_logger, request_id_ctx, setup_logging
 from app.db.init_db import init_db
 from app.services.stats_service import cache_service
+
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
@@ -35,6 +39,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def attach_request_id(request: Request, call_next):
+    req_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+    token = request_id_ctx.set(req_id)
+    started = time.time()
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        logger.info(
+            "%s %s -> %s (%dms)",
+            request.method,
+            request.url.path,
+            response.status_code,
+            int((time.time() - started) * 1000),
+        )
+        return response
+    finally:
+        request_id_ctx.reset(token)
+
+
 install_error_handlers(app)
 
 
