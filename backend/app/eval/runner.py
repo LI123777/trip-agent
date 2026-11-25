@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -24,9 +25,11 @@ from pathlib import Path
 
 from app.checks.independent import strict_time_feasible
 from app.checks.itinerary import run_all as run_checks
+from app.checks.soft_constraints import evaluate_soft_constraints
 from app.config import FIXTURES_DIR, RESULTS_DIR, settings
 from app.llm.client import LLMClient
 from app.orchestrator.loop import run_agent as run_agent_loop
+from app.orchestrator.tool_agent import run_tool_agent
 from app.optimizer.cpsat_scheduler import schedule as cpsat_schedule
 from app.tools.poi_search import compact, load_city_pois, select_candidates
 from app.tools.travel_time import travel_matrix
@@ -43,10 +46,14 @@ CONFIG_PROMPT_VERSION = {
     "g0": "g0-v1",
     "g0plus": "g0plus-v1",
     "g1": "g1-v3",
-    "g2": "g2-v1",
-    "g2c": "g2c-v1",
-    "g3": "g3-cpsat-v1",
+    "g2": "g2-v2-rag",
+    "g2_norag": "g2-v2-norag",
+    "g2c": "g2c-v2",
+    "g3": "g3-cpsat-v2",
+    "agent": "agent-v1",
+    "hybrid": "hybrid-v1",
 }
+ALL_CONFIGS = ("g0", "g0plus", "g1", "g2", "g2_norag", "g2c", "g3", "agent", "hybrid")
 THINKING = "disabled"
 TEMPERATURE = 0.1
 MAX_CANDIDATES = 15
@@ -163,6 +170,59 @@ class _CachedChat:
         }
 
 
+class _CachedToolChat:
+    """给 agent / hybrid function calling 评测用的可缓存工具调用客户端（按 model/mode/messages/tools 分桶）。"""
+
+    def __init__(self, llm: LLMClient, cache_dir: Path, prompt_version: str, temperature: float = TEMPERATURE) -> None:
+        self.llm = llm
+        self.cache_dir = Path(cache_dir)
+        self.prompt_version = prompt_version
+        self.temperature = temperature
+        self.cache_hits = 0
+        self.total_calls = 0
+
+    async def __call__(self, messages: list[dict], tools: list[dict]) -> dict:
+        self.total_calls += 1
+        tool_names = [t.get("function", {}).get("name", "") for t in tools]
+        key = cache_key(
+            model=self.llm.model,
+            prompt_version=f"{self.prompt_version}:tools={','.join(tool_names)}",
+            messages=messages,
+            thinking=THINKING,
+        )
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            cached = json.loads(path.read_text(encoding="utf-8"))
+            self.cache_hits += 1
+            return {
+                "content": cached.get("content", ""),
+                "tool_calls": cached.get("tool_calls") or [],
+                "prompt_tokens": cached.get("prompt_tokens", 0),
+                "completion_tokens": cached.get("completion_tokens", 0),
+                "latency_ms": int(cached.get("latency_ms", 0)),
+                "cache_hit": True,
+            }
+        result = await self.llm.chat_tools(messages=messages, tools=tools, temperature=self.temperature)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(
+                {
+                    "content": result.get("content", ""),
+                    "tool_calls": result.get("tool_calls") or [],
+                    "prompt_tokens": result.get("prompt_tokens", 0),
+                    "completion_tokens": result.get("completion_tokens", 0),
+                    "latency_ms": result.get("latency_ms", 0),
+                    "model": self.llm.model,
+                    "prompt_version": self.prompt_version,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        return {**result, "cache_hit": False}
+
+
 def weather_summary(result) -> str:
     if not getattr(result, "ok", False):
         return "天气不可用（忽略）"
@@ -263,10 +323,12 @@ async def run_one(
     city = request.get("city")
     pois = pois_by_city.get(city, [])
 
-    if config in ("g2", "g2c"):
+    if config in ("g2", "g2c", "g2_norag"):
         return await _run_loop_one(llm, config, item, pois, cache_dir, semaphore)
     if config == "g3":
         return _run_g3_one(item, pois)
+    if config in ("agent", "hybrid"):
+        return await _run_tool_agent_one(llm, config, item, pois, cache_dir, semaphore)
 
     context: dict | None = None
     trace: TraceWriter | None = None
@@ -360,9 +422,11 @@ async def run_one(
         parse_ok = False
 
     checks: list[dict] = []
+    soft_eval: dict = {"applicable": 0, "satisfied": 0, "rate": None, "checks": []}
     if parse_ok and itinerary is not None:
         poi_map = {poi["id"]: poi for poi in pois}
         checks = run_checks(itinerary, request, poi_map)
+        soft_eval = evaluate_soft_constraints(itinerary, request, poi_map)
 
     violations = [item_ for item_ in checks if not item_["ok"]]
     input_price, output_price = prices_for(llm.model)
@@ -405,6 +469,7 @@ async def run_one(
         "parse_ok": parse_ok,
         "status": status,
         "checks": [{"check": c["check"], "ok": c["ok"], "error_type": c.get("error_type", "")} for c in checks],
+        "soft_eval": soft_eval,
         "violations": violations,
         "itinerary": itinerary,
         "raw": None if parse_ok else content[:2000],
@@ -428,6 +493,7 @@ def _run_g3_one(item: dict, pois: list[dict]) -> dict:
     result = cpsat_schedule(request, candidates, poi_map)
     itinerary = result["itinerary"]
     checks = run_checks(itinerary, request, poi_map) if itinerary else []
+    soft_eval = evaluate_soft_constraints(itinerary, request, poi_map) if itinerary else {"applicable": 0, "satisfied": 0, "rate": None, "checks": []}
     strict = strict_time_feasible(itinerary, poi_map) if itinerary else {"ok": False, "error_type": "no_itinerary"}
     all_ok = bool(checks) and all(check["ok"] for check in checks)
     return {
@@ -444,8 +510,9 @@ def _run_g3_one(item: dict, pois: list[dict]) -> dict:
         "completion_tokens": 0,
         "cost_cny": 0.0,
         "parse_ok": itinerary is not None,
-        "status": "success" if all_ok else "partial",
+        "status": "success" if all_ok else ("honest_fail" if itinerary is None else "partial"),
         "checks": [{"check": c["check"], "ok": c["ok"], "error_type": c.get("error_type", "")} for c in checks],
+        "soft_eval": soft_eval,
         "violations": [c for c in checks if not c["ok"]],
         "itinerary": itinerary,
         "raw": None,
@@ -454,8 +521,72 @@ def _run_g3_one(item: dict, pois: list[dict]) -> dict:
             "status": result["status"],
             "objective": result["objective"],
             "fallback": result["fallback"],
+            "diagnosis": result.get("diagnosis"),
         },
         "strict_time_ok": bool(strict.get("ok")),
+    }
+
+
+async def _run_tool_agent_one(
+    llm: LLMClient,
+    config: str,
+    item: dict,
+    pois: list[dict],
+    cache_dir: Path,
+    semaphore: asyncio.Semaphore,
+) -> dict:
+    """agent（纯 ReAct）与 hybrid（Agent + CP-SAT Tool）统一口径评测。"""
+    request = item["request"]
+    poi_map = {poi["id"]: poi for poi in pois}
+    prompt_version = CONFIG_PROMPT_VERSION[config]
+    cached_chat = _CachedToolChat(llm, cache_dir, prompt_version=prompt_version)
+    started = time.time()
+    async with semaphore:
+        result = await run_tool_agent(
+            request,
+            pois,
+            mode=config,
+            chat_fn=cached_chat,
+            mcp_servers={},
+        )
+    latency_ms = max(int((time.time() - started) * 1000), int((result.get("usage") or {}).get("latency_ms", 0)))
+    usage = result.get("usage") or {}
+    prompt_tokens = int(usage.get("prompt_tokens", 0))
+    completion_tokens = int(usage.get("completion_tokens", 0))
+    input_price, output_price = prices_for(llm.model)
+    cost = (prompt_tokens / 1_000_000) * input_price + (completion_tokens / 1_000_000) * output_price
+    itinerary = result.get("itinerary")
+    checks = result.get("checks") or (run_checks(itinerary, request, poi_map) if itinerary else [])
+    soft_eval = evaluate_soft_constraints(itinerary, request, poi_map) if itinerary else {"applicable": 0, "satisfied": 0, "rate": None, "checks": []}
+    trace = result.get("trace") or []
+    tool_steps = [step for step in trace if step.get("node") == "tool"]
+    tool_ok_count = sum(1 for step in tool_steps if step.get("ok"))
+    solver_calls = sum(1 for step in tool_steps if step.get("tool") == "optimize_schedule")
+    return {
+        "id": item["id"],
+        "split": item.get("split"),
+        "config": config,
+        "prompt_version": prompt_version,
+        "model": llm.model,
+        "thinking": THINKING,
+        "cache_key": "",
+        "cache_hit": bool(cached_chat.total_calls and cached_chat.cache_hits == cached_chat.total_calls),
+        "latency_ms": latency_ms,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "cost_cny": round(cost, 6),
+        "parse_ok": itinerary is not None,
+        "status": result.get("status", "error"),
+        "checks": [{"check": c["check"], "ok": c["ok"], "error_type": c.get("error_type", "")} for c in checks],
+        "soft_eval": soft_eval,
+        "violations": [c for c in checks if not c.get("ok")],
+        "itinerary": itinerary,
+        "raw": None,
+        "error": str(result.get("error") or ""),
+        "llm_calls": int(usage.get("calls", 0)),
+        "tool_calls": len(tool_steps),
+        "tool_ok_rate": round(tool_ok_count / len(tool_steps), 4) if tool_steps else 0.0,
+        "solver_calls": solver_calls,
     }
 
 
@@ -467,13 +598,16 @@ async def _run_loop_one(
     cache_dir: Path,
     semaphore: asyncio.Semaphore,
 ) -> dict:
-    """G2 / G2c：Agent 循环（planner -> check -> critic -> replan），带 trace 与缓存。"""
+    """G2 / G2_norag / G2c：Agent 循环（planner -> check -> critic -> replan），带 trace 与缓存。"""
     request = item["request"]
+    poi_map = {poi["id"]: poi for poi in pois}
     trace = TraceWriter(run_id=f"{config}-{item['id']}-{int(time.time() * 1000)}")
     chat = _CachedChat(llm, cache_dir)
+    loop_config = "g2" if config == "g2_norag" else config
+    use_rag = config != "g2_norag"
     started = time.time()
     async with semaphore:
-        result = await run_agent_loop(request, pois, config=config, chat_fn=chat, trace=trace)
+        result = await run_agent_loop(request, pois, config=loop_config, chat_fn=chat, trace=trace, use_rag=use_rag)
     latency_ms = max(int((time.time() - started) * 1000), int(result["usage"].get("latency_ms", 0)))
     usage = result["usage"]
     prompt_tokens = int(usage.get("prompt_tokens", 0))
@@ -481,6 +615,7 @@ async def _run_loop_one(
     input_price, output_price = prices_for(llm.model)
     cost = (prompt_tokens / 1_000_000) * input_price + (completion_tokens / 1_000_000) * output_price
     checks = result["checks"]
+    soft_eval = evaluate_soft_constraints(result["itinerary"], request, poi_map) if result["itinerary"] else {"applicable": 0, "satisfied": 0, "rate": None, "checks": []}
     return {
         "id": item["id"],
         "split": item.get("split"),
@@ -497,12 +632,14 @@ async def _run_loop_one(
         "parse_ok": result["itinerary"] is not None,
         "status": result["status"],
         "checks": [{"check": c["check"], "ok": c["ok"], "error_type": c.get("error_type", "")} for c in checks],
+        "soft_eval": soft_eval,
         "violations": result["hard_violations"],
         "soft_violations": result["soft_violations"],
         "itinerary": result["itinerary"],
         "raw": None,
         "error": "",
         "attempts": result["attempts"],
+        "llm_calls": int(usage.get("calls", 0)),
         "repeated": result["repeated"],
         "trace_path": str(trace.path),
         "guide_hits": result.get("guide_hits", 0),
@@ -517,10 +654,11 @@ async def run_config(
     concurrency: int,
     cache_dir: Path,
 ) -> list[dict]:
-    llm = LLMClient()
-    pois_by_city = {city: load_city_pois(city) for city in ("北京", "成都")}
+    llm = None if config == "g3" else LLMClient()
+    cities = sorted({item["request"].get("city") for item in items if item["request"].get("city")}) or ["北京", "成都"]
+    pois_by_city = {city: load_city_pois(city) for city in cities}
     semaphore = asyncio.Semaphore(concurrency)
-    tasks = [run_one(llm, config, item, pois_by_city, cache_dir, semaphore) for item in items]
+    tasks = [run_one(llm, config, item, pois_by_city, cache_dir, semaphore) for item in items]  # type: ignore[arg-type]
     results = []
     for future in asyncio.as_completed(tasks):
         row = await future
@@ -547,10 +685,23 @@ class EvalRunner:
         return rows
 
 
+def _current_git_sha() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(Path(__file__).resolve().parents[3]),
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 def write_manifest(path: Path, rows: list[dict], meta: dict) -> None:
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "git_sha": "no-git（工作区尚未初始化 git）",
+        "git_sha": _current_git_sha(),
+        "budget_scope": "full_cost",
         "model": settings.model_name,
         "thinking": THINKING,
         "temperature": TEMPERATURE,
@@ -586,20 +737,22 @@ async def main_async(args: argparse.Namespace) -> int:
 
     out_path = Path(args.out)
     out_path.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in all_rows) + "\n", encoding="utf-8")
-    write_manifest(RESULTS_DIR / "manifest_baseline.json", all_rows, {"split": args.split, "requests": str(requests_path)})
+    manifest_path = Path(args.manifest_out)
+    write_manifest(manifest_path, all_rows, {"split": args.split, "requests": str(requests_path)})
 
     from app.eval.report import summarize, write_summary
 
     summary = summarize(all_rows)
-    summary_path = RESULTS_DIR / "summary_baseline.md"
-    write_summary(summary, summary_path, meta={"model": settings.model_name, "thinking": THINKING})
+    summary_path = Path(args.summary_out)
+    write_summary(summary, summary_path, meta={"model": settings.model_name, "thinking": THINKING, "budget_scope": "full_cost"})
     print(f"\n结果写入: {out_path}")
     print(f"摘要写入: {summary_path}")
     for config, data in summary["configs"].items():
+        soft_str = f"{data['soft_rate']:.2f}" if data.get("soft_rate") is not None else "—"
         print(
             f"  {config}: success={data['success']}/{data['n']} "
             f"({data['success_rate']:.3f}, 95%CI {data['wilson_ci'][0]:.3f}~{data['wilson_ci'][1]:.3f}) "
-            f"| partial={data['partial']} | silent_fail={data['silent_fail']} | avg_cost=¥{data['avg_cost_cny']:.4f}"
+            f"| soft={soft_str} | partial={data['partial']} | avg_cost=¥{data['avg_cost_cny']:.4f}"
         )
     return 0
 
@@ -607,12 +760,14 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="app.eval.runner")
     parser.add_argument("--configs", nargs="+", default=["g0", "g0plus", "g1", "g2", "g2c", "g3"],
-                        choices=["g0", "g0plus", "g1", "g2", "g2c", "g3"])
+                        choices=list(ALL_CONFIGS))
     parser.add_argument("--split", default="all", choices=["all", "dev", "test"])
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--concurrency", type=int, default=6)
-    parser.add_argument("--requests", default=str(Path("backend/data/requests/eval_set.jsonl")))
+    parser.add_argument("--requests", default=str(Path("backend/data/requests/eval_set_fullcost.jsonl")))
     parser.add_argument("--out", default=str(RESULTS_DIR / "baseline.jsonl"))
+    parser.add_argument("--summary-out", default=str(RESULTS_DIR / "summary_baseline.md"))
+    parser.add_argument("--manifest-out", default=str(RESULTS_DIR / "manifest_baseline.json"))
     parser.add_argument("--cache-dir", default=str(FIXTURES_DIR))
     return asyncio.run(main_async(parser.parse_args()))
 

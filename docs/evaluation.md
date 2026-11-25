@@ -191,3 +191,30 @@ python scripts\run_d6.py
   写回 `data/poi/{adcode}.json` / `data/hotels/{adcode}.json` 后与本地城一致（矩阵回退 haversine）；
 - 覆盖自检 `city_coverage.py` 仍只跑本地 58 城：**58/58 通过**（结果见 `results/city_coverage.md`）；
 - 本地攻略严格限定在 58 城；其余城市 RAG 回退通用指南。
+
+## 第 3 周升级：RAG 消融、全费用统一口径与软约束/Judge 校准（2026-11-25）
+
+### 1) 全费用统一口径评测集与 `agent` / `hybrid` 支持
+- 新增 `backend/data/requests/eval_set_fullcost.jsonl`（60 条，与原 `eval_set.jsonl` 1:1 同分层，按预算档补齐 `hotel_level`：`500/天 → 经济型`、`900/天 → 舒适型`、`1800/天 → 豪华型`），解决原评测集默认舒适型导致低预算 3/4 天北京用例固定费用超标的问题。
+- `app.eval.runner` 扩展支持 `--configs g0 g0plus g1 g2 g2_norag g2c g3 agent hybrid` 与 `_CachedToolChat` 缓存分桶，且所有配置自动附带**软约束半结构化断言**（`app/checks/soft_constraints.py`：不早起/老人亲子节奏/雨天室内占比/每日点数/不爬山/预算优先）。
+- 离线实测 `g3` 全费用基线（`backend/results/summary_fullcost.md`）：
+  - **硬断言**：**60/60（100.0%，Wilson 95% CI [0.940, 1.000]）**，p50 7ms / p95 11ms，¥0；
+  - **软约束满足率**：**57/72（79.2%）** —— 量化暴露了纯求解器忽略“不早起/雨天备选”等软约束的缺口，直接支撑 `engine=hybrid`（Agent + CP-SAT）架构动机。
+
+### 2) RAG 36 条检索消融评测
+- 数据集：`backend/data/requests/rag_eval_set.jsonl`（36 条，覆盖 10 城小红书 / 6 城本地 POI / 通用回退 / 跨城无过滤）；
+- 评测脚本：`python backend/scripts/evaluate_rag.py`（离线对比 `legacy_lexical` vs `bm25`，配 Key 后加 `--all-online` 对比 `vector` / `hybrid_rrf` / `hybrid_rerank`），结果写入 `backend/results/rag_eval.md` 并由 `GET /eval/rag` 暴露。
+
+### 3) 独立裁判 Rubric Judge 与校准
+- 升级 `app/llm/prompts/judge.md` 为 `judge-v2-rubric`（1/3/5 分锚点 + 先证据后打分），支持独立 `JUDGE_MODEL` / `JUDGE_API_KEY` 配置；
+- `app/eval/stats.py` 新增 `spearman_rho` 与 `cohen_kappa`（支持线性加权），`backend/scripts/calibrate_judge.py` 支持与人工标注计算校准一致性。
+
+### 一键在线复现命令（需 `.env` 配 Key）
+```powershell
+# 1) 在线 RAG 全 5 组消融（含 bge-m3 向量 + bge-reranker-v2-m3 重排）
+python backend/scripts/evaluate_rag.py --all-online
+
+# 2) 全费用新口径 test 集四方消融（g3 vs g2 vs agent vs hybrid）+ RAG A/B（g2 vs g2_norag）
+cd backend
+python -m app.eval.runner --configs g3 g2 g2_norag agent hybrid --split test --concurrency 3 --requests data/requests/eval_set_fullcost.jsonl --out results/fullcost_test.jsonl --summary-out results/summary_fullcost_test.md --manifest-out results/manifest_fullcost_test.json
+```

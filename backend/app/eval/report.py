@@ -34,11 +34,20 @@ def _subset_metrics(rows: list[dict]) -> dict:
     low, high = wilson_ci(success, n) if n else (0.0, 0.0)
     latencies = [row["latency_ms"] for row in rows]
     costs = [row.get("cost_cny", 0.0) for row in rows]
+    soft_applicable = sum((row.get("soft_eval") or {}).get("applicable", 0) for row in rows)
+    soft_satisfied = sum((row.get("soft_eval") or {}).get("satisfied", 0) for row in rows)
+    llm_calls = [int(row.get("llm_calls", 0) or 0) for row in rows]
+    tool_calls = [int(row.get("tool_calls", 0) or 0) for row in rows]
+    tool_ok_rates = [float(row["tool_ok_rate"]) for row in rows if row.get("tool_calls", 0) > 0]
+    solver_calls = [int(row.get("solver_calls", 0) or 0) for row in rows]
     return {
         "n": n,
         "success": success,
         "success_rate": (success / n) if n else 0.0,
         "wilson_ci": [low, high],
+        "soft_applicable": soft_applicable,
+        "soft_satisfied": soft_satisfied,
+        "soft_rate": round(soft_satisfied / soft_applicable, 4) if soft_applicable else None,
         "partial": counts["partial"],
         "silent_fail": counts["silent_fail"],
         "error": counts["error"],
@@ -50,6 +59,10 @@ def _subset_metrics(rows: list[dict]) -> dict:
         "p95_latency_ms": _percentile(latencies, 0.95),
         "avg_prompt_tokens": (sum(row.get("prompt_tokens", 0) for row in rows) / n) if n else 0.0,
         "avg_completion_tokens": (sum(row.get("completion_tokens", 0) for row in rows) / n) if n else 0.0,
+        "avg_llm_calls": round(sum(llm_calls) / n, 2) if n else 0.0,
+        "avg_tool_calls": round(sum(tool_calls) / n, 2) if n else 0.0,
+        "tool_ok_rate": round(sum(tool_ok_rates) / len(tool_ok_rates), 4) if tool_ok_rates else None,
+        "avg_solver_calls": round(sum(solver_calls) / n, 2) if n else 0.0,
     }
 
 
@@ -92,19 +105,20 @@ def write_summary(summary: dict, out_path: str | Path, meta: dict | None = None)
     lines = [
         f"# 基线摘要（{' / '.join(sorted(configs))}）",
         "",
-        f"- 模型: {meta.get('model', '')}｜thinking: {meta.get('thinking', '')}",
-        "- 指标说明: strict success = 8 类断言全部通过；partial = 部分通过；silent_fail = 输出不是合法 JSON；error = 调用失败",
+        f"- 模型: {meta.get('model', '')}｜thinking: {meta.get('thinking', '')}｜预算口径: {meta.get('budget_scope', 'full_cost')}",
+        "- 指标说明: strict success = 8 类硬断言全过；soft_rate = 软约束半结构化满足率；partial = 部分通过；silent_fail = 非法 JSON",
         "",
         "## 主表",
         "",
-        "| 配置 | n | success | 成功率 | Wilson 95% CI | partial | silent_fail | parse_fail | 平均成本(¥) | p50(ms) | p95(ms) |",
+        "| 配置 | n | success | 硬成功率 | Wilson 95% CI | 软约束满足率 | 平均 LLM 步数 | 平均工具调用 | 平均成本(¥) | p50(ms) | p95(ms) |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for config, data in configs.items():
+        soft_str = f"{data['soft_satisfied']}/{data['soft_applicable']} ({data['soft_rate']:.2f})" if data.get("soft_rate") is not None else "—"
         lines.append(
             f"| {config} | {data['n']} | {data['success']} | {data['success_rate']:.3f} | "
-            f"[{data['wilson_ci'][0]:.3f}, {data['wilson_ci'][1]:.3f}] | {data['partial']} | "
-            f"{data['silent_fail']} | {data['parse_fail']} | {data['avg_cost_cny']:.4f} | "
+            f"[{data['wilson_ci'][0]:.3f}, {data['wilson_ci'][1]:.3f}] | {soft_str} | "
+            f"{data['avg_llm_calls']:.2f} | {data['avg_tool_calls']:.2f} | {data['avg_cost_cny']:.4f} | "
             f"{data['p50_latency_ms']} | {data['p95_latency_ms']} |"
         )
 

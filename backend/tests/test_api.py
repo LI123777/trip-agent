@@ -378,3 +378,11 @@ def test_stream_generate_and_multi_turn_revision_diff_lineage(monkeypatch) -> No
         assert detail["parent_trip_id"] == base_id
         assert detail["diff"]["time_changed_count"] >= 1
         assert len(detail["revisions"]) == 2
+
+
+def test_eval_rag_endpoint() -> None:
+    with TestClient(app) as client:
+        response = client.get("/eval/rag")
+        assert response.status_code == 200
+        payload = response.json()
+        assert "ok" in payload

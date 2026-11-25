@@ -31,17 +31,23 @@ python backend/scripts/ingest_guides.py
 - 向量库：Chroma PersistentClient，路径 `CHROMA_DIR`（默认 `backend/data/chroma`，已 gitignore）
 - 重建方式：`ingest_guides.py` 通过 Chroma API 删除 collection 再写入（比删目录稳，Windows 下目录可能被进程锁住）
 
-## 检索
+## 检索管线（Okapi BM25 + 向量 + RRF + Cross-Encoder Rerank）
 
-`app/rag/retriever.py`：
+`app/rag/retriever.py` + `app/rag/reranker.py`：
 
-1. **向量召回**：query embedding → Chroma `where={"city": ...}`（城市过滤）→ top-k*2
-2. **词法召回**：中文按字 + 二元组 token 重叠打分（BM25-lite），作为向量不可用时的降级
-3. **混合排序**：`score = 0.6 * vector_score + 0.4 * lexical_score`，按 chunk id 去重后取 top_k；
-   城市无专属结果时自动用「通用」指南再检索一次
-4. **缓存**：`GuideService` 走 Redis（`trip:guide:{city}:{hash}`，TTL 1h；Redis 不可用自动降级）
+1. **去噪声分块**（`app/rag/ingest.py`）：按 `## ` 小节切块时自动过滤纯标题/免责声明头块与纯链接 `## 参考来源` 尾块（溯源链接保留在 metadata），同时注入 `section` 小节名；
+2. **Okapi BM25 内存倒排索引**（`k1=1.5, b=0.75`）：保留中文单字/二元组与英文词词频，按语料 IDF 与文档长度归一化打分，按文件签名缓存；
+3. **向量召回**：query embedding (`bge-m3`) → Chroma `where={"city": ...}` 城市过滤 → top-2k（异步线程池，不阻塞事件循环）；
+4. **RRF 排名融合**（`k=60`）：用倒数排名融合消除余弦分与 BM25 分的量纲失配；
+5. **Cross-Encoder 精排**（`BAAI/bge-reranker-v2-m3`）：异步调用 `/rerank` 接口精排 Top-k，无 Key 或超时自动无感降级回 RRF；
+6. **通用回退与缓存**：城市无专属攻略自动回退「通用」指南；`GuideService` 使用确定性 SHA-256 缓存键。
 
-无 `EMBEDDING_API_KEY` 或无 Chroma 索引时，只走词法检索，API 不会 500。
+## 检索消融评测与忠实度校验
+
+- 评测集：`backend/data/requests/rag_eval_set.jsonl`（36 条：10 城小红书预约/路线/避坑 + 6 城本地 POI + 通用回退 + 跨城无过滤）；
+- 评测脚本：`python backend/scripts/evaluate_rag.py`（离线对比 `legacy_lexical` vs `bm25`，配 Key 后加 `--all-online` 对比 `vector` / `hybrid_rrf` / `hybrid_rerank`），输出 `Top-1 / Recall@3 / Recall@5 / MRR@5 / NDCG@5 / 噪声率 / P50-P95 延迟` 到 `backend/results/rag_eval.md` 与 `.json`；
+- 在线查询：`GET /eval/rag`；
+- 攻略忠实度校验：`app/rag/faithfulness.py::evaluate_guide_grounding` 检测攻略覆盖率及“周一闭馆 vs 周一排博物馆”等避坑冲突。
 
 ## 示例
 

@@ -49,6 +49,25 @@ class Settings:
     embedding_api_key: str = field(default_factory=lambda: os.getenv("EMBEDDING_API_KEY", ""))
     embedding_base_url: str = field(default_factory=lambda: os.getenv("EMBEDDING_BASE_URL", "https://api.siliconflow.cn/v1"))
     embedding_model: str = field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3"))
+    rerank_api_key: str = field(default_factory=lambda: os.getenv("RERANK_API_KEY") or os.getenv("EMBEDDING_API_KEY", ""))
+    rerank_base_url: str = field(
+        default_factory=lambda: os.getenv("RERANK_BASE_URL") or os.getenv("EMBEDDING_BASE_URL", "https://api.siliconflow.cn/v1")
+    )
+    rerank_model: str = field(default_factory=lambda: os.getenv("RERANK_MODEL", "BAAI/bge-reranker-v2-m3"))
+    rerank_enabled: bool = field(
+        default_factory=lambda: os.getenv("RERANK_ENABLED", "1").lower() not in ("0", "false", "no", "off")
+    )
+    judge_api_key: str = field(
+        default_factory=lambda: os.getenv("JUDGE_API_KEY") or os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")
+    )
+    judge_base_url: str = field(
+        default_factory=lambda: os.getenv("JUDGE_BASE_URL")
+        or os.getenv("LLM_BASE_URL")
+        or os.getenv("DEEPSEEK_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+    )
+    judge_model: str = field(
+        default_factory=lambda: os.getenv("JUDGE_MODEL") or os.getenv("LLM_MODEL") or os.getenv("MODEL_NAME", "glm-4-flash")
+    )
 
     redis_url: str = field(default_factory=lambda: os.getenv("REDIS_URL", "redis://localhost:6379/0"))
     database_url: str = field(

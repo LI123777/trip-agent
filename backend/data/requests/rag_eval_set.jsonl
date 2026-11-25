@@ -1,0 +1,36 @@
+{"id": "R01", "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗", "city": "北京", "category": "booking", "expected_city": "北京", "relevant_sections": ["预约与闭馆"], "relevant_keywords": ["故宫", "预约", "周一闭馆"]}
+{"id": "R02", "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路", "city": "北京", "category": "route", "expected_city": "北京", "relevant_sections": ["交通与路线"], "relevant_keywords": ["长城", "八达岭", "景山"]}
+{"id": "R03", "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游", "city": "北京", "category": "food_pitfall", "expected_city": "北京", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["烤鸭", "南锣鼓巷", "低价团"]}
+{"id": "R04", "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆", "city": "成都", "category": "booking", "expected_city": "成都", "relevant_sections": ["预约与时间"], "relevant_keywords": ["熊猫基地", "7:30", "周一闭馆"]}
+{"id": "R05", "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线", "city": "成都", "category": "route", "expected_city": "成都", "relevant_sections": ["交通与路线"], "relevant_keywords": ["城际铁路", "宽窄巷子", "都江堰"]}
+{"id": "R06", "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑", "city": "成都", "category": "food_pitfall", "expected_city": "成都", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["鸳鸯锅", "建设路", "鹤鸣茶社"]}
+{"id": "R07", "query": "西安兵马俑和陕西历史博物馆怎么抢票预约", "city": "西安", "category": "booking", "expected_city": "西安", "relevant_sections": ["预约与闭馆"], "relevant_keywords": ["兵马俑", "陕西历史博物馆", "预约"]}
+{"id": "R08", "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上", "city": "西安", "category": "route", "expected_city": "西安", "relevant_sections": ["交通与路线"], "relevant_keywords": ["纺织城", "永宁门", "洒金桥"]}
+{"id": "R09", "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订", "city": "西安", "category": "food_pitfall", "expected_city": "西安", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["肉夹馍", "华山", "长恨歌"]}
+{"id": "R10", "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行", "city": "杭州", "category": "route", "expected_city": "杭州", "relevant_sections": ["西湖怎么玩不累"], "relevant_keywords": ["断桥", "苏堤", "骑行"]}
+{"id": "R11", "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站", "city": "杭州", "category": "booking", "expected_city": "杭州", "relevant_sections": ["预约与交通"], "relevant_keywords": ["灵隐寺", "龙翔桥", "两道票"]}
+{"id": "R12", "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃", "city": "杭州", "category": "food_pitfall", "expected_city": "杭州", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["西湖醋鱼", "龙井村", "河坊街"]}
+{"id": "R13", "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天", "city": "上海", "category": "booking", "expected_city": "上海", "relevant_sections": ["预约与闭馆"], "relevant_keywords": ["天文馆", "外滩", "迪士尼"]}
+{"id": "R14", "query": "上海武康路安福路 citywalk 跨江地铁还是打车", "city": "上海", "category": "route", "expected_city": "上海", "relevant_sections": ["路线与交通"], "relevant_keywords": ["武康路", "安福路", "跨江"]}
+{"id": "R15", "query": "上海本帮菜口味和南京路步行街拉客拍照避坑", "city": "上海", "category": "food_pitfall", "expected_city": "上海", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["本帮菜", "南京路", "线上取号"]}
+{"id": "R16", "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗", "city": "厦门", "category": "booking", "expected_city": "厦门", "relevant_sections": ["鼓浪屿与预约"], "relevant_keywords": ["鼓浪屿", "船票", "厦门大学"]}
+{"id": "R17", "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃", "city": "厦门", "category": "route", "expected_city": "厦门", "relevant_sections": ["路线与交通"], "relevant_keywords": ["环岛路", "曾厝垵", "八市"]}
+{"id": "R18", "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑", "city": "厦门", "category": "food_pitfall", "expected_city": "厦门", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["沙茶面", "海鲜", "单价"]}
+{"id": "R19", "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车", "city": "大理", "category": "route", "expected_city": "大理", "relevant_sections": ["洱海与路线"], "relevant_keywords": ["洱海", "喜洲", "电动车"]}
+{"id": "R20", "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗", "city": "大理", "category": "booking", "expected_city": "大理", "relevant_sections": ["住宿与预约"], "relevant_keywords": ["龙龛码头", "苍山索道", "防晒"]}
+{"id": "R21", "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项", "city": "重庆", "category": "route", "expected_city": "重庆", "relevant_sections": ["路线与地形"], "relevant_keywords": ["洪崖洞", "长江索道", "爬坡"]}
+{"id": "R22", "query": "重庆火锅微辣和油碟收费 磁器口主街避坑", "city": "重庆", "category": "food_pitfall", "expected_city": "重庆", "relevant_sections": ["美食与避坑"], "relevant_keywords": ["油碟", "磁器口", "鸳鸯锅"]}
+{"id": "R23", "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线", "city": "长沙", "category": "booking", "expected_city": "长沙", "relevant_sections": ["预约与路线"], "relevant_keywords": ["橘子洲", "岳麓山", "岳麓书院"]}
+{"id": "R24", "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑", "city": "青岛", "category": "food_pitfall", "expected_city": "青岛", "relevant_sections": ["海边路线", "美食与避坑"], "relevant_keywords": ["栈桥", "八大关", "加工费"]}
+{"id": "R25", "query": "南京必去景点中山陵和南京博物院门票地址", "city": "南京", "category": "local_poi", "expected_city": "南京", "relevant_sections": ["必去景点"], "relevant_keywords": ["中山陵", "南京博物院"]}
+{"id": "R26", "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐", "city": "南京", "category": "local_poi", "expected_city": "南京", "relevant_sections": ["美食与夜景"], "relevant_keywords": ["鸭血粉丝汤", "鸡鸣汤包"]}
+{"id": "R27", "query": "苏州拙政园平江路和七里山塘景点门票", "city": "苏州", "category": "local_poi", "expected_city": "苏州", "relevant_sections": ["必去景点"], "relevant_keywords": ["拙政园", "平江路", "七里山塘"]}
+{"id": "R28", "query": "三亚大东海西岛和亚龙湾旅游区推荐", "city": "三亚", "category": "local_poi", "expected_city": "三亚", "relevant_sections": ["必去景点"], "relevant_keywords": ["大东海", "亚龙湾", "西岛"]}
+{"id": "R29", "query": "拉萨布达拉宫和大昭寺地址及门票", "city": "拉萨", "category": "local_poi", "expected_city": "拉萨", "relevant_sections": ["必去景点"], "relevant_keywords": ["布达拉宫", "大昭寺"]}
+{"id": "R30", "query": "武汉湖北省博物馆和东湖周边美术馆推荐", "city": "武汉", "category": "local_poi", "expected_city": "武汉", "relevant_sections": ["必去景点", "博物馆 / 艺术"], "relevant_keywords": ["湖北省博物馆", "万林艺术博物馆", "武汉美术馆"]}
+{"id": "R31", "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办", "city": "开封", "category": "general_fallback", "expected_city": "通用", "relevant_sections": ["天气与备选"], "relevant_keywords": ["雨天", "室内备选", "紫外线"]}
+{"id": "R32", "query": "带老人和孩子亲子出游每天安排几个景点比较轻松", "city": "绍兴", "category": "general_fallback", "expected_city": "通用", "relevant_sections": ["带老人 / 亲子"], "relevant_keywords": ["带老人", "亲子", "儿童座椅"]}
+{"id": "R33", "query": "自由行预算控制和住宿选在地铁站多远最省通勤", "city": "扬州", "category": "general_fallback", "expected_city": "通用", "relevant_sections": ["预算与节奏"], "relevant_keywords": ["预算", "地铁站", "500"]}
+{"id": "R34", "query": "兵马俑 陕历博 预约 纺织城", "city": null, "category": "cross_city", "expected_city": "西安", "relevant_sections": ["预约与闭馆", "交通与路线"], "relevant_keywords": ["兵马俑", "陕西历史博物馆", "纺织城"]}
+{"id": "R35", "query": "鼓浪屿 船票 黄牛 厦门大学 预约", "city": null, "category": "cross_city", "expected_city": "厦门", "relevant_sections": ["鼓浪屿与预约"], "relevant_keywords": ["鼓浪屿", "船票", "厦门大学"]}
+{"id": "R36", "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆", "city": null, "category": "cross_city", "expected_city": "拉萨", "relevant_sections": ["必去景点", "博物馆 / 艺术"], "relevant_keywords": ["布达拉宫", "大昭寺", "牦牛博物馆"]}

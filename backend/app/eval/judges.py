@@ -5,12 +5,96 @@
 from __future__ import annotations
 
 import json
+import time
 
+from openai import AsyncOpenAI
+
+from app.config import settings
+from app.eval.stats import cohen_kappa, spearman_rho
 from app.llm.client import load_prompt
 from app.utils.json_parse import parse_json_loose
 
-PROMPT_VERSION = "judge-v1"
+PROMPT_VERSION = "judge-v2-rubric"
 DIMENSIONS = ("interest_fit", "pacing", "realism", "clarity")
+
+
+def build_judge_chat_fn(model: str | None = None, temperature: float = 0.0):
+    """独立裁判客户端（优先读 JUDGE_* 环境变量，隔离生成模型与裁判模型降低 self-preference）。"""
+    api_key = settings.judge_api_key
+    if not api_key:
+        raise RuntimeError("JUDGE_API_KEY / LLM_API_KEY 未配置")
+    judge_model = model or settings.judge_model
+    client = AsyncOpenAI(api_key=api_key, base_url=settings.judge_base_url)
+
+    async def _chat(system: str, user: str, prompt_version: str) -> dict:
+        started = time.time()
+        payload = {
+            "model": judge_model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": temperature,
+            "response_format": {"type": "json_object"},
+        }
+        response = await client.chat.completions.create(**payload)
+        usage = response.usage
+        return {
+            "content": response.choices[0].message.content or "",
+            "prompt_tokens": getattr(usage, "prompt_tokens", 0) or 0,
+            "completion_tokens": getattr(usage, "completion_tokens", 0) or 0,
+            "latency_ms": int((time.time() - started) * 1000),
+            "cache_hit": False,
+            "judge_model": judge_model,
+        }
+
+    return _chat
+
+
+def calibrate_against_human(
+    judge_rows: list[dict],
+    human_rows: list[dict],
+    *,
+    pairwise_rows: list[dict] | None = None,
+) -> dict:
+    """计算 LLM Judge 与人工标注之间的校准指标（Spearman / 加权 Kappa / 一致率 / MAE / 换序一致率）。"""
+    judge_by_id = {str(row["id"]): int(row["overall"]) for row in judge_rows if row.get("overall") is not None}
+    human_by_id = {str(row["id"]): int(row["overall"]) for row in human_rows if row.get("overall") is not None}
+    common_ids = sorted(set(judge_by_id) & set(human_by_id))
+    if not common_ids:
+        return {
+            "n": 0,
+            "spearman_rho": 0.0,
+            "cohen_kappa_weighted": 0.0,
+            "cohen_kappa_exact": 0.0,
+            "exact_agreement": 0.0,
+            "within_one_agreement": 0.0,
+            "mae": 0.0,
+            "pairwise_consistency": None,
+        }
+
+    h_scores = [human_by_id[cid] for cid in common_ids]
+    j_scores = [judge_by_id[cid] for cid in common_ids]
+    n = len(common_ids)
+    exact = sum(1 for h, j in zip(h_scores, j_scores) if h == j) / n
+    within_one = sum(1 for h, j in zip(h_scores, j_scores) if abs(h - j) <= 1) / n
+    mae = sum(abs(h - j) for h, j in zip(h_scores, j_scores)) / n
+
+    pairwise_consistency = None
+    if pairwise_rows:
+        consistent = sum(1 for row in pairwise_rows if row.get("consistent"))
+        pairwise_consistency = round(consistent / len(pairwise_rows), 4)
+
+    return {
+        "n": n,
+        "spearman_rho": spearman_rho([float(x) for x in h_scores], [float(x) for x in j_scores]),
+        "cohen_kappa_weighted": cohen_kappa(h_scores, j_scores, weighted=True, labels=[1, 2, 3, 4, 5]),
+        "cohen_kappa_exact": cohen_kappa(h_scores, j_scores, weighted=False, labels=[1, 2, 3, 4, 5]),
+        "exact_agreement": round(exact, 4),
+        "within_one_agreement": round(within_one, 4),
+        "mae": round(mae, 4),
+        "pairwise_consistency": pairwise_consistency,
+    }
 
 
 def compact_itinerary(itinerary: dict, pois: dict) -> dict:

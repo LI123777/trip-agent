@@ -26,6 +26,7 @@ except Exception:  # noqa: BLE001
 CITIES = ["北京", "成都"]
 DAYS = [2, 3, 4]
 BUDGET_PER_DAY = {"low": 500, "mid": 900, "high": 1800}
+HOTEL_LEVEL_BY_TIER = {"low": "经济型", "mid": "舒适型", "high": "豪华型"}
 INTEREST_SETS = [
     ["历史"],
     ["自然"],
@@ -64,8 +65,12 @@ def build_request(city: str, days: int, budget_tier: str, interest_index: int, c
     }
 
 
-def build_eval_set() -> list[dict]:
-    """2 城 x 3 天数 x 10 条 = 60 条；每 3 条中取 1 条 test（共 20 条）。"""
+def build_eval_set(*, full_cost_aligned: bool = False) -> list[dict]:
+    """2 城 x 3 天数 x 10 条 = 60 条；每 3 条中取 1 条 test（共 20 条）。
+
+    full_cost_aligned=True 时按预算档显式补齐 hotel_level 与 travelers=1，
+    用于全费用口径（门票+酒店+餐饮+交通）下的公平统一评测。
+    """
     items: list[dict] = []
     counter = 0
     budget_tiers = ["low", "mid", "high"]
@@ -82,11 +87,15 @@ def build_eval_set() -> list[dict]:
                     constraint_index=offset // 2,
                     group_index=offset // 3,
                 )
+                if full_cost_aligned:
+                    request["hotel_level"] = HOTEL_LEVEL_BY_TIER[budget_tier]
+                    request["travelers"] = 1
                 split = "test" if counter % 3 == 2 else "dev"
                 items.append(
                     {
                         "id": f"E{counter:03d}",
                         "split": split,
+                        "budget_tier": budget_tier if full_cost_aligned else None,
                         "request": request,
                         "expected": {
                             "must_city": city,
@@ -96,6 +105,8 @@ def build_eval_set() -> list[dict]:
                         },
                     }
                 )
+                if not full_cost_aligned:
+                    items[-1].pop("budget_tier", None)
     return items
 
 
@@ -167,12 +178,17 @@ def build_contracts() -> list[dict]:
 
 def main() -> int:
     REQUESTS_DIR.mkdir(parents=True, exist_ok=True)
-    eval_set = build_eval_set()
+    eval_set = build_eval_set(full_cost_aligned=False)
+    eval_set_fullcost = build_eval_set(full_cost_aligned=True)
     contracts = build_contracts()
 
     eval_path = REQUESTS_DIR / "eval_set.jsonl"
+    eval_fullcost_path = REQUESTS_DIR / "eval_set_fullcost.jsonl"
     contracts_path = REQUESTS_DIR / "contracts.jsonl"
     eval_path.write_text("\n".join(json.dumps(item, ensure_ascii=False) for item in eval_set) + "\n", encoding="utf-8")
+    eval_fullcost_path.write_text(
+        "\n".join(json.dumps(item, ensure_ascii=False) for item in eval_set_fullcost) + "\n", encoding="utf-8"
+    )
     contracts_path.write_text("\n".join(json.dumps(item, ensure_ascii=False) for item in contracts) + "\n", encoding="utf-8")
 
     dev = sum(1 for item in eval_set if item["split"] == "dev")

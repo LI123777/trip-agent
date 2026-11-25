@@ -1,4 +1,4 @@
-"""RAG 检索与缓存服务单元测试（全离线，不调用外部 Embedding/Redis）。"""
+"""RAG 检索、RRF 融合、Rerank 降级、忠实度与缓存服务单元测试（全离线）。"""
 from __future__ import annotations
 
 import hashlib
@@ -6,23 +6,33 @@ from pathlib import Path
 
 import pytest
 
-from app.rag import ingest, retriever
+from app.rag import ingest, reranker, retriever
+from app.rag.faithfulness import evaluate_guide_grounding
 from app.services.guide_service import GuideService, guide_cache_key
 
 
-def test_chunk_markdown_splits_sections_and_attaches_metadata() -> None:
-    text = "## 故宫预约\n故宫需提前 7 天在小程序预约，周一闭馆。\n\n## 交通贴士\n建议地铁 1 号线天安门东站出站。"
-    chunks = ingest.chunk_markdown(
+def test_chunk_markdown_splits_sections_and_filters_boilerplate() -> None:
+    text = (
+        "# 北京 攻略摘要\n\n> 说明：免责声明\n\n"
+        "## 故宫预约\n故宫需提前 7 天在小程序预约，周一闭馆。\n\n"
+        "## 交通贴士\n建议地铁 1 号线天安门东站出站。\n\n"
+        "## 参考来源（小红书）\n- 某笔记：https://www.xiaohongshu.com/discovery/item/123"
+    )
+    cleaned = ingest.chunk_markdown(
         text,
         city="北京",
         source="xhs_北京.md",
         extra_metadata={"platform": "小红书"},
+        filter_boilerplate=True,
     )
-    assert len(chunks) == 2
-    assert chunks[0]["id"] == "北京:xhs_北京.md:0"
-    assert chunks[0]["metadata"]["city"] == "北京"
-    assert chunks[0]["metadata"]["platform"] == "小红书"
-    assert "周一闭馆" in chunks[0]["text"]
+    assert len(cleaned) == 2
+    assert cleaned[0]["id"] == "北京:xhs_北京.md:0"
+    assert cleaned[0]["metadata"]["section"] == "故宫预约"
+    assert cleaned[0]["metadata"]["platform"] == "小红书"
+    assert all("参考来源" not in c["text"] for c in cleaned)
+
+    raw = ingest.chunk_markdown(text, city="北京", source="xhs_北京.md", filter_boilerplate=False)
+    assert len(raw) == 4
 
 
 def test_load_guide_chunks_uses_cache_and_invalidates_on_change(tmp_path: Path) -> None:
@@ -32,20 +42,84 @@ def test_load_guide_chunks_uses_cache_and_invalidates_on_change(tmp_path: Path) 
 
     first = ingest.load_guide_chunks(tmp_path)
     second = ingest.load_guide_chunks(tmp_path)
-    assert first is second  # 命中进程内缓存
+    assert first is second
     assert len(first) == 1 and first[0]["metadata"]["city"] == "测试城"
 
-    # 文件内容变化后自动失效并重载
     guide_file.write_text("## 预约提示\n博物馆周一闭馆。\n\n## 美食建议\n老街夜市很好吃。", encoding="utf-8")
     third = ingest.load_guide_chunks(tmp_path)
     assert third is not first
     assert len(third) == 2
 
 
-def test_lexical_search_filters_by_city() -> None:
-    hits = retriever.lexical_search("故宫 预约", city="北京", top_k=5)
-    assert hits, "北京本地攻略应命中故宫相关片段"
+def test_bm25_idf_and_city_filter() -> None:
+    hits = retriever.bm25_search("故宫 预约 周一闭馆", city="北京", top_k=5)
+    assert hits
     assert all((hit["metadata"] or {}).get("city") == "北京" for hit in hits)
+    assert "预约" in hits[0]["text"]
+
+    # 无城市过滤时依靠高 IDF 词精准定位对应城市
+    cross = retriever.bm25_search("鼓浪屿 船票 厦门大学", city=None, top_k=3)
+    assert cross and (cross[0]["metadata"] or {}).get("city") == "厦门"
+
+
+def test_rrf_fuse_boosts_dual_recall() -> None:
+    vec = [
+        {"id": "c1", "text": "a", "metadata": {}, "score": 0.91},
+        {"id": "c2", "text": "b", "metadata": {}, "score": 0.85},
+    ]
+    bm25 = [
+        {"id": "c2", "text": "b", "metadata": {}, "score": 12.5},
+        {"id": "c3", "text": "c", "metadata": {}, "score": 9.0},
+    ]
+    fused = retriever.rrf_fuse([("vector", vec, 1.0), ("bm25", bm25, 1.0)], k=60)
+    assert fused[0]["id"] == "c2"
+    assert set(fused[0]["sources"]) == {"vector", "bm25"}
+
+
+@pytest.mark.asyncio
+async def test_reranker_reorders_and_degrades_gracefully(monkeypatch: pytest.MonkeyPatch) -> None:
+    hits = [
+        {"id": "c1", "text": "普通路线说明", "score": 0.03},
+        {"id": "c2", "text": "故宫提前7天实名预约且周一闭馆", "score": 0.02},
+    ]
+    monkeypatch.setenv("RERANK_ENABLED", "1")
+    monkeypatch.setenv("RERANK_API_KEY", "test-key")
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"results": [{"index": 1, "relevance_score": 0.96}, {"index": 0, "relevance_score": 0.12}]}
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, *args, **kwargs):
+            return FakeResp()
+
+    monkeypatch.setattr(reranker.httpx, "AsyncClient", FakeClient)
+    out = await reranker.rerank_hits("故宫预约", hits, top_k=2)
+    assert out[0]["id"] == "c2"
+    assert out[0]["reranked"] is True
+    assert out[0]["rerank_score"] == 0.96
+
+    # 模拟接口故障平滑降级
+    class BrokenClient(FakeClient):
+        async def post(self, *args, **kwargs):
+            raise RuntimeError("rerank timeout")
+
+    monkeypatch.setattr(reranker.httpx, "AsyncClient", BrokenClient)
+    fallback = await reranker.rerank_hits("故宫预约", hits, top_k=2)
+    assert fallback[0]["id"] == "c1"
+    assert fallback[0]["reranked"] is False
 
 
 @pytest.mark.asyncio
@@ -53,9 +127,10 @@ async def test_retrieve_falls_back_to_general_for_unknown_city(monkeypatch: pyte
     async def fail_vector(*args, **kwargs):
         raise RuntimeError("embedding unavailable")
 
+    monkeypatch.setenv("RERANK_ENABLED", "0")
     monkeypatch.setattr(retriever, "vector_search", fail_vector)
     hits = await retriever.retrieve("预约 避坑 天气", city="不存在的城市XYZ", top_k=3)
-    assert hits, "无专属攻略城市应回退到通用指南"
+    assert hits
     assert all((hit["metadata"] or {}).get("city") == "通用" for hit in hits)
 
 
@@ -64,10 +139,24 @@ async def test_retrieve_degrades_gracefully_when_vector_fails(monkeypatch: pytes
     async def fail_vector(*args, **kwargs):
         raise RuntimeError("chroma offline")
 
+    monkeypatch.setenv("RERANK_ENABLED", "0")
     monkeypatch.setattr(retriever, "vector_search", fail_vector)
     hits = await retriever.retrieve("故宫 预约", city="北京", top_k=3)
     assert hits
-    assert all("lexical" in hit["sources"] for hit in hits)
+    assert all("bm25" in hit["sources"] for hit in hits)
+
+
+def test_evaluate_guide_grounding_detects_monday_conflict() -> None:
+    itinerary = {
+        "city": "北京",
+        "days": [{"day": 1, "spots": [{"poi_id": "p1", "name": "故宫博物院", "category": "museum"}]}],
+    }
+    guides = [{"text": "多数博物馆周一闭馆，故宫需提前 7 天预约。", "metadata": {"city": "北京"}}]
+    # 2026-11-30 是周一
+    report = evaluate_guide_grounding(itinerary, guides, request={"city": "北京", "dates": "2026-11-30"})
+    assert report["matched_guides"] == 1
+    assert report["conflict_warnings"]
+    assert report["grounding_score"] < 0.8
 
 
 def test_guide_cache_key_is_deterministic_sha256() -> None:

@@ -21,6 +21,18 @@ class EvalService:
                 return payload
         return {"ok": False, "error": "summary 文件不存在；先运行评测：python -m app.eval.runner ..."}
 
+    async def rag_summary(self) -> dict:
+        md_path = RESULTS_DIR / "rag_eval.md"
+        json_path = RESULTS_DIR / "rag_eval.json"
+        if not md_path.exists() and not json_path.exists():
+            return {"ok": False, "error": "rag_eval 报告不存在；先运行 python backend/scripts/evaluate_rag.py"}
+        payload: dict = {"ok": True}
+        if md_path.exists():
+            payload["markdown"] = md_path.read_text(encoding="utf-8")
+        if json_path.exists():
+            payload["metrics"] = json.loads(json_path.read_text(encoding="utf-8"))
+        return payload
+
     async def list_runs(self) -> list[RunSummary]:
         with SessionLocal() as db:
             runs = db.query(Run).order_by(Run.id.desc()).limit(20).all()

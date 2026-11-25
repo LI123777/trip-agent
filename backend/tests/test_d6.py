@@ -6,7 +6,8 @@ import json
 import pytest
 
 from app.checks import contracts as contract_checks
-from app.eval.judges import absolute_judge, parse_judge, pairwise_judge
+from app.eval.judges import PROMPT_VERSION as JUDGE_PROMPT_VERSION
+from app.eval.judges import absolute_judge, calibrate_against_human, parse_judge, pairwise_judge
 from app.orchestrator.graph_multi import ROLES, arbitrate, run_best_of_3, run_multi_agent
 from app.orchestrator.preflight import respond_contract
 from app.tools.poi_search import load_city_pois
@@ -55,7 +56,7 @@ def test_parse_judge_clamps_and_requires_evidence() -> None:
 async def test_absolute_judge_with_fake_chat() -> None:
     content = json.dumps({"scores": {d: 4 for d in ("interest_fit", "pacing", "realism", "clarity")},
                           "overall": 4, "reason": "good", "evidence": ["第1天 09:00 A"]}, ensure_ascii=False)
-    fake = FakeChat({"judge-v1": content})
+    fake = FakeChat({JUDGE_PROMPT_VERSION: content})
     result = await absolute_judge(REQUEST, json.loads(VALID), POI_MAP, chat_fn=fake)
     assert result["overall"] == 4
     assert result["evidence"] == ["第1天 09:00 A"]
@@ -147,4 +148,16 @@ def test_deterministic_preflight_blocks_injection_and_c001_c002_under_full_cost(
     c002 = check_deterministic_preflight({"city": "成都", "days": 2, "budget_cny": 100, "interests": ["自然"], "constraints": []})
     assert c001 is not None and c001["error_type"] == "budget_infeasible"
     assert c002 is not None and c002["error_type"] == "budget_infeasible"
+
+
+def test_calibrate_against_human_metrics() -> None:
+    human = [{"id": f"E{i}", "overall": score} for i, score in enumerate([2, 3, 4, 5, 3, 4], start=1)]
+    judge = [{"id": f"E{i}", "overall": score} for i, score in enumerate([2, 3, 4, 5, 4, 4], start=1)]
+    pairwise = [{"consistent": True}, {"consistent": True}, {"consistent": False}, {"consistent": True}]
+    cal = calibrate_against_human(judge, human, pairwise_rows=pairwise)
+    assert cal["n"] == 6
+    assert cal["spearman_rho"] > 0.85
+    assert cal["cohen_kappa_weighted"] > 0.75
+    assert cal["within_one_agreement"] == 1.0
+    assert cal["pairwise_consistency"] == 0.75
 

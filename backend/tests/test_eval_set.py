@@ -40,3 +40,22 @@ def test_contracts_cover_four_kinds() -> None:
     assert kinds.count("conflict") == 4
     assert kinds.count("missing_param") == 2
     assert kinds.count("out_of_scope") == 2
+
+
+def test_rag_eval_set_integrity() -> None:
+    rag_path = REQUESTS_DIR / "rag_eval_set.jsonl"
+    items = _read_jsonl(rag_path)
+    assert len(items) == 36
+    assert len({item["id"] for item in items}) == 36
+    categories = {item["category"] for item in items}
+    assert {"booking", "route", "food_pitfall", "local_poi", "general_fallback", "cross_city"} <= categories
+
+
+def test_fullcost_eval_set_stratified_and_has_hotel_levels() -> None:
+    fullcost_path = REQUESTS_DIR / "eval_set_fullcost.jsonl"
+    items = _read_jsonl(fullcost_path)
+    assert len(items) == 60
+    assert sum(1 for item in items if item["split"] == "dev") == 40
+    assert sum(1 for item in items if item["split"] == "test") == 20
+    levels = {item["request"].get("hotel_level") for item in items}
+    assert levels == {"经济型", "舒适型", "豪华型"}
