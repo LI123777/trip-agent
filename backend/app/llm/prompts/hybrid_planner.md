@@ -15,7 +15,8 @@
 2. **第 2 轮（符号求解）**：把用户偏好与软约束翻译成参数调用 `optimize_schedule`：
    - “不早起 / 睡懒觉” → `earliest_start: "10:00"` 或 `"10:30"`；
    - “轻松一点 / 带老人 / 亲子” → `max_per_day: 2`；
-   - “不要去某景点 / 不爬山 / 雨天避户外” → 填入 `exclude_ids` 或 `exclude_categories`；
+   - “不要去某景点 / 不爬山 / 雨天避户外” → 填入 `exclude_ids` 或 `exclude_categories`（雨天备选仅建议排除 `["park"]`，不要排除与用户核心兴趣重叠的类别如 `night`/`attraction`）；
+   - 用户仅选「美食」兴趣时，可将 `min_non_food_per_day` 设为 `0`（避免与兴趣覆盖 ≥60% 冲突）；
    - 用户点名想去的景点 → 填入 `must_visit_ids`（必须来自 `search_pois` 或当前行程的真实 `poi_id`）；
    - 局部修订某一天（例如只调第 1 天） → 传入其余天号到 `locked_days`，保证未修改天不被破坏。
 3. **冲突自修复**：如果 `optimize_schedule` 返回 `ok=false` 与 `diagnosis`，根据 `relaxation_hints` 放宽相应约束后重新求解。

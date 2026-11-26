@@ -116,41 +116,65 @@ def build_selection_model(
     return model, x
 
 
+def _simulate_permutation(permutation: tuple[str, ...], pois: dict, start_min: int) -> tuple[list[dict], int, int, int] | None:
+    """按指定最早出发时间模拟单日排程，返回 (spots, travel_total, first_start, last_end) 或 None。"""
+    if not permutation:
+        return [], 0, start_min, start_min
+    clock = start_min
+    previous: dict | None = None
+    travel_total = 0
+    spots: list[dict] = []
+    first_start: int | None = None
+    for poi_id in permutation:
+        poi = pois[poi_id]
+        if previous is not None:
+            travel = _travel_minutes(previous, poi)
+            travel_total += travel
+            clock += travel
+        clock = max(clock, to_min(poi.get("open", "09:00")))
+        duration = int(poi.get("duration_min") or 90)
+        if clock + duration > to_min(poi.get("close", "17:00")):
+            return None
+        if first_start is None:
+            first_start = clock
+        spots.append(
+            {
+                "poi_id": poi_id,
+                "name": poi["name"],
+                "start": _to_hhmm(clock),
+                "end": _to_hhmm(clock + duration),
+            }
+        )
+        clock += duration
+        previous = poi
+    if first_start is None:
+        return None
+    return spots, travel_total, first_start, clock
+
+
 def order_day(poi_ids: list[str], pois: dict, start_min: int = START_MIN) -> dict | None:
-    """阶段 2：每天 <=4 个点全排列，选可行且交通最短的顺序。"""
+    """阶段 2：每天 <=4 个点全排列，选可行且交通最短的顺序。
+
+    当同一天混排白天点与晚开夜景 POI 导致 `last_end - first_start > DAY_LIMIT_MIN` 时，
+    自动尝试顺延首点出发时间（不早于 start_min），以同时满足营业时间窗与 <=10h 日跨度约束。
+    """
     best: dict | None = None
     best_travel = math.inf
     for permutation in itertools.permutations(poi_ids):
-        clock = start_min
-        previous: dict | None = None
-        travel_total = 0
-        spots: list[dict] = []
-        feasible = True
-        for poi_id in permutation:
-            poi = pois[poi_id]
-            if previous is not None:
-                travel = _travel_minutes(previous, poi)
-                travel_total += travel
-                clock += travel
-            clock = max(clock, to_min(poi.get("open", "09:00")))
-            duration = int(poi.get("duration_min") or 90)
-            if clock + duration > to_min(poi.get("close", "17:00")):
-                feasible = False
-                break
-            spots.append(
-                {
-                    "poi_id": poi_id,
-                    "name": poi["name"],
-                    "start": _to_hhmm(clock),
-                    "end": _to_hhmm(clock + duration),
-                }
-            )
-            clock += duration
-            previous = poi
-        if not feasible:
+        sim = _simulate_permutation(permutation, pois, start_min)
+        if sim is None:
             continue
-        if clock - start_min > DAY_LIMIT_MIN:
-            continue
+        spots, travel_total, first_start, last_end = sim
+        if last_end - first_start > DAY_LIMIT_MIN:
+            shifted_start = max(start_min, last_end - DAY_LIMIT_MIN)
+            if shifted_start <= first_start:
+                continue
+            shifted = _simulate_permutation(permutation, pois, shifted_start)
+            if shifted is None:
+                continue
+            spots, travel_total, first_start, last_end = shifted
+            if last_end - first_start > DAY_LIMIT_MIN:
+                continue
         if travel_total < best_travel:
             best_travel = travel_total
             best = {"spots": spots, "travel_min": travel_total}
@@ -220,8 +244,29 @@ def _diagnose_infeasibility(
     pois: dict,
     earliest_start_min: int,
     min_non_food_per_day: int,
+    interests: set[str] | None = None,
+    exclude_categories: set[str] | None = None,
 ) -> dict:
     """结构化不可行诊断：定位冲突原因并给出可执行的松弛建议，供 Agent 自主修复或诚实解释。"""
+    req_interests = set(interests or set())
+    excluded_cats = set(exclude_categories or set())
+    if req_interests and excluded_cats:
+        conflicting = sorted(
+            cat
+            for interest in req_interests
+            for cat in (INTEREST_CATEGORIES.get(interest) or set())
+            if cat in excluded_cats
+        )
+        matched_left = sum(1 for poi in candidates if req_interests & set(poi.get("tags") or []))
+        if conflicting and matched_left < free_days_count * min_per_day:
+            return {
+                "reason_code": "exclude_conflicts_with_interest",
+                "message": f"exclude_categories 包含与核心兴趣 {sorted(req_interests)} 重叠的类别 {conflicting}，剩余匹配候选仅 {matched_left} 个",
+                "relaxation_hints": [
+                    f"从 exclude_categories 中移除 {conflicting}（雨天备选仅建议排除 park）",
+                    "放宽 exclude_ids 或扩大候选池",
+                ],
+            }
     if budget is not None and effective_fixed > int(budget):
         return {
             "reason_code": "fixed_cost_exceeds_budget",
@@ -374,6 +419,8 @@ def schedule(
             pois=pois,
             earliest_start_min=earliest_start_min,
             min_non_food_per_day=min_non_food_per_day,
+            interests=set(request.get("interests") or []),
+            exclude_categories=exclude_categories,
         )
         return {
             "status": "infeasible",
@@ -395,11 +442,16 @@ def schedule(
     interests = list(request.get("interests") or [])
     itinerary = None
     objective = 0
+    gradual_non_food = max(0, min_non_food_per_day - 1)
     attempt_configs = [
         (max_per_day_opt, True, min_non_food_per_day),
         (min_per_day, True, min(min_non_food_per_day, min_per_day)),
+        (max_per_day_opt, True, gradual_non_food),
+        (min_per_day, True, min(gradual_non_food, min_per_day)),
+        (max_per_day_opt, True, 0),
+        (min_per_day, True, 0),
         (max_per_day_opt, False, min_non_food_per_day),
-        (min_per_day, False, min(min_non_food_per_day, min_per_day)),
+        (min_per_day, False, 0),
     ]
     # 去重避免重复求解
     unique_attempts: list[tuple[int, bool, int]] = []

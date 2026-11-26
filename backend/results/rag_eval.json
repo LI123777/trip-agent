@@ -1,6 +1,14 @@
 {
-  "generated_at": "2026-11-25T09:22:27.669376+00:00",
+  "generated_at": "2026-11-26T11:41:02.276617+00:00",
   "dataset": "D:\\agent_program\\trip-agent\\backend\\data\\requests\\rag_eval_set.jsonl",
+  "rerank_cache_stats": {
+    "hits": 36,
+    "misses": 36,
+    "mem_hits": 36,
+    "redis_hits": 0,
+    "total": 72,
+    "hit_rate": 0.5
+  },
   "modes": [
     {
       "mode": "legacy_lexical",
@@ -11,50 +19,59 @@
       "mrr_at_5": 1.0,
       "ndcg_at_5": 1.0,
       "noise_rate": 0.3444,
-      "p50_latency_ms": 1.97,
-      "p95_latency_ms": 16.37,
+      "cross_city_pollution": 0.0444,
+      "boilerplate_rate": 0.3,
+      "rerank_cache_hit_rate": 0.0,
+      "p50_latency_ms": 1.96,
+      "p95_latency_ms": 10.9,
       "by_category": {
         "booking": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.4125
+          "noise_rate": 0.4125,
+          "cross_city_pollution": 0.0
         },
         "cross_city": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.5333
+          "noise_rate": 0.5333,
+          "cross_city_pollution": 0.5333
         },
         "food_pitfall": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.4125
+          "noise_rate": 0.4125,
+          "cross_city_pollution": 0.0
         },
         "general_fallback": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0667
+          "noise_rate": 0.0667,
+          "cross_city_pollution": 0.0
         },
         "local_poi": {
           "n": 6,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.1333
+          "noise_rate": 0.1333,
+          "cross_city_pollution": 0.0
         },
         "route": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.4
+          "noise_rate": 0.4,
+          "cross_city_pollution": 0.0
         }
       }
     },
@@ -67,50 +84,59 @@
       "mrr_at_5": 1.0,
       "ndcg_at_5": 1.0,
       "noise_rate": 0.0444,
-      "p50_latency_ms": 2.33,
-      "p95_latency_ms": 3.99,
+      "cross_city_pollution": 0.0444,
+      "boilerplate_rate": 0.0,
+      "rerank_cache_hit_rate": 0.0,
+      "p50_latency_ms": 1.82,
+      "p95_latency_ms": 4.25,
       "by_category": {
         "booking": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "cross_city": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.5333
+          "noise_rate": 0.5333,
+          "cross_city_pollution": 0.5333
         },
         "food_pitfall": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "general_fallback": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "local_poi": {
           "n": 6,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "route": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         }
       }
     },
@@ -123,50 +149,59 @@
       "mrr_at_5": 1.0,
       "ndcg_at_5": 1.0,
       "noise_rate": 0.05,
-      "p50_latency_ms": 234.38,
-      "p95_latency_ms": 517.13,
+      "cross_city_pollution": 0.05,
+      "boilerplate_rate": 0.0,
+      "rerank_cache_hit_rate": 0.0,
+      "p50_latency_ms": 266.04,
+      "p95_latency_ms": 686.03,
       "by_category": {
         "booking": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "cross_city": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.6
+          "noise_rate": 0.6,
+          "cross_city_pollution": 0.6
         },
         "food_pitfall": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "general_fallback": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "local_poi": {
           "n": 6,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "route": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         }
       }
     },
@@ -179,50 +214,59 @@
       "mrr_at_5": 1.0,
       "ndcg_at_5": 1.0,
       "noise_rate": 0.0444,
-      "p50_latency_ms": 220.44,
-      "p95_latency_ms": 428.35,
+      "cross_city_pollution": 0.0444,
+      "boilerplate_rate": 0.0,
+      "rerank_cache_hit_rate": 0.0,
+      "p50_latency_ms": 245.7,
+      "p95_latency_ms": 441.29,
       "by_category": {
         "booking": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "cross_city": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.5333
+          "noise_rate": 0.5333,
+          "cross_city_pollution": 0.5333
         },
         "food_pitfall": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "general_fallback": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "local_poi": {
           "n": 6,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "route": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         }
       }
     },
@@ -235,50 +279,124 @@
       "mrr_at_5": 1.0,
       "ndcg_at_5": 1.0,
       "noise_rate": 0.0444,
-      "p50_latency_ms": 407.92,
-      "p95_latency_ms": 617.42,
+      "cross_city_pollution": 0.0444,
+      "boilerplate_rate": 0.0,
+      "rerank_cache_hit_rate": 0.0,
+      "p50_latency_ms": 458.59,
+      "p95_latency_ms": 588.64,
       "by_category": {
         "booking": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "cross_city": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.5333
+          "noise_rate": 0.5333,
+          "cross_city_pollution": 0.5333
         },
         "food_pitfall": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "general_fallback": {
           "n": 3,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "local_poi": {
           "n": 6,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         },
         "route": {
           "n": 8,
           "top1": 1.0,
           "recall_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "noise_rate": 0.0
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
+        }
+      }
+    },
+    {
+      "mode": "hybrid_rerank_cached",
+      "n": 36,
+      "top1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "noise_rate": 0.0444,
+      "cross_city_pollution": 0.0444,
+      "boilerplate_rate": 0.0,
+      "rerank_cache_hit_rate": 1.0,
+      "p50_latency_ms": 225.88,
+      "p95_latency_ms": 374.89,
+      "by_category": {
+        "booking": {
+          "n": 8,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
+        },
+        "cross_city": {
+          "n": 3,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.5333,
+          "cross_city_pollution": 0.5333
+        },
+        "food_pitfall": {
+          "n": 8,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
+        },
+        "general_fallback": {
+          "n": 3,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
+        },
+        "local_poi": {
+          "n": 6,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
+        },
+        "route": {
+          "n": 8,
+          "top1": 1.0,
+          "recall_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "noise_rate": 0.0,
+          "cross_city_pollution": 0.0
         }
       }
     }
@@ -291,7 +409,7 @@
         "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 27.24,
+        "latency_ms": 10.52,
         "top1_id": "北京:xhs_北京.md:1",
         "top1_section": "预约与闭馆（最容易踩坑）",
         "top1": 1.0,
@@ -300,6 +418,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -308,7 +429,7 @@
         "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 2.97,
+        "latency_ms": 2.69,
         "top1_id": "北京:xhs_北京.md:2",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -317,6 +438,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -325,7 +449,7 @@
         "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 1.75,
+        "latency_ms": 1.69,
         "top1_id": "北京:xhs_北京.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -334,6 +458,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -342,7 +469,7 @@
         "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 1.84,
+        "latency_ms": 1.47,
         "top1_id": "成都:xhs_成都.md:1",
         "top1_section": "预约与时间",
         "top1": 1.0,
@@ -351,6 +478,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -359,7 +489,7 @@
         "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 1.69,
+        "latency_ms": 2.04,
         "top1_id": "成都:xhs_成都.md:2",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -368,6 +498,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -376,7 +509,7 @@
         "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 1.68,
+        "latency_ms": 1.88,
         "top1_id": "成都:xhs_成都.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -385,6 +518,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -393,7 +529,7 @@
         "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 1.63,
+        "latency_ms": 1.91,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -402,6 +538,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -410,7 +549,7 @@
         "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 1.8,
+        "latency_ms": 1.9,
         "top1_id": "西安:xhs_西安.md:2",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -419,6 +558,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -427,7 +569,7 @@
         "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 1.64,
+        "latency_ms": 2.74,
         "top1_id": "西安:xhs_西安.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -436,6 +578,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -444,7 +589,7 @@
         "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 1.65,
+        "latency_ms": 2.03,
         "top1_id": "杭州:xhs_杭州.md:1",
         "top1_section": "西湖怎么玩不累",
         "top1": 1.0,
@@ -453,6 +598,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -461,7 +609,7 @@
         "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 1.59,
+        "latency_ms": 1.6,
         "top1_id": "杭州:xhs_杭州.md:2",
         "top1_section": "预约与交通",
         "top1": 1.0,
@@ -470,6 +618,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -478,7 +629,7 @@
         "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 1.8,
+        "latency_ms": 1.74,
         "top1_id": "杭州:xhs_杭州.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -487,6 +638,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -495,7 +649,7 @@
         "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 1.84,
+        "latency_ms": 1.81,
         "top1_id": "上海:xhs_上海.md:1",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -504,6 +658,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -512,7 +669,7 @@
         "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 2.05,
+        "latency_ms": 1.53,
         "top1_id": "上海:xhs_上海.md:2",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -521,6 +678,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -529,7 +689,7 @@
         "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 1.69,
+        "latency_ms": 1.33,
         "top1_id": "上海:xhs_上海.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -538,6 +698,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -546,7 +709,7 @@
         "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 1.46,
+        "latency_ms": 1.67,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -555,6 +718,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.5,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.5,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -563,7 +729,7 @@
         "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 2.61,
+        "latency_ms": 2.31,
         "top1_id": "厦门:xhs_厦门.md:2",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -572,6 +738,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -580,7 +749,7 @@
         "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 2.11,
+        "latency_ms": 2.72,
         "top1_id": "厦门:xhs_厦门.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -589,6 +758,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -606,6 +778,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -614,7 +789,7 @@
         "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 3.29,
+        "latency_ms": 1.96,
         "top1_id": "大理:xhs_大理.md:2",
         "top1_section": "住宿与预约",
         "top1": 1.0,
@@ -623,6 +798,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -631,7 +809,7 @@
         "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 2.73,
+        "latency_ms": 1.57,
         "top1_id": "重庆:xhs_重庆.md:1",
         "top1_section": "路线与地形",
         "top1": 1.0,
@@ -640,6 +818,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -648,7 +829,7 @@
         "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 2.28,
+        "latency_ms": 1.38,
         "top1_id": "重庆:xhs_重庆.md:3",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -657,6 +838,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.5,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.5,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -665,7 +849,7 @@
         "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
         "city": "长沙",
         "expected_city": "长沙",
-        "latency_ms": 2.05,
+        "latency_ms": 1.96,
         "top1_id": "长沙:xhs_长沙.md:1",
         "top1_section": "预约与路线",
         "top1": 1.0,
@@ -674,6 +858,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -682,7 +869,7 @@
         "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
         "city": "青岛",
         "expected_city": "青岛",
-        "latency_ms": 1.65,
+        "latency_ms": 1.97,
         "top1_id": "青岛:xhs_青岛.md:1",
         "top1_section": "海边路线",
         "top1": 1.0,
@@ -691,6 +878,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.4,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -699,7 +889,7 @@
         "query": "南京必去景点中山陵和南京博物院门票地址",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 1.48,
+        "latency_ms": 1.56,
         "top1_id": "南京:local_南京.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -708,6 +898,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.2,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.2,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -716,7 +909,7 @@
         "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 2.15,
+        "latency_ms": 1.29,
         "top1_id": "南京:local_南京.md:4",
         "top1_section": "美食与夜景",
         "top1": 1.0,
@@ -725,6 +918,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.2,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.2,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -733,7 +929,7 @@
         "query": "苏州拙政园平江路和七里山塘景点门票",
         "city": "苏州",
         "expected_city": "苏州",
-        "latency_ms": 1.87,
+        "latency_ms": 2.08,
         "top1_id": "苏州:local_苏州.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -742,6 +938,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -750,7 +949,7 @@
         "query": "三亚大东海西岛和亚龙湾旅游区推荐",
         "city": "三亚",
         "expected_city": "三亚",
-        "latency_ms": 2.2,
+        "latency_ms": 2.04,
         "top1_id": "三亚:local_三亚.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -759,6 +958,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.2,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.2,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -767,7 +969,7 @@
         "query": "拉萨布达拉宫和大昭寺地址及门票",
         "city": "拉萨",
         "expected_city": "拉萨",
-        "latency_ms": 1.97,
+        "latency_ms": 1.46,
         "top1_id": "拉萨:local_拉萨.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -776,6 +978,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.2,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.2,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -784,7 +989,7 @@
         "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
         "city": "武汉",
         "expected_city": "武汉",
-        "latency_ms": 1.65,
+        "latency_ms": 1.33,
         "top1_id": "武汉:local_武汉.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -793,6 +998,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -801,7 +1009,7 @@
         "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
         "city": "开封",
         "expected_city": "通用",
-        "latency_ms": 3.54,
+        "latency_ms": 3.28,
         "top1_id": "通用:general.md:2",
         "top1_section": "天气与备选",
         "top1": 1.0,
@@ -810,6 +1018,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -818,7 +1029,7 @@
         "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
         "city": "绍兴",
         "expected_city": "通用",
-        "latency_ms": 4.28,
+        "latency_ms": 2.67,
         "top1_id": "通用:general.md:3",
         "top1_section": "带老人 / 亲子",
         "top1": 1.0,
@@ -827,6 +1038,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -835,7 +1049,7 @@
         "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
         "city": "扬州",
         "expected_city": "通用",
-        "latency_ms": 3.58,
+        "latency_ms": 3.12,
         "top1_id": "通用:general.md:4",
         "top1_section": "预算与节奏",
         "top1": 1.0,
@@ -844,6 +1058,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.2,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.2,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -852,7 +1069,7 @@
         "query": "兵马俑 陕历博 预约 纺织城",
         "city": null,
         "expected_city": "西安",
-        "latency_ms": 12.41,
+        "latency_ms": 10.9,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -861,6 +1078,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -869,7 +1089,7 @@
         "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
         "city": null,
         "expected_city": "厦门",
-        "latency_ms": 17.03,
+        "latency_ms": 12.1,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -878,6 +1098,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.8,
+        "cross_city_pollution": 0.8,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -886,7 +1109,7 @@
         "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
         "city": null,
         "expected_city": "拉萨",
-        "latency_ms": 16.37,
+        "latency_ms": 12.13,
         "top1_id": "拉萨:local_拉萨.md:1",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -895,6 +1118,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       }
     ],
@@ -905,7 +1131,7 @@
         "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 39.18,
+        "latency_ms": 30.6,
         "top1_id": "北京:xhs_北京.md:0",
         "top1_section": "预约与闭馆（最容易踩坑）",
         "top1": 1.0,
@@ -914,6 +1140,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -922,7 +1151,7 @@
         "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 3.25,
+        "latency_ms": 2.26,
         "top1_id": "北京:xhs_北京.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -931,6 +1160,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -939,7 +1171,7 @@
         "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 2.74,
+        "latency_ms": 2.23,
         "top1_id": "北京:xhs_北京.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -948,6 +1180,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -956,7 +1191,7 @@
         "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 2.37,
+        "latency_ms": 1.72,
         "top1_id": "成都:xhs_成都.md:0",
         "top1_section": "预约与时间",
         "top1": 1.0,
@@ -965,6 +1200,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -973,7 +1211,7 @@
         "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 3.08,
+        "latency_ms": 1.44,
         "top1_id": "成都:xhs_成都.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -982,6 +1220,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -990,7 +1231,7 @@
         "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 1.77,
+        "latency_ms": 2.88,
         "top1_id": "成都:xhs_成都.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -999,6 +1240,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1007,7 +1251,7 @@
         "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 1.5,
+        "latency_ms": 2.22,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -1016,6 +1260,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1024,7 +1271,7 @@
         "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 1.59,
+        "latency_ms": 1.85,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -1033,6 +1280,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1041,7 +1291,7 @@
         "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 3.94,
+        "latency_ms": 2.55,
         "top1_id": "西安:xhs_西安.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1050,6 +1300,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1058,7 +1311,7 @@
         "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 2.73,
+        "latency_ms": 1.99,
         "top1_id": "杭州:xhs_杭州.md:0",
         "top1_section": "西湖怎么玩不累",
         "top1": 1.0,
@@ -1067,6 +1320,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1075,7 +1331,7 @@
         "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 2.09,
+        "latency_ms": 1.65,
         "top1_id": "杭州:xhs_杭州.md:1",
         "top1_section": "预约与交通",
         "top1": 1.0,
@@ -1084,6 +1340,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1092,7 +1351,7 @@
         "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 2.04,
+        "latency_ms": 1.72,
         "top1_id": "杭州:xhs_杭州.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1101,6 +1360,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1109,7 +1371,7 @@
         "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 1.88,
+        "latency_ms": 1.76,
         "top1_id": "上海:xhs_上海.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -1118,6 +1380,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1126,7 +1391,7 @@
         "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 1.75,
+        "latency_ms": 1.64,
         "top1_id": "上海:xhs_上海.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -1135,6 +1400,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1143,7 +1411,7 @@
         "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 2.13,
+        "latency_ms": 1.51,
         "top1_id": "上海:xhs_上海.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1152,6 +1420,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1160,7 +1431,7 @@
         "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 2.0,
+        "latency_ms": 1.71,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -1169,7 +1440,10 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
-        "n_hits": 2
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
+        "n_hits": 3
       },
       {
         "id": "R17",
@@ -1177,7 +1451,7 @@
         "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 2.05,
+        "latency_ms": 2.0,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -1186,6 +1460,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1194,7 +1471,7 @@
         "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 2.13,
+        "latency_ms": 1.67,
         "top1_id": "厦门:xhs_厦门.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1203,6 +1480,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1211,7 +1491,7 @@
         "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 1.81,
+        "latency_ms": 1.54,
         "top1_id": "大理:xhs_大理.md:0",
         "top1_section": "洱海与路线",
         "top1": 1.0,
@@ -1220,6 +1500,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1228,7 +1511,7 @@
         "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 1.81,
+        "latency_ms": 1.82,
         "top1_id": "大理:xhs_大理.md:1",
         "top1_section": "住宿与预约",
         "top1": 1.0,
@@ -1237,6 +1520,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1245,7 +1531,7 @@
         "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 1.86,
+        "latency_ms": 1.84,
         "top1_id": "重庆:xhs_重庆.md:0",
         "top1_section": "路线与地形",
         "top1": 1.0,
@@ -1254,6 +1540,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1262,7 +1551,7 @@
         "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 2.33,
+        "latency_ms": 1.69,
         "top1_id": "重庆:xhs_重庆.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1271,6 +1560,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 2
       },
       {
@@ -1279,7 +1571,7 @@
         "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
         "city": "长沙",
         "expected_city": "长沙",
-        "latency_ms": 2.64,
+        "latency_ms": 1.51,
         "top1_id": "长沙:xhs_长沙.md:0",
         "top1_section": "预约与路线",
         "top1": 1.0,
@@ -1288,6 +1580,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1296,15 +1591,18 @@
         "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
         "city": "青岛",
         "expected_city": "青岛",
-        "latency_ms": 2.48,
-        "top1_id": "青岛:xhs_青岛.md:0",
-        "top1_section": "海边路线",
+        "latency_ms": 1.81,
+        "top1_id": "青岛:xhs_青岛.md:2",
+        "top1_section": "美食与避坑",
         "top1": 1.0,
         "recall_at_3": 1.0,
         "recall_at_5": 1.0,
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1313,7 +1611,7 @@
         "query": "南京必去景点中山陵和南京博物院门票地址",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 2.78,
+        "latency_ms": 1.77,
         "top1_id": "南京:local_南京.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1322,6 +1620,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1330,7 +1631,7 @@
         "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 2.18,
+        "latency_ms": 1.63,
         "top1_id": "南京:local_南京.md:3",
         "top1_section": "美食与夜景",
         "top1": 1.0,
@@ -1339,6 +1640,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -1347,7 +1651,7 @@
         "query": "苏州拙政园平江路和七里山塘景点门票",
         "city": "苏州",
         "expected_city": "苏州",
-        "latency_ms": 2.75,
+        "latency_ms": 1.5,
         "top1_id": "苏州:local_苏州.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1356,6 +1660,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1364,7 +1671,7 @@
         "query": "三亚大东海西岛和亚龙湾旅游区推荐",
         "city": "三亚",
         "expected_city": "三亚",
-        "latency_ms": 2.31,
+        "latency_ms": 1.85,
         "top1_id": "三亚:local_三亚.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1373,6 +1680,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1381,7 +1691,7 @@
         "query": "拉萨布达拉宫和大昭寺地址及门票",
         "city": "拉萨",
         "expected_city": "拉萨",
-        "latency_ms": 2.23,
+        "latency_ms": 1.75,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1390,6 +1700,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1398,7 +1711,7 @@
         "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
         "city": "武汉",
         "expected_city": "武汉",
-        "latency_ms": 2.13,
+        "latency_ms": 1.67,
         "top1_id": "武汉:local_武汉.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1407,6 +1720,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1415,7 +1731,7 @@
         "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
         "city": "开封",
         "expected_city": "通用",
-        "latency_ms": 4.04,
+        "latency_ms": 4.89,
         "top1_id": "通用:general.md:1",
         "top1_section": "天气与备选",
         "top1": 1.0,
@@ -1424,6 +1740,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -1432,7 +1751,7 @@
         "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
         "city": "绍兴",
         "expected_city": "通用",
-        "latency_ms": 3.84,
+        "latency_ms": 3.38,
         "top1_id": "通用:general.md:2",
         "top1_section": "带老人 / 亲子",
         "top1": 1.0,
@@ -1441,6 +1760,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -1449,7 +1771,7 @@
         "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
         "city": "扬州",
         "expected_city": "通用",
-        "latency_ms": 3.43,
+        "latency_ms": 4.01,
         "top1_id": "通用:general.md:3",
         "top1_section": "预算与节奏",
         "top1": 1.0,
@@ -1458,6 +1780,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -1466,7 +1791,7 @@
         "query": "兵马俑 陕历博 预约 纺织城",
         "city": null,
         "expected_city": "西安",
-        "latency_ms": 3.24,
+        "latency_ms": 2.8,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -1475,6 +1800,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1483,7 +1811,7 @@
         "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
         "city": null,
         "expected_city": "厦门",
-        "latency_ms": 3.84,
+        "latency_ms": 3.75,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -1492,6 +1820,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.8,
+        "cross_city_pollution": 0.8,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1500,7 +1831,7 @@
         "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
         "city": null,
         "expected_city": "拉萨",
-        "latency_ms": 3.99,
+        "latency_ms": 4.25,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1509,6 +1840,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       }
     ],
@@ -1519,7 +1853,7 @@
         "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 2044.53,
+        "latency_ms": 1516.61,
         "top1_id": "北京:xhs_北京.md:0",
         "top1_section": "预约与闭馆（最容易踩坑）",
         "top1": 1.0,
@@ -1528,6 +1862,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1536,7 +1873,7 @@
         "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 235.08,
+        "latency_ms": 266.04,
         "top1_id": "北京:xhs_北京.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -1545,6 +1882,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1553,7 +1893,7 @@
         "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 219.75,
+        "latency_ms": 220.48,
         "top1_id": "北京:xhs_北京.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1562,6 +1902,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1570,7 +1913,7 @@
         "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 183.46,
+        "latency_ms": 208.78,
         "top1_id": "成都:xhs_成都.md:0",
         "top1_section": "预约与时间",
         "top1": 1.0,
@@ -1579,6 +1922,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1587,7 +1933,7 @@
         "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 194.65,
+        "latency_ms": 271.13,
         "top1_id": "成都:xhs_成都.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -1596,6 +1942,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1604,7 +1953,7 @@
         "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 255.61,
+        "latency_ms": 296.1,
         "top1_id": "成都:xhs_成都.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1613,6 +1962,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1621,7 +1973,7 @@
         "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 237.5,
+        "latency_ms": 251.49,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -1630,6 +1982,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1638,7 +1993,7 @@
         "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 225.36,
+        "latency_ms": 307.87,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -1647,6 +2002,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1655,7 +2013,7 @@
         "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 253.04,
+        "latency_ms": 686.03,
         "top1_id": "西安:xhs_西安.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1664,6 +2022,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1672,7 +2033,7 @@
         "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 217.82,
+        "latency_ms": 402.91,
         "top1_id": "杭州:xhs_杭州.md:0",
         "top1_section": "西湖怎么玩不累",
         "top1": 1.0,
@@ -1681,6 +2042,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1689,7 +2053,7 @@
         "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 252.75,
+        "latency_ms": 284.31,
         "top1_id": "杭州:xhs_杭州.md:1",
         "top1_section": "预约与交通",
         "top1": 1.0,
@@ -1698,6 +2062,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1706,7 +2073,7 @@
         "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 220.3,
+        "latency_ms": 341.04,
         "top1_id": "杭州:xhs_杭州.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1715,6 +2082,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1723,7 +2093,7 @@
         "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 196.43,
+        "latency_ms": 231.95,
         "top1_id": "上海:xhs_上海.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -1732,6 +2102,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1740,7 +2113,7 @@
         "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 233.4,
+        "latency_ms": 228.24,
         "top1_id": "上海:xhs_上海.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -1749,6 +2122,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1757,7 +2133,7 @@
         "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 216.3,
+        "latency_ms": 341.64,
         "top1_id": "上海:xhs_上海.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1766,6 +2142,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1774,7 +2153,7 @@
         "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 229.27,
+        "latency_ms": 222.78,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -1783,6 +2162,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1791,7 +2173,7 @@
         "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 208.02,
+        "latency_ms": 411.23,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -1800,6 +2182,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1808,7 +2193,7 @@
         "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 243.65,
+        "latency_ms": 274.44,
         "top1_id": "厦门:xhs_厦门.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1817,6 +2202,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1825,7 +2213,7 @@
         "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 217.1,
+        "latency_ms": 282.82,
         "top1_id": "大理:xhs_大理.md:0",
         "top1_section": "洱海与路线",
         "top1": 1.0,
@@ -1834,6 +2222,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1842,7 +2233,7 @@
         "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 235.11,
+        "latency_ms": 196.7,
         "top1_id": "大理:xhs_大理.md:1",
         "top1_section": "住宿与预约",
         "top1": 1.0,
@@ -1851,6 +2242,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1859,7 +2253,7 @@
         "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 237.8,
+        "latency_ms": 209.14,
         "top1_id": "重庆:xhs_重庆.md:0",
         "top1_section": "路线与地形",
         "top1": 1.0,
@@ -1868,6 +2262,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1876,7 +2273,7 @@
         "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 234.38,
+        "latency_ms": 245.27,
         "top1_id": "重庆:xhs_重庆.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -1885,6 +2282,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1893,7 +2293,7 @@
         "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
         "city": "长沙",
         "expected_city": "长沙",
-        "latency_ms": 241.14,
+        "latency_ms": 248.54,
         "top1_id": "长沙:xhs_长沙.md:0",
         "top1_section": "预约与路线",
         "top1": 1.0,
@@ -1902,6 +2302,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1910,15 +2313,18 @@
         "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
         "city": "青岛",
         "expected_city": "青岛",
-        "latency_ms": 228.33,
-        "top1_id": "青岛:xhs_青岛.md:0",
-        "top1_section": "海边路线",
+        "latency_ms": 197.44,
+        "top1_id": "青岛:xhs_青岛.md:2",
+        "top1_section": "美食与避坑",
         "top1": 1.0,
         "recall_at_3": 1.0,
         "recall_at_5": 1.0,
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -1927,7 +2333,7 @@
         "query": "南京必去景点中山陵和南京博物院门票地址",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 213.22,
+        "latency_ms": 266.76,
         "top1_id": "南京:local_南京.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1936,6 +2342,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1944,7 +2353,7 @@
         "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 204.76,
+        "latency_ms": 319.25,
         "top1_id": "南京:local_南京.md:3",
         "top1_section": "美食与夜景",
         "top1": 1.0,
@@ -1953,6 +2362,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1961,7 +2373,7 @@
         "query": "苏州拙政园平江路和七里山塘景点门票",
         "city": "苏州",
         "expected_city": "苏州",
-        "latency_ms": 279.72,
+        "latency_ms": 261.27,
         "top1_id": "苏州:local_苏州.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1970,6 +2382,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1978,7 +2393,7 @@
         "query": "三亚大东海西岛和亚龙湾旅游区推荐",
         "city": "三亚",
         "expected_city": "三亚",
-        "latency_ms": 204.13,
+        "latency_ms": 221.07,
         "top1_id": "三亚:local_三亚.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -1987,6 +2402,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -1995,7 +2413,7 @@
         "query": "拉萨布达拉宫和大昭寺地址及门票",
         "city": "拉萨",
         "expected_city": "拉萨",
-        "latency_ms": 276.29,
+        "latency_ms": 211.89,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2004,6 +2422,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2012,7 +2433,7 @@
         "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
         "city": "武汉",
         "expected_city": "武汉",
-        "latency_ms": 189.28,
+        "latency_ms": 205.08,
         "top1_id": "武汉:local_武汉.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2021,6 +2442,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2029,7 +2453,7 @@
         "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
         "city": "开封",
         "expected_city": "通用",
-        "latency_ms": 454.03,
+        "latency_ms": 464.75,
         "top1_id": "通用:general.md:1",
         "top1_section": "天气与备选",
         "top1": 1.0,
@@ -2038,6 +2462,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2046,7 +2473,7 @@
         "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
         "city": "绍兴",
         "expected_city": "通用",
-        "latency_ms": 517.13,
+        "latency_ms": 693.84,
         "top1_id": "通用:general.md:2",
         "top1_section": "带老人 / 亲子",
         "top1": 1.0,
@@ -2055,6 +2482,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2063,7 +2493,7 @@
         "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
         "city": "扬州",
         "expected_city": "通用",
-        "latency_ms": 400.92,
+        "latency_ms": 478.31,
         "top1_id": "通用:general.md:3",
         "top1_section": "预算与节奏",
         "top1": 1.0,
@@ -2072,6 +2502,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2080,7 +2513,7 @@
         "query": "兵马俑 陕历博 预约 纺织城",
         "city": null,
         "expected_city": "西安",
-        "latency_ms": 205.18,
+        "latency_ms": 258.61,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2089,6 +2522,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2097,7 +2533,7 @@
         "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
         "city": null,
         "expected_city": "厦门",
-        "latency_ms": 462.92,
+        "latency_ms": 248.13,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -2106,6 +2542,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2114,7 +2553,7 @@
         "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
         "city": null,
         "expected_city": "拉萨",
-        "latency_ms": 844.37,
+        "latency_ms": 237.96,
         "top1_id": "拉萨:local_拉萨.md:1",
         "top1_section": "博物馆 / 艺术",
         "top1": 1.0,
@@ -2123,6 +2562,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       }
     ],
@@ -2133,7 +2575,7 @@
         "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 291.86,
+        "latency_ms": 266.65,
         "top1_id": "北京:xhs_北京.md:0",
         "top1_section": "预约与闭馆（最容易踩坑）",
         "top1": 1.0,
@@ -2142,6 +2584,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2150,7 +2595,7 @@
         "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 302.53,
+        "latency_ms": 310.7,
         "top1_id": "北京:xhs_北京.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2159,6 +2604,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2167,7 +2615,7 @@
         "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 267.59,
+        "latency_ms": 258.91,
         "top1_id": "北京:xhs_北京.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2176,6 +2624,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2184,7 +2635,7 @@
         "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 345.14,
+        "latency_ms": 330.4,
         "top1_id": "成都:xhs_成都.md:0",
         "top1_section": "预约与时间",
         "top1": 1.0,
@@ -2193,6 +2644,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2201,7 +2655,7 @@
         "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 264.99,
+        "latency_ms": 284.12,
         "top1_id": "成都:xhs_成都.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2210,6 +2664,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2218,7 +2675,7 @@
         "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 208.66,
+        "latency_ms": 219.61,
         "top1_id": "成都:xhs_成都.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2227,6 +2684,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2235,7 +2695,7 @@
         "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 298.11,
+        "latency_ms": 230.86,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2244,6 +2704,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2252,7 +2715,7 @@
         "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 236.08,
+        "latency_ms": 255.52,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2261,6 +2724,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2269,7 +2735,7 @@
         "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 184.63,
+        "latency_ms": 409.06,
         "top1_id": "西安:xhs_西安.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2278,6 +2744,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2286,7 +2755,7 @@
         "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 208.11,
+        "latency_ms": 199.94,
         "top1_id": "杭州:xhs_杭州.md:0",
         "top1_section": "西湖怎么玩不累",
         "top1": 1.0,
@@ -2295,6 +2764,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2303,7 +2775,7 @@
         "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 248.06,
+        "latency_ms": 245.61,
         "top1_id": "杭州:xhs_杭州.md:1",
         "top1_section": "预约与交通",
         "top1": 1.0,
@@ -2312,6 +2784,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2320,7 +2795,7 @@
         "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 191.64,
+        "latency_ms": 330.13,
         "top1_id": "杭州:xhs_杭州.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2329,6 +2804,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2337,7 +2815,7 @@
         "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 213.09,
+        "latency_ms": 275.08,
         "top1_id": "上海:xhs_上海.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2346,6 +2824,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2354,7 +2835,7 @@
         "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 206.15,
+        "latency_ms": 337.14,
         "top1_id": "上海:xhs_上海.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -2363,6 +2844,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2371,7 +2855,7 @@
         "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 202.43,
+        "latency_ms": 221.99,
         "top1_id": "上海:xhs_上海.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2380,6 +2864,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2388,7 +2875,7 @@
         "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 205.14,
+        "latency_ms": 258.18,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -2397,6 +2884,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2405,7 +2895,7 @@
         "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 208.28,
+        "latency_ms": 213.98,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -2414,6 +2904,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2422,7 +2915,7 @@
         "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 213.52,
+        "latency_ms": 334.06,
         "top1_id": "厦门:xhs_厦门.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2431,6 +2924,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2439,7 +2935,7 @@
         "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 218.78,
+        "latency_ms": 230.42,
         "top1_id": "大理:xhs_大理.md:0",
         "top1_section": "洱海与路线",
         "top1": 1.0,
@@ -2448,6 +2944,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2456,7 +2955,7 @@
         "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 193.03,
+        "latency_ms": 206.96,
         "top1_id": "大理:xhs_大理.md:1",
         "top1_section": "住宿与预约",
         "top1": 1.0,
@@ -2465,6 +2964,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2473,7 +2975,7 @@
         "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 288.12,
+        "latency_ms": 239.75,
         "top1_id": "重庆:xhs_重庆.md:0",
         "top1_section": "路线与地形",
         "top1": 1.0,
@@ -2482,6 +2984,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2490,7 +2995,7 @@
         "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 259.61,
+        "latency_ms": 202.95,
         "top1_id": "重庆:xhs_重庆.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2499,6 +3004,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2507,7 +3015,7 @@
         "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
         "city": "长沙",
         "expected_city": "长沙",
-        "latency_ms": 205.82,
+        "latency_ms": 197.74,
         "top1_id": "长沙:xhs_长沙.md:0",
         "top1_section": "预约与路线",
         "top1": 1.0,
@@ -2516,6 +3024,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2524,15 +3035,18 @@
         "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
         "city": "青岛",
         "expected_city": "青岛",
-        "latency_ms": 270.19,
-        "top1_id": "青岛:xhs_青岛.md:0",
-        "top1_section": "海边路线",
+        "latency_ms": 218.03,
+        "top1_id": "青岛:xhs_青岛.md:2",
+        "top1_section": "美食与避坑",
         "top1": 1.0,
         "recall_at_3": 1.0,
         "recall_at_5": 1.0,
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2541,7 +3055,7 @@
         "query": "南京必去景点中山陵和南京博物院门票地址",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 328.14,
+        "latency_ms": 236.23,
         "top1_id": "南京:local_南京.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2550,6 +3064,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2558,7 +3075,7 @@
         "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 259.24,
+        "latency_ms": 226.91,
         "top1_id": "南京:local_南京.md:3",
         "top1_section": "美食与夜景",
         "top1": 1.0,
@@ -2567,6 +3084,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2575,7 +3095,7 @@
         "query": "苏州拙政园平江路和七里山塘景点门票",
         "city": "苏州",
         "expected_city": "苏州",
-        "latency_ms": 204.52,
+        "latency_ms": 198.61,
         "top1_id": "苏州:local_苏州.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2584,6 +3104,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2592,7 +3115,7 @@
         "query": "三亚大东海西岛和亚龙湾旅游区推荐",
         "city": "三亚",
         "expected_city": "三亚",
-        "latency_ms": 199.06,
+        "latency_ms": 218.26,
         "top1_id": "三亚:local_三亚.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2601,6 +3124,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2609,7 +3135,7 @@
         "query": "拉萨布达拉宫和大昭寺地址及门票",
         "city": "拉萨",
         "expected_city": "拉萨",
-        "latency_ms": 264.55,
+        "latency_ms": 201.24,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2618,6 +3144,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2626,7 +3155,7 @@
         "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
         "city": "武汉",
         "expected_city": "武汉",
-        "latency_ms": 203.47,
+        "latency_ms": 350.54,
         "top1_id": "武汉:local_武汉.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -2635,6 +3164,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2643,7 +3175,7 @@
         "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
         "city": "开封",
         "expected_city": "通用",
-        "latency_ms": 428.35,
+        "latency_ms": 465.18,
         "top1_id": "通用:general.md:1",
         "top1_section": "天气与备选",
         "top1": 1.0,
@@ -2652,6 +3184,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2660,7 +3195,7 @@
         "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
         "city": "绍兴",
         "expected_city": "通用",
-        "latency_ms": 455.07,
+        "latency_ms": 441.29,
         "top1_id": "通用:general.md:2",
         "top1_section": "带老人 / 亲子",
         "top1": 1.0,
@@ -2669,6 +3204,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2677,7 +3215,7 @@
         "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
         "city": "扬州",
         "expected_city": "通用",
-        "latency_ms": 529.66,
+        "latency_ms": 621.24,
         "top1_id": "通用:general.md:3",
         "top1_section": "预算与节奏",
         "top1": 1.0,
@@ -2686,6 +3224,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -2694,7 +3235,7 @@
         "query": "兵马俑 陕历博 预约 纺织城",
         "city": null,
         "expected_city": "西安",
-        "latency_ms": 220.44,
+        "latency_ms": 245.7,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2703,6 +3244,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2711,7 +3255,7 @@
         "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
         "city": null,
         "expected_city": "厦门",
-        "latency_ms": 188.69,
+        "latency_ms": 260.48,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -2720,6 +3264,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -2728,7 +3275,7 @@
         "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
         "city": null,
         "expected_city": "拉萨",
-        "latency_ms": 214.97,
+        "latency_ms": 196.91,
         "top1_id": "拉萨:local_拉萨.md:1",
         "top1_section": "博物馆 / 艺术",
         "top1": 1.0,
@@ -2737,6 +3284,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       }
     ],
@@ -2747,7 +3297,7 @@
         "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 551.33,
+        "latency_ms": 452.55,
         "top1_id": "北京:xhs_北京.md:0",
         "top1_section": "预约与闭馆（最容易踩坑）",
         "top1": 1.0,
@@ -2756,6 +3306,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2764,7 +3317,7 @@
         "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 417.66,
+        "latency_ms": 492.05,
         "top1_id": "北京:xhs_北京.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2773,6 +3326,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2781,7 +3337,7 @@
         "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
         "city": "北京",
         "expected_city": "北京",
-        "latency_ms": 369.21,
+        "latency_ms": 489.66,
         "top1_id": "北京:xhs_北京.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2790,6 +3346,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2798,7 +3357,7 @@
         "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 429.69,
+        "latency_ms": 445.25,
         "top1_id": "成都:xhs_成都.md:0",
         "top1_section": "预约与时间",
         "top1": 1.0,
@@ -2807,6 +3366,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2815,7 +3377,7 @@
         "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 367.85,
+        "latency_ms": 412.25,
         "top1_id": "成都:xhs_成都.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2824,6 +3386,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2832,7 +3397,7 @@
         "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
         "city": "成都",
         "expected_city": "成都",
-        "latency_ms": 445.11,
+        "latency_ms": 577.99,
         "top1_id": "成都:xhs_成都.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2841,6 +3406,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2849,7 +3417,7 @@
         "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 395.8,
+        "latency_ms": 387.59,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2858,6 +3426,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2866,7 +3437,7 @@
         "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 394.27,
+        "latency_ms": 438.01,
         "top1_id": "西安:xhs_西安.md:1",
         "top1_section": "交通与路线",
         "top1": 1.0,
@@ -2875,6 +3446,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2883,7 +3457,7 @@
         "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
         "city": "西安",
         "expected_city": "西安",
-        "latency_ms": 392.03,
+        "latency_ms": 438.7,
         "top1_id": "西安:xhs_西安.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2892,6 +3466,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2900,7 +3477,7 @@
         "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 394.21,
+        "latency_ms": 462.15,
         "top1_id": "杭州:xhs_杭州.md:0",
         "top1_section": "西湖怎么玩不累",
         "top1": 1.0,
@@ -2909,6 +3486,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2917,7 +3497,7 @@
         "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 380.79,
+        "latency_ms": 395.16,
         "top1_id": "杭州:xhs_杭州.md:1",
         "top1_section": "预约与交通",
         "top1": 1.0,
@@ -2926,6 +3506,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2934,7 +3517,7 @@
         "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
         "city": "杭州",
         "expected_city": "杭州",
-        "latency_ms": 396.97,
+        "latency_ms": 588.64,
         "top1_id": "杭州:xhs_杭州.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2943,6 +3526,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2951,7 +3537,7 @@
         "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 363.0,
+        "latency_ms": 470.51,
         "top1_id": "上海:xhs_上海.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -2960,6 +3546,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2968,7 +3557,7 @@
         "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 403.2,
+        "latency_ms": 570.85,
         "top1_id": "上海:xhs_上海.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -2977,6 +3566,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -2985,7 +3577,7 @@
         "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
         "city": "上海",
         "expected_city": "上海",
-        "latency_ms": 407.92,
+        "latency_ms": 494.47,
         "top1_id": "上海:xhs_上海.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -2994,6 +3586,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3002,7 +3597,7 @@
         "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 521.18,
+        "latency_ms": 471.64,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -3011,6 +3606,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3019,7 +3617,7 @@
         "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 432.6,
+        "latency_ms": 379.63,
         "top1_id": "厦门:xhs_厦门.md:1",
         "top1_section": "路线与交通",
         "top1": 1.0,
@@ -3028,6 +3626,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3036,7 +3637,7 @@
         "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
         "city": "厦门",
         "expected_city": "厦门",
-        "latency_ms": 422.05,
+        "latency_ms": 383.59,
         "top1_id": "厦门:xhs_厦门.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -3045,6 +3646,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3053,7 +3657,7 @@
         "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 391.94,
+        "latency_ms": 397.35,
         "top1_id": "大理:xhs_大理.md:0",
         "top1_section": "洱海与路线",
         "top1": 1.0,
@@ -3062,6 +3666,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3070,7 +3677,7 @@
         "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
         "city": "大理",
         "expected_city": "大理",
-        "latency_ms": 382.55,
+        "latency_ms": 400.32,
         "top1_id": "大理:xhs_大理.md:1",
         "top1_section": "住宿与预约",
         "top1": 1.0,
@@ -3079,6 +3686,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3087,7 +3697,7 @@
         "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 434.11,
+        "latency_ms": 422.55,
         "top1_id": "重庆:xhs_重庆.md:0",
         "top1_section": "路线与地形",
         "top1": 1.0,
@@ -3096,6 +3706,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3104,7 +3717,7 @@
         "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
         "city": "重庆",
         "expected_city": "重庆",
-        "latency_ms": 384.14,
+        "latency_ms": 405.32,
         "top1_id": "重庆:xhs_重庆.md:2",
         "top1_section": "美食与避坑",
         "top1": 1.0,
@@ -3113,6 +3726,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3121,7 +3737,7 @@
         "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
         "city": "长沙",
         "expected_city": "长沙",
-        "latency_ms": 375.6,
+        "latency_ms": 420.86,
         "top1_id": "长沙:xhs_长沙.md:0",
         "top1_section": "预约与路线",
         "top1": 1.0,
@@ -3130,6 +3746,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3138,7 +3757,7 @@
         "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
         "city": "青岛",
         "expected_city": "青岛",
-        "latency_ms": 373.78,
+        "latency_ms": 453.03,
         "top1_id": "青岛:xhs_青岛.md:0",
         "top1_section": "海边路线",
         "top1": 1.0,
@@ -3147,6 +3766,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 3
       },
       {
@@ -3155,7 +3777,7 @@
         "query": "南京必去景点中山陵和南京博物院门票地址",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 400.51,
+        "latency_ms": 445.31,
         "top1_id": "南京:local_南京.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3164,6 +3786,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3172,7 +3797,7 @@
         "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
         "city": "南京",
         "expected_city": "南京",
-        "latency_ms": 387.52,
+        "latency_ms": 451.1,
         "top1_id": "南京:local_南京.md:3",
         "top1_section": "美食与夜景",
         "top1": 1.0,
@@ -3181,6 +3806,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3189,7 +3817,7 @@
         "query": "苏州拙政园平江路和七里山塘景点门票",
         "city": "苏州",
         "expected_city": "苏州",
-        "latency_ms": 432.01,
+        "latency_ms": 458.59,
         "top1_id": "苏州:local_苏州.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3198,6 +3826,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3206,7 +3837,7 @@
         "query": "三亚大东海西岛和亚龙湾旅游区推荐",
         "city": "三亚",
         "expected_city": "三亚",
-        "latency_ms": 401.44,
+        "latency_ms": 575.8,
         "top1_id": "三亚:local_三亚.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3215,6 +3846,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3223,7 +3857,7 @@
         "query": "拉萨布达拉宫和大昭寺地址及门票",
         "city": "拉萨",
         "expected_city": "拉萨",
-        "latency_ms": 419.32,
+        "latency_ms": 415.85,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3232,6 +3866,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3240,7 +3877,7 @@
         "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
         "city": "武汉",
         "expected_city": "武汉",
-        "latency_ms": 415.33,
+        "latency_ms": 458.91,
         "top1_id": "武汉:local_武汉.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3249,6 +3886,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3257,7 +3897,7 @@
         "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
         "city": "开封",
         "expected_city": "通用",
-        "latency_ms": 650.04,
+        "latency_ms": 567.95,
         "top1_id": "通用:general.md:1",
         "top1_section": "天气与备选",
         "top1": 1.0,
@@ -3266,6 +3906,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -3274,7 +3917,7 @@
         "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
         "city": "绍兴",
         "expected_city": "通用",
-        "latency_ms": 665.85,
+        "latency_ms": 628.08,
         "top1_id": "通用:general.md:2",
         "top1_section": "带老人 / 亲子",
         "top1": 1.0,
@@ -3283,6 +3926,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -3291,7 +3937,7 @@
         "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
         "city": "扬州",
         "expected_city": "通用",
-        "latency_ms": 617.42,
+        "latency_ms": 638.65,
         "top1_id": "通用:general.md:3",
         "top1_section": "预算与节奏",
         "top1": 1.0,
@@ -3300,6 +3946,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 4
       },
       {
@@ -3308,7 +3957,7 @@
         "query": "兵马俑 陕历博 预约 纺织城",
         "city": null,
         "expected_city": "西安",
-        "latency_ms": 472.98,
+        "latency_ms": 552.86,
         "top1_id": "西安:xhs_西安.md:0",
         "top1_section": "预约与闭馆",
         "top1": 1.0,
@@ -3317,6 +3966,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3325,7 +3977,7 @@
         "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
         "city": null,
         "expected_city": "厦门",
-        "latency_ms": 480.56,
+        "latency_ms": 540.78,
         "top1_id": "厦门:xhs_厦门.md:0",
         "top1_section": "鼓浪屿与预约",
         "top1": 1.0,
@@ -3334,6 +3986,9 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
         "n_hits": 5
       },
       {
@@ -3342,7 +3997,7 @@
         "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
         "city": null,
         "expected_city": "拉萨",
-        "latency_ms": 465.24,
+        "latency_ms": 539.14,
         "top1_id": "拉萨:local_拉萨.md:0",
         "top1_section": "必去景点",
         "top1": 1.0,
@@ -3351,6 +4006,731 @@
         "mrr_at_5": 1.0,
         "ndcg_at_5": 1.0,
         "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": false,
+        "n_hits": 5
+      }
+    ],
+    "hybrid_rerank_cached": [
+      {
+        "id": "R01",
+        "category": "booking",
+        "query": "北京故宫和国家博物馆需要提前几天预约 周一闭馆吗",
+        "city": "北京",
+        "expected_city": "北京",
+        "latency_ms": 206.1,
+        "top1_id": "北京:xhs_北京.md:0",
+        "top1_section": "预约与闭馆（最容易踩坑）",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R02",
+        "category": "route",
+        "query": "北京去八达岭长城还是慕田峪 路线怎么安排不走回头路",
+        "city": "北京",
+        "expected_city": "北京",
+        "latency_ms": 238.51,
+        "top1_id": "北京:xhs_北京.md:1",
+        "top1_section": "交通与路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R03",
+        "category": "food_pitfall",
+        "query": "北京烤鸭和南锣鼓巷小吃怎么错峰排队 避坑低价一日游",
+        "city": "北京",
+        "expected_city": "北京",
+        "latency_ms": 297.78,
+        "top1_id": "北京:xhs_北京.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R04",
+        "category": "booking",
+        "query": "成都大熊猫基地几点去最活跃 博物馆哪天闭馆",
+        "city": "成都",
+        "expected_city": "成都",
+        "latency_ms": 304.38,
+        "top1_id": "成都:xhs_成都.md:0",
+        "top1_section": "预约与时间",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R05",
+        "category": "route",
+        "query": "成都去都江堰和青城山怎么坐车 宽窄巷子步行路线",
+        "city": "成都",
+        "expected_city": "成都",
+        "latency_ms": 281.82,
+        "top1_id": "成都:xhs_成都.md:1",
+        "top1_section": "交通与路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R06",
+        "category": "food_pitfall",
+        "query": "成都火锅微辣会不会太辣 建设路和鹤鸣茶社避坑",
+        "city": "成都",
+        "expected_city": "成都",
+        "latency_ms": 228.46,
+        "top1_id": "成都:xhs_成都.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R07",
+        "category": "booking",
+        "query": "西安兵马俑和陕西历史博物馆怎么抢票预约",
+        "city": "西安",
+        "expected_city": "西安",
+        "latency_ms": 194.63,
+        "top1_id": "西安:xhs_西安.md:0",
+        "top1_section": "预约与闭馆",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R08",
+        "category": "route",
+        "query": "西安坐地铁去兵马俑怎么转车 城墙骑行从哪个门上",
+        "city": "西安",
+        "expected_city": "西安",
+        "latency_ms": 222.9,
+        "top1_id": "西安:xhs_西安.md:1",
+        "top1_section": "交通与路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R09",
+        "category": "food_pitfall",
+        "query": "西安肉夹馍泡馍避坑 华山带老人适不适合 长恨歌怎么订",
+        "city": "西安",
+        "expected_city": "西安",
+        "latency_ms": 223.02,
+        "top1_id": "西安:xhs_西安.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R10",
+        "category": "route",
+        "query": "杭州西湖怎么逛不累 苏堤骑行周末有没有限行",
+        "city": "杭州",
+        "expected_city": "杭州",
+        "latency_ms": 195.0,
+        "top1_id": "杭州:xhs_杭州.md:0",
+        "top1_section": "西湖怎么玩不累",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R11",
+        "category": "booking",
+        "query": "杭州灵隐寺飞来峰要买几道票 西湖周末地铁坐到哪站",
+        "city": "杭州",
+        "expected_city": "杭州",
+        "latency_ms": 207.85,
+        "top1_id": "杭州:xhs_杭州.md:1",
+        "top1_section": "预约与交通",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R12",
+        "category": "food_pitfall",
+        "query": "杭州西湖醋鱼口味和龙井村喝茶防坑 河坊街值不值得吃",
+        "city": "杭州",
+        "expected_city": "杭州",
+        "latency_ms": 225.88,
+        "top1_id": "杭州:xhs_杭州.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R13",
+        "category": "booking",
+        "query": "上海博物馆天文馆预约 外滩夜景几点看 迪士尼要几天",
+        "city": "上海",
+        "expected_city": "上海",
+        "latency_ms": 217.32,
+        "top1_id": "上海:xhs_上海.md:0",
+        "top1_section": "预约与闭馆",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R14",
+        "category": "route",
+        "query": "上海武康路安福路 citywalk 跨江地铁还是打车",
+        "city": "上海",
+        "expected_city": "上海",
+        "latency_ms": 285.92,
+        "top1_id": "上海:xhs_上海.md:1",
+        "top1_section": "路线与交通",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R15",
+        "category": "food_pitfall",
+        "query": "上海本帮菜口味和南京路步行街拉客拍照避坑",
+        "city": "上海",
+        "expected_city": "上海",
+        "latency_ms": 217.84,
+        "top1_id": "上海:xhs_上海.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R16",
+        "category": "booking",
+        "query": "厦门鼓浪屿船票怎么买 厦门大学要预约吗",
+        "city": "厦门",
+        "expected_city": "厦门",
+        "latency_ms": 205.43,
+        "top1_id": "厦门:xhs_厦门.md:0",
+        "top1_section": "鼓浪屿与预约",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R17",
+        "category": "route",
+        "query": "厦门环岛路骑行选哪一段 八市和中山路吃小吃",
+        "city": "厦门",
+        "expected_city": "厦门",
+        "latency_ms": 189.82,
+        "top1_id": "厦门:xhs_厦门.md:1",
+        "top1_section": "路线与交通",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R18",
+        "category": "food_pitfall",
+        "query": "厦门沙茶面海蛎煎和海边海鲜大排档称重避坑",
+        "city": "厦门",
+        "expected_city": "厦门",
+        "latency_ms": 217.68,
+        "top1_id": "厦门:xhs_厦门.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R19",
+        "category": "route",
+        "query": "大理洱海环湖一圈多远 喜洲海舌双廊怎么租电动车",
+        "city": "大理",
+        "expected_city": "大理",
+        "latency_ms": 224.56,
+        "top1_id": "大理:xhs_大理.md:0",
+        "top1_section": "洱海与路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R20",
+        "category": "booking",
+        "query": "大理住古城还是才村龙龛码头 苍山索道会停运吗",
+        "city": "大理",
+        "expected_city": "大理",
+        "latency_ms": 217.4,
+        "top1_id": "大理:xhs_大理.md:1",
+        "top1_section": "住宿与预约",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R21",
+        "category": "route",
+        "query": "重庆洪崖洞解放碑长江索道怎么串 山城走路注意事项",
+        "city": "重庆",
+        "expected_city": "重庆",
+        "latency_ms": 201.4,
+        "top1_id": "重庆:xhs_重庆.md:0",
+        "top1_section": "路线与地形",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R22",
+        "category": "food_pitfall",
+        "query": "重庆火锅微辣和油碟收费 磁器口主街避坑",
+        "city": "重庆",
+        "expected_city": "重庆",
+        "latency_ms": 198.94,
+        "top1_id": "重庆:xhs_重庆.md:2",
+        "top1_section": "美食与避坑",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R23",
+        "category": "booking",
+        "query": "长沙橘子洲岳麓山预约 岳麓书院和湖南大学路线",
+        "city": "长沙",
+        "expected_city": "长沙",
+        "latency_ms": 249.16,
+        "top1_id": "长沙:xhs_长沙.md:0",
+        "top1_section": "预约与路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R24",
+        "category": "food_pitfall",
+        "query": "青岛栈桥八大关五四广场路线和海鲜市场加工避坑",
+        "city": "青岛",
+        "expected_city": "青岛",
+        "latency_ms": 257.57,
+        "top1_id": "青岛:xhs_青岛.md:0",
+        "top1_section": "海边路线",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 3
+      },
+      {
+        "id": "R25",
+        "category": "local_poi",
+        "query": "南京必去景点中山陵和南京博物院门票地址",
+        "city": "南京",
+        "expected_city": "南京",
+        "latency_ms": 261.88,
+        "top1_id": "南京:local_南京.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R26",
+        "category": "local_poi",
+        "query": "南京鸭血粉丝汤和鸡鸣汤包美食推荐",
+        "city": "南京",
+        "expected_city": "南京",
+        "latency_ms": 277.94,
+        "top1_id": "南京:local_南京.md:3",
+        "top1_section": "美食与夜景",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R27",
+        "category": "local_poi",
+        "query": "苏州拙政园平江路和七里山塘景点门票",
+        "city": "苏州",
+        "expected_city": "苏州",
+        "latency_ms": 208.82,
+        "top1_id": "苏州:local_苏州.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R28",
+        "category": "local_poi",
+        "query": "三亚大东海西岛和亚龙湾旅游区推荐",
+        "city": "三亚",
+        "expected_city": "三亚",
+        "latency_ms": 193.96,
+        "top1_id": "三亚:local_三亚.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R29",
+        "category": "local_poi",
+        "query": "拉萨布达拉宫和大昭寺地址及门票",
+        "city": "拉萨",
+        "expected_city": "拉萨",
+        "latency_ms": 211.34,
+        "top1_id": "拉萨:local_拉萨.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R30",
+        "category": "local_poi",
+        "query": "武汉湖北省博物馆和东湖周边美术馆推荐",
+        "city": "武汉",
+        "expected_city": "武汉",
+        "latency_ms": 238.34,
+        "top1_id": "武汉:local_武汉.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R31",
+        "category": "general_fallback",
+        "query": "下雨天户外景点怎么替换为室内备选 紫外线强怎么办",
+        "city": "开封",
+        "expected_city": "通用",
+        "latency_ms": 374.89,
+        "top1_id": "通用:general.md:1",
+        "top1_section": "天气与备选",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 4
+      },
+      {
+        "id": "R32",
+        "category": "general_fallback",
+        "query": "带老人和孩子亲子出游每天安排几个景点比较轻松",
+        "city": "绍兴",
+        "expected_city": "通用",
+        "latency_ms": 438.1,
+        "top1_id": "通用:general.md:2",
+        "top1_section": "带老人 / 亲子",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 4
+      },
+      {
+        "id": "R33",
+        "category": "general_fallback",
+        "query": "自由行预算控制和住宿选在地铁站多远最省通勤",
+        "city": "扬州",
+        "expected_city": "通用",
+        "latency_ms": 500.87,
+        "top1_id": "通用:general.md:3",
+        "top1_section": "预算与节奏",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.0,
+        "cross_city_pollution": 0.0,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 4
+      },
+      {
+        "id": "R34",
+        "category": "cross_city",
+        "query": "兵马俑 陕历博 预约 纺织城",
+        "city": null,
+        "expected_city": "西安",
+        "latency_ms": 261.04,
+        "top1_id": "西安:xhs_西安.md:0",
+        "top1_section": "预约与闭馆",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R35",
+        "category": "cross_city",
+        "query": "鼓浪屿 船票 黄牛 厦门大学 预约",
+        "city": null,
+        "expected_city": "厦门",
+        "latency_ms": 300.9,
+        "top1_id": "厦门:xhs_厦门.md:0",
+        "top1_section": "鼓浪屿与预约",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.6,
+        "cross_city_pollution": 0.6,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
+        "n_hits": 5
+      },
+      {
+        "id": "R36",
+        "category": "cross_city",
+        "query": "布达拉宫 大昭寺 八廓街 西藏牦牛博物馆",
+        "city": null,
+        "expected_city": "拉萨",
+        "latency_ms": 233.51,
+        "top1_id": "拉萨:local_拉萨.md:0",
+        "top1_section": "必去景点",
+        "top1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "noise_rate": 0.4,
+        "cross_city_pollution": 0.4,
+        "boilerplate_rate": 0.0,
+        "rerank_cached": true,
         "n_hits": 5
       }
     ]

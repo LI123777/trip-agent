@@ -1,0 +1,30 @@
+{
+ "generated_at": "2026-11-26T11:42:34.677577+00:00",
+ "git_sha": "1c5071c",
+ "budget_scope": "full_cost",
+ "model": "glm-4-flash",
+ "thinking": "disabled",
+ "temperature": 0.1,
+ "prompt_versions": {
+  "g0": "g0-v1",
+  "g0plus": "g0plus-v1",
+  "g1": "g1-v3",
+  "g2": "g2-v2-rag",
+  "g2_norag": "g2-v2-norag",
+  "g2c": "g2c-v2",
+  "g3": "g3-cpsat-v2",
+  "agent": "agent-v1",
+  "hybrid": "hybrid-v1"
+ },
+ "price_assumption": {
+  "model": "glm-4-flash",
+  "input_per_m_cny": 0.0,
+  "output_per_m_cny": 0.0
+ },
+ "n_rows": 20,
+ "configs": [
+  "hybrid"
+ ],
+ "split": "test",
+ "requests": "data\\requests\\eval_set_fullcost.jsonl"
+}

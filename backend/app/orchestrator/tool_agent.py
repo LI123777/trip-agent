@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import re
 import time
 from typing import Any, Awaitable, Callable
@@ -78,9 +79,9 @@ OPTIMIZE_SCHEDULE_TOOL: dict = {
                 },
                 "min_non_food_per_day": {
                     "type": "integer",
-                    "minimum": 1,
+                    "minimum": 0,
                     "maximum": 3,
-                    "description": "每天至少安排的非美食景点数，默认 2",
+                    "description": "每天至少安排的非美食景点数；纯美食兴趣可传 0，其余兴趣默认 2",
                 },
                 "locked_days": {
                     "type": "array",
@@ -405,13 +406,28 @@ class AgentToolbox:
                 candidate_pool.append(poi)
 
         locked_days = self._resolve_locked_days(args)
+        max_per_day = max(2, min(int(args.get("max_per_day") or 3), 4))
+        interests_set = {str(item).strip() for item in (self.request.get("interests") or []) if str(item).strip()}
+        raw_non_food = args.get("min_non_food_per_day")
+        if interests_set == {"美食"}:
+            # 纯美食兴趣需满足 >=60% 美食点位，限制非美食下限避免与 interest_match 数学互斥
+            feasible_cap = max(0, max_per_day - math.ceil(0.6 * max_per_day))
+            min_non_food = 0 if raw_non_food is None else max(0, min(int(raw_non_food), feasible_cap))
+        elif raw_non_food is not None:
+            min_non_food = max(0, min(int(raw_non_food), max_per_day))
+        elif "美食" in interests_set and max_per_day <= 2:
+            # 轻松 2 点/天且含美食兴趣时，保证至少 1 景点 + 1 美食，兼顾兴趣覆盖与体验
+            min_non_food = 1
+        else:
+            min_non_food = min(2, max_per_day)
+
         solver_options: dict[str, Any] = {
             "must_visit_ids": list(args.get("must_visit_ids") or []),
             "exclude_ids": list(args.get("exclude_ids") or []),
             "exclude_categories": list(args.get("exclude_categories") or []),
             "earliest_start": args.get("earliest_start") or "09:00",
-            "max_per_day": int(args.get("max_per_day") or 3),
-            "min_non_food_per_day": int(args.get("min_non_food_per_day") or 2),
+            "max_per_day": max_per_day,
+            "min_non_food_per_day": min_non_food,
             "locked_days": locked_days,
         }
         solved = await asyncio.to_thread(
@@ -522,12 +538,19 @@ class AgentToolbox:
                 for spot in spots
                 if isinstance(spot, dict) and (self.poi_map.get(str(spot.get("poi_id") or "")) or {}).get("category") != "food"
             ]
-            if len(attractions) < 2:
+            interests_set = {str(item).strip() for item in (self.request.get("interests") or []) if str(item).strip()}
+            if interests_set == {"美食"}:
+                required_attractions = 0
+            elif "美食" in interests_set and len(spots) <= 2:
+                required_attractions = 1
+            else:
+                required_attractions = 2
+            if len(attractions) < required_attractions:
                 issues.append(
                     {
                         "check": "daily_attractions",
                         "error_type": "daily_attractions",
-                        "detail": f"第{day['day']}天至少安排 2 个非美食景点（美食只作为餐饮推荐）",
+                        "detail": f"第{day['day']}天至少安排 {required_attractions} 个非美食景点（当前 {len(attractions)} 个）",
                     }
                 )
 

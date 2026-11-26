@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- 2026-11-26 **P0 专项增强：RAG 全链路治理闭环 + Hybrid 误差定向修复（20/20 = 100%）**
+  - RAG 治理与缓存：新增版本化检索意图规则 `data/guides/retrieval_rules.json` 与 `app/rag/query_rewrite.py`（默认零延迟规则扩展 + 可选 `RAG_LLM_REWRITE=1` LLM 改写，并将全局扩展词限定在城市过滤内以杜绝跨城 Query Expansion Drift）；为 `reranker.py` 落地 Redis + 内存 LRU 双级缓存（热命中 **P50 `458.59ms → 225.88ms` [-50.7%]**）；新增离线知识库一致性门禁 `knowledge_validation.py` / `scripts/validate_knowledge_base.py` 接入 CI；`evaluate_rag.py` 独立统计 `cross_city_pollution`（33 条城市过滤查询严格 `0.000`）
+  - Hybrid 误差归因与闭环修复：修复单兴趣 `["美食"]` 与 `min_non_food_per_day=2` / `_submit_itinerary` 互斥冲突、修正 CP-SAT 退避优先级（先松弛非美食偏好保住硬兴趣覆盖）、升级 `order_day()` 支持昼夜混排自动顺延首点时间以满足 ≤10h 日跨度并新增 `exclude_conflicts_with_interest` 诊断；在线复测 `eval_set_fullcost.jsonl` `test` 集（n=20，`glm-4-flash`）从 v1 `16/20 (80%)` 提升至 **`20/20 (100.0%)`**，软约束 **`21/24 (87.5%)`** 全场第一，输出 Token **`266`（较纯 ReAct -80%）**，墙钟 `201.0s`（P50 `19.4s`，4.4× 提速）；全量后端单测升至 **`178 passed`（0 warning）**
 - 2026-11-26 **第四周：作品集门面重塑、工程收口与求职交付包**
   - 轻量生产收口：新增可配置按 IP 滑动窗口限流中间件（`app/core/rate_limit.py`，`RATE_LIMIT_RPM`，默认关闭，公网保护高成本 LLM/视觉端点返回 `429` + `Retry-After`）；修复 `db_models.py` 中 `datetime.utcnow` 弃用告警（pytest 0 warning）；清理仓库本机绝对路径
   - 演示与文档全面升级：升级 `backend/scripts/demo.py` 支持 `g3/g2/g2c/agent/hybrid` 与全成本账单/软约束/工具轨迹打印；重构面试官视角 `README.md`；同步 `docs/architecture.md`、`docs/api.md`、`docs/integrations.md`、`docs/rag.md`；升级 `docs/interview.md` 并新增 `docs/resume_and_demo.md`（三方向简历模板 + 60 秒演示脚本）

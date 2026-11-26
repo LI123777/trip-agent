@@ -15,6 +15,7 @@ import re
 from app.config import settings
 from app.rag.embeddings import embed_texts
 from app.rag.ingest import load_guide_chunks
+from app.rag.query_rewrite import rewrite_query
 from app.rag.reranker import rerank_hits
 from app.rag.vector_store import ChromaStore
 
@@ -223,20 +224,27 @@ async def retrieve(
     *,
     mode: str = "hybrid_rerank",
     use_rerank: bool = True,
+    use_rewrite: bool = True,
+    use_rerank_cache: bool = True,
 ) -> list[dict]:
-    """统一检索入口，支持消融模式切换与无专属城市攻略自动回退通用指南。"""
+    """统一检索入口，支持查询改写、消融模式切换、Rerank 双级缓存与无专属城市攻略自动回退通用指南。"""
     recall_k = max(top_k * 2, 8)
     hits: list[dict] = []
+
+    effective_query = query
+    if use_rewrite and mode != "legacy_lexical":
+        rw = await rewrite_query(query, city=city)
+        effective_query = rw.get("rewritten") or query
 
     if mode == "legacy_lexical":
         hits = await asyncio.to_thread(legacy_lexical_search, query=query, city=city, top_k=top_k)
         hits = [{**item, "sources": ["legacy_lexical"]} for item in hits]
     elif mode == "bm25":
-        hits = await asyncio.to_thread(bm25_search, query=query, city=city, top_k=top_k)
+        hits = await asyncio.to_thread(bm25_search, query=effective_query, city=city, top_k=top_k)
         hits = [{**item, "sources": ["bm25"]} for item in hits]
     elif mode == "vector":
         try:
-            hits = await vector_search(query=query, city=city, top_k=top_k)
+            hits = await vector_search(query=effective_query, city=city, top_k=top_k)
         except Exception as exc:  # noqa: BLE001
             logger.warning("vector search failed in vector mode: %s", exc)
             hits = []
@@ -244,11 +252,11 @@ async def retrieve(
     else:
         vector_hits: list[dict] = []
         try:
-            vector_hits = await vector_search(query=query, city=city, top_k=recall_k)
+            vector_hits = await vector_search(query=effective_query, city=city, top_k=recall_k)
         except Exception as exc:  # noqa: BLE001  向量不可用时平滑降级
             logger.warning("vector search failed, fallback to bm25: %s", exc)
             vector_hits = []
-        bm25_hits = await asyncio.to_thread(bm25_search, query=query, city=city, top_k=recall_k)
+        bm25_hits = await asyncio.to_thread(bm25_search, query=effective_query, city=city, top_k=recall_k)
         hits = rrf_fuse(
             [
                 ("vector", vector_hits, 1.2),
@@ -257,10 +265,18 @@ async def retrieve(
             k=RRF_K,
         )
         if mode == "hybrid_rerank" and use_rerank and hits:
-            hits = await rerank_hits(query, hits[:recall_k], top_k=top_k)
+            hits = await rerank_hits(effective_query, hits[:recall_k], top_k=top_k, use_cache=use_rerank_cache)
         else:
             hits = hits[:top_k]
 
     if not hits and city and city != "通用":
-        return await retrieve(query, city="通用", top_k=top_k, mode=mode, use_rerank=use_rerank)
+        return await retrieve(
+            query,
+            city="通用",
+            top_k=top_k,
+            mode=mode,
+            use_rerank=use_rerank,
+            use_rewrite=use_rewrite,
+            use_rerank_cache=use_rerank_cache,
+        )
     return hits[:top_k]

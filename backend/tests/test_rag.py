@@ -106,12 +106,16 @@ async def test_reranker_reorders_and_degrades_gracefully(monkeypatch: pytest.Mon
             return FakeResp()
 
     monkeypatch.setattr(reranker.httpx, "AsyncClient", FakeClient)
+    reranker.clear_rerank_cache()
     out = await reranker.rerank_hits("故宫预约", hits, top_k=2)
     assert out[0]["id"] == "c2"
     assert out[0]["reranked"] is True
+    assert out[0]["rerank_cached"] is False
     assert out[0]["rerank_score"] == 0.96
 
-    # 模拟接口故障平滑降级
+    # 模拟接口故障平滑降级（清空缓存确保真正走到网络降级分支）
+    reranker.clear_rerank_cache()
+
     class BrokenClient(FakeClient):
         async def post(self, *args, **kwargs):
             raise RuntimeError("rerank timeout")
@@ -188,3 +192,95 @@ async def test_guide_service_uses_deterministic_cache_key(monkeypatch: pytest.Mo
     assert result["ok"] is True
     expected_key = guide_cache_key("故宫 预约", "北京")
     assert seen_keys == [expected_key, f"set:{expected_key}"]
+
+
+def test_rule_rewrite_query_expands_domain_terms_and_deduplicates() -> None:
+    from app.rag.query_rewrite import rule_rewrite_query
+
+    rw = rule_rewrite_query("带娃下雨去北京故宫怎么玩", city="北京")
+    assert rw["method"] == "rule"
+    assert "亲子" in rw["rewritten"]
+    assert "室内备选" in rw["rewritten"]
+    assert "实名预约" in rw["rewritten"]
+
+    noop = rule_rewrite_query("普通散步", city="不存在的城市")
+    assert noop["method"] == "noop"
+    assert noop["rewritten"] == "普通散步"
+
+    # 无 city 过滤的跨城查询不得注入高频全局扩展词，防止 Query Expansion Drift 引发跨城污染
+    cross = rule_rewrite_query("布达拉宫 大昭寺 西藏牦牛博物馆", city=None)
+    assert cross["method"] == "noop"
+    assert "实名预约" not in cross["rewritten"]
+
+
+@pytest.mark.asyncio
+async def test_reranker_cache_hits_and_avoids_duplicate_http_calls(monkeypatch: pytest.MonkeyPatch) -> None:
+    hits = [
+        {"id": "c1", "text": "普通路线", "score": 0.03},
+        {"id": "c2", "text": "故宫实名预约与周一闭馆", "score": 0.02},
+    ]
+    monkeypatch.setenv("RERANK_ENABLED", "1")
+    monkeypatch.setenv("RERANK_API_KEY", "test-key")
+    reranker.clear_rerank_cache()
+
+    calls = {"count": 0}
+
+    class CountingResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"results": [{"index": 1, "relevance_score": 0.94}, {"index": 0, "relevance_score": 0.15}]}
+
+    class CountingClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, *args, **kwargs):
+            calls["count"] += 1
+            return CountingResp()
+
+    monkeypatch.setattr(reranker.httpx, "AsyncClient", CountingClient)
+    first = await reranker.rerank_hits("故宫 预约", hits, top_k=2)
+    second = await reranker.rerank_hits("  故宫   预约 ", hits, top_k=2)
+
+    assert calls["count"] == 1
+    assert first[0]["id"] == "c2" and first[0]["rerank_cached"] is False
+    assert second[0]["id"] == "c2" and second[0]["rerank_cached"] is True
+    stats = reranker.rerank_cache_stats()
+    assert stats["hits"] == 1 and stats["misses"] == 1
+
+
+def test_knowledge_base_consistency_gate_passes() -> None:
+    from app.rag.knowledge_validation import validate_knowledge_base
+
+    errors = validate_knowledge_base()
+    assert errors == [], f"知识库一致性校验失败: {errors}"
+
+
+def test_rag_eval_separates_cross_city_pollution_metric() -> None:
+    import importlib.util
+
+    script_path = Path(__file__).resolve().parents[1] / "scripts" / "evaluate_rag.py"
+    spec = importlib.util.spec_from_file_location("evaluate_rag_mod", script_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    item = {"expected_city": "西安", "relevant_sections": ["预约与闭馆"], "relevant_keywords": ["兵马俑"]}
+    sample_hits = [
+        {"id": "1", "text": "## 预约与闭馆\n兵马俑需提前预约", "metadata": {"city": "西安", "section": "预约与闭馆"}},
+        {"id": "2", "text": "## 预约与闭馆\n故宫需提前预约", "metadata": {"city": "北京", "section": "预约与闭馆"}},
+        {"id": "3", "text": "# 西安 攻略\n免责声明", "metadata": {"city": "西安", "section": "西安 攻略"}},
+    ]
+    metrics = mod.compute_query_metrics(sample_hits, item, top_k=3)
+    assert metrics["top1"] == 1.0
+    assert abs(metrics["cross_city_pollution"] - 1 / 3) < 1e-3
+    assert abs(metrics["boilerplate_rate"] - 1 / 3) < 1e-3
+    assert abs(metrics["noise_rate"] - 2 / 3) < 1e-3

@@ -1,14 +1,23 @@
-"""Cross-Encoder Reranker 客户端（SiliconFlow / Jina / BGE 兼容 /rerank 接口，失败无感降级）。"""
+"""Cross-Encoder Reranker 客户端（双级缓存 Redis + 内存 LRU，超时/无 Key 无感降级）。"""
 from __future__ import annotations
 
+from collections import OrderedDict
+import hashlib
 import logging
 import os
 
 import httpx
 
 from app.config import settings
+from app.services.stats_service import cache_service
 
 logger = logging.getLogger(__name__)
+
+RERANK_CACHE_TTL_SEC = 6 * 3600
+RERANK_MEM_CACHE_MAX = 256
+
+_MEM_CACHE: OrderedDict[str, list[dict]] = OrderedDict()
+_CACHE_STATS = {"hits": 0, "misses": 0, "mem_hits": 0, "redis_hits": 0}
 
 
 def rerank_enabled() -> bool:
@@ -19,28 +28,116 @@ def rerank_enabled() -> bool:
     return bool(api_key)
 
 
+def rerank_cache_key(query: str, hits: list[dict], model: str) -> str:
+    """稳定 SHA-256 缓存键（绑定模型名 + 标准化 query + 候选 ID 序列）。"""
+    normalized = " ".join(str(query or "").strip().lower().split())
+    candidate_ids = [str(item.get("id") or idx) for idx, item in enumerate(hits)]
+    raw = f"{model}|{normalized}|{'|'.join(candidate_ids)}"
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
+    return f"trip:rerank:{digest}"
+
+
+def clear_rerank_cache() -> None:
+    """清空内存缓存与统计计数（供测试与冷启动对比使用）。"""
+    _MEM_CACHE.clear()
+    for key in _CACHE_STATS:
+        _CACHE_STATS[key] = 0
+
+
+def rerank_cache_stats() -> dict[str, int | float]:
+    total = _CACHE_STATS["hits"] + _CACHE_STATS["misses"]
+    hit_rate = round(_CACHE_STATS["hits"] / total, 4) if total else 0.0
+    return {**_CACHE_STATS, "total": total, "hit_rate": hit_rate}
+
+
+def _mem_get(key: str) -> list[dict] | None:
+    cached = _MEM_CACHE.get(key)
+    if cached is not None:
+        _MEM_CACHE.move_to_end(key)
+    return cached
+
+
+def _mem_set(key: str, value: list[dict]) -> None:
+    _MEM_CACHE[key] = value
+    _MEM_CACHE.move_to_end(key)
+    while len(_MEM_CACHE) > RERANK_MEM_CACHE_MAX:
+        _MEM_CACHE.popitem(last=False)
+
+
+def _apply_cached_scores(
+    hits: list[dict],
+    scored_entries: list[dict],
+    *,
+    top_k: int,
+) -> list[dict]:
+    by_id = {str(item.get("id") or idx): item for idx, item in enumerate(hits)}
+    out: list[dict] = []
+    for entry in scored_entries:
+        cid = str(entry.get("id") or "")
+        orig = by_id.get(cid)
+        if orig is None:
+            continue
+        score = round(float(entry.get("score", orig.get("score", 0.0))), 4)
+        out.append(
+            {
+                **orig,
+                "rrf_score": orig.get("score"),
+                "rerank_score": score,
+                "score": score,
+                "reranked": True,
+                "rerank_cached": True,
+            }
+        )
+    out.sort(key=lambda item: item["score"], reverse=True)
+    return out[:top_k]
+
+
 async def rerank_hits(
     query: str,
     hits: list[dict],
     *,
     top_k: int = 5,
     timeout: float = 6.0,
+    use_cache: bool = True,
 ) -> list[dict]:
-    """对召回候选做 Cross-Encoder 精排；无 Key / 关闭 / 超时 / 异常时平滑降级返回原序。"""
+    """对召回候选做 Cross-Encoder 精排；支持 Redis+LRU 双级缓存，异常时平滑降级返回原序。"""
     if not hits:
         return []
     if len(hits) == 1 or not rerank_enabled():
-        return [{**item, "reranked": False} for item in hits[:top_k]]
+        return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
 
     api_key = os.getenv("RERANK_API_KEY") or settings.rerank_api_key
     base_url = (os.getenv("RERANK_BASE_URL") or settings.rerank_base_url).rstrip("/")
     model = os.getenv("RERANK_MODEL") or settings.rerank_model
+    cache_key = rerank_cache_key(query, hits, model)
+
+    if use_cache:
+        mem_entries = _mem_get(cache_key)
+        if mem_entries is not None:
+            restored = _apply_cached_scores(hits, mem_entries, top_k=top_k)
+            if restored:
+                _CACHE_STATS["hits"] += 1
+                _CACHE_STATS["mem_hits"] += 1
+                return restored
+        try:
+            redis_entries = await cache_service.get_json(cache_key)
+        except Exception:  # noqa: BLE001
+            redis_entries = None
+        if isinstance(redis_entries, list) and redis_entries:
+            restored = _apply_cached_scores(hits, redis_entries, top_k=top_k)
+            if restored:
+                _mem_set(cache_key, redis_entries)
+                _CACHE_STATS["hits"] += 1
+                _CACHE_STATS["redis_hits"] += 1
+                return restored
+        _CACHE_STATS["misses"] += 1
+
     url = f"{base_url}/rerank"
     payload = {
         "model": model,
         "query": query,
         "documents": [str(item.get("text") or "")[:1000] for item in hits],
-        "top_n": min(top_k, len(hits)),
+        "top_n": len(hits),  # 缓存全部候选分数，方便不同 top_k 复用
     }
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -53,13 +150,14 @@ async def rerank_hits(
             body = response.json()
     except Exception as exc:  # noqa: BLE001  精排失败不影响主检索链路
         logger.warning("rerank failed, fallback to RRF order: %s", exc)
-        return [{**item, "reranked": False} for item in hits[:top_k]]
+        return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
 
     raw_results = body.get("results") or body.get("data") or []
     if not isinstance(raw_results, list) or not raw_results:
-        return [{**item, "reranked": False} for item in hits[:top_k]]
+        return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
 
     reranked: list[dict] = []
+    cache_entries: list[dict] = []
     seen_indices: set[int] = set()
     for entry in raw_results:
         if not isinstance(entry, dict):
@@ -72,16 +170,28 @@ async def rerank_hits(
         if raw_score is None:
             raw_score = entry.get("score", hits[idx].get("score", 0.0))
         score = round(float(raw_score), 4)
+        cid = str(hits[idx].get("id") or idx)
+        cache_entries.append({"id": cid, "score": score})
         item = {
             **hits[idx],
             "rrf_score": hits[idx].get("score"),
             "rerank_score": score,
             "score": score,
             "reranked": True,
+            "rerank_cached": False,
         }
         reranked.append(item)
 
     if not reranked:
-        return [{**item, "reranked": False} for item in hits[:top_k]]
+        return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
+
     reranked.sort(key=lambda item: item["score"], reverse=True)
+    if use_cache and cache_entries:
+        cache_entries.sort(key=lambda entry: entry["score"], reverse=True)
+        _mem_set(cache_key, cache_entries)
+        try:
+            await cache_service.set_json(cache_key, cache_entries, ttl_seconds=RERANK_CACHE_TTL_SEC)
+        except Exception:  # noqa: BLE001
+            pass
+
     return reranked[:top_k]

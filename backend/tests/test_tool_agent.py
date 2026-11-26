@@ -277,3 +277,45 @@ def test_context_trimming_and_itinerary_diff() -> None:
     assert diff["time_changed_count"] == 1
     assert diff["cost_delta_cny"] == -60
     assert "第1天" in diff["summary"]
+
+
+def test_hybrid_agent_food_only_request_passes_all_hard_checks() -> None:
+    pois, _ = _valid_itinerary()
+    food_req = {
+        "city": "北京",
+        "days": 3,
+        "budget_cny": 1500,
+        "hotel_level": "经济型",
+        "travelers": 1,
+        "interests": ["美食"],
+        "constraints": [{"text": "不早起", "kind": "soft"}],
+    }
+    responses = [
+        {
+            "content": "",
+            "tool_calls": [
+                {
+                    "id": "f1",
+                    "name": "optimize_schedule",
+                    "arguments": json.dumps({"earliest_start": "10:00", "max_per_day": 3}),
+                }
+            ],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+        {
+            "content": "",
+            "tool_calls": [{"id": "f2", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True})}],
+            "prompt_tokens": 10,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        return responses.pop(0)
+
+    result = asyncio.run(run_tool_agent(food_req, pois, mode="hybrid", chat_fn=fake_chat, mcp_servers={}))
+    assert result["status"] == "success", result
+    assert all(item["ok"] for item in result["checks"]), result["checks"]

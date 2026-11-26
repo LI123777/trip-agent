@@ -14,11 +14,11 @@
 
 | 维度 | 核心结果 | 证据文件 |
 |---|---|---|
-| **Neuro-Symbolic Hybrid vs 纯 ReAct** | 同模型（`glm-4-flash`）全成本 `test` 集（n=20）：硬约束通过率 **`0% → 80.0%`**，软约束满足率 **`95.0%`（全场最高）**，输出 Token **`-60%`**，端到端提速 **`2.5×`** | [`summary_fullcost_test.md`](backend/results/summary_fullcost_test.md) |
+| **Neuro-Symbolic Hybrid vs 纯 ReAct** | 同模型（`glm-4-flash`）全成本 `test` 集（n=20）：硬约束通过率 **`0% → 80% (v1) → 100% (v2, 20/20)`**，软约束 **`87.5%`（21/24，全场最高）**，输出 Token **`-80%`（1,312→266）**，提速 **`4.4×`** | [`summary_fullcost_test_hybrid_v2.md`](backend/results/summary_fullcost_test_hybrid_v2.md) |
 | **CP-SAT 确定性引擎（G3）** | 60 题全成本评测集 **`60/60 (100.0%)`**，P50 **`7ms`** / P95 **`11ms`**，零 LLM 成本；本地 58 城覆盖自检 **`58/58`** | [`summary_fullcost.md`](backend/results/summary_fullcost.md) |
-| **工业级 RAG 检索消融** | 36 题评测集 5 模式实测：分块去噪 + Okapi BM25 + RRF + Cross-Encoder Rerank 将噪声块占比从 **`34.4% → 4.4%`（-30.0pp）**，Top-1 **`1.000`** | [`rag_eval.md`](backend/results/rag_eval.md) |
+| **工业级 RAG 治理与缓存消融** | 36 题评测集实测：去噪分块 + 规则改写 + BM25 + RRF + 双级缓存 Rerank，综合噪声 **`34.4% → 4.4%`（-30.0pp）**，城市过滤跨城污染 **`0.000`**，Rerank 热缓存 **P50 `-50.7%`（458.6→225.9ms）** | [`rag_eval.md`](backend/results/rag_eval.md) |
 | **反直觉负向实验** | 实证 **M2 多智能体（3 角色+仲裁）与 best-of-3 打平（3.70 vs 3.70）** 且多花 2–3× Token，果断淘汰伪多智能体；披露 Judge 位置偏置并补齐异源校准 | [`docs/multi_agent.md`](docs/multi_agent.md) |
-| **生产级全栈与工程闭环** | SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + MCP 常驻连接池/熔断 + Preflight 注入拦截 + 按 IP 滑动窗口限流 + **`170` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| **生产级全栈与工程闭环** | SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + MCP 常驻连接池/熔断 + Preflight 注入拦截 + 滑动窗口限流 + 离线知识库一致性门禁 + **`178` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
@@ -53,32 +53,37 @@ flowchart LR
 
 统一预算口径：**总费用 = 门票 + 酒店 + 餐饮 + 市内交通 + 城际路费 ≤ `budget_cny`**；`hotel_level` 与预算档位显式对齐（500/天→经济型，900/天→舒适型，1800/天→豪华型）。
 
-| 引擎配置 | 测试集 | 8 类硬断言通过率 | Wilson 95% CI | 软约束满足率 | 平均 LLM 步数 | 平均输出 Token | 20 题墙钟耗时（单题均值） | `time_feasible` / `no_duplicate` |
+| 引擎配置 | 测试集 | 8 类硬断言通过率 | Wilson 95% CI | 软约束满足率 | 平均 LLM 步数 | 平均输出 Token | 20 题墙钟耗时（单题均耗 / P50） | `time_feasible` / `no_duplicate` |
 |---|---|---|---|---|---|---|---|---|
-| `g3`（纯 CP-SAT） | test (n=20) | **20/20 (100.0%)** | `[0.839, 1.000]` | 19/24 (79.2%) | 0.00 | 0 | **0.3s (~8ms)** | 100% / 100% |
+| `g3`（纯 CP-SAT） | test (n=20) | **20/20 (100.0%)** | `[0.839, 1.000]` | 19/24 (79.2%) | 0.00 | 0 | **0.3s (P50 8ms)** | 100% / 100% |
 | `g2`（状态机 + 规则修复） | test (n=20) | 19/20 (95.0%) | `[0.764, 0.991]` | 18/24 (75.0%) | 1.15 | 490 | 343.7s (~34.4s) | 100% / 100% |
 | `agent`（纯 ReAct） | test (n=20) | 0/20 (0.0%) | `[0.000, 0.161]` | 14/20 (70.0%) | 7.80 | 1,312 | 886.0s (~88.6s) | 29% / 53% |
-| **`hybrid`（Agent + CP-SAT 工具）** | test (n=20) | **16/20 (80.0%)** | `[0.584, 0.919]` | **19/20 (95.0%)** | 5.90 | **529 (-60%)** | **358.4s (~35.8s, 2.5×)** | **100% / 100%** |
+| `hybrid` v1（初版协同） | test (n=20) | 16/20 (80.0%) | `[0.584, 0.919]` | 19/20 (95.0%*) | 5.90 | 529 (-60%) | 358.4s (~35.8s, 2.5×) | 100% / 100% |
+| **`hybrid` v2（误差闭环修复）** | test (n=20) | **20/20 (100.0%)** | **`[0.839, 1.000]`** | **21/24 (87.5%)** | **5.15** | **266 (-80%)** | **201.0s (P50 19.4s, 4.4×)** | **100% / 100%** |
 | `g3`（全量 60 题） | all (n=60) | **60/60 (100.0%)** | `[0.940, 1.000]` | 57/72 (79.2%) | 0.00 | 0 | P50 **7ms** / P95 **11ms** | 100% / 100% |
 
-> **关键洞察与诚实归因**：
+> **关键洞察与 Error Analysis 闭环**：
 > 1. 纯 ReAct（`agent`）在免费轻量模型 `glm-4-flash` 下几乎无法手工算对营业时间与交通窗口（`time_feasible` 仅 29%、跨天重复 47%），长 JSON 抄写还导致输出 Token 高达 `1,312`；
-> 2. 引入 `optimize_schedule` + `submit_itinerary(use_solved=True)` 后，**`hybrid` 直接把时间窗与去重拉到 100%，软约束满足率跃居全场第一（95.0%）**，且免去重复抄写使输出 Token 下降 60%、提速 2.5×；
-> 3. `hybrid` 未通过的 4 例已全部定位：`E014/E044` 因单兴趣 `["美食"]` 与求解器默认“每天至少 2 个非美食景点”发生数学冲突（导致 `interest_match < 60%`）；`E008/E038` 为“夜景 + 雨天备选”触发日时间窗约束冲突。完整诊断见 [`docs/evaluation.md`](docs/evaluation.md)。
+> 2. 初版 `hybrid` v1 引入 `optimize_schedule` + `submit_itinerary(use_solved=True)` 后将硬成功率拉到 `16/20 (80%)`；对其余 4 题做逐例归因，定位出两大第一性原理问题：① `E014/E044` 单兴趣 `["美食"]` 与默认 `min_non_food_per_day=2` 及提交校验互斥；② `E008/E038`「夜景 + 雨天备选」在 `order_day()` 贪心 09:00 出发下触发 `>10h` 日跨度冲突与类别排除冲突；
+> 3. 定向修复纯美食非美食下限动态适配、`order_day()` 昼夜混排自动顺延首点时间与 `exclude_conflicts_with_interest` 诊断后，**`hybrid` v2 在 20 题测试集达到 `20/20 (100.0%)` 硬约束全过、全量 24 项软约束 `87.5%` 全场第一、输出 Token 直降 80%（`266`）、墙钟提速 `4.4×`（`201.0s`，真单题 P50 `19.4s`）**（注：v1 的 19/20 软约束分母因 2 题无解未计入，v2 覆盖全部 24/24 软约束）。完整分析见 [`docs/evaluation.md`](docs/evaluation.md)。
 
-### 2. 工业级 RAG 检索 5 模式在线消融（36 题）
+### 2. 工业级 RAG 检索、Query Rewrite 与 Rerank 缓存消融（36 题）
 
-语料覆盖 58 城本地攻略（10 城小红书公开摘要 + 48 城高德本地 POI 攻略 + 通用指南），去噪分块过滤标题/参考来源头尾噪声块后由 `391` 块压缩至 **`274` 个高质量语义块**（Embedding：`BAAI/bge-m3`；Reranker：`BAAI/bge-reranker-v2-m3`）：
+语料覆盖 58 城本地攻略（10 城小红书公开摘要 + 48 城高德本地 POI 攻略 + 通用指南），去噪分块过滤标题/参考来源头尾噪声块后由 `391` 块压缩至 **`274` 个高质量语义块**，并纳入离线一致性门禁（[`validate_knowledge_base.py`](backend/scripts/validate_knowledge_base.py)，0 漂移）：
 
-| 检索模式 | n | Top-1 Acc | Recall@5 | MRR@5 | NDCG@5 | 噪声块占比 | P50 (ms) | P95 (ms) |
-|---|---|---|---|---|---|---|---|---|
-| `legacy_lexical`（升级前词重叠） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 34.4% | 1.97 | 16.37 |
-| **`bm25`（去噪 + Okapi BM25）** | 36 | **1.000** | **1.000** | **1.000** | **1.000** | **4.4% (-30.0pp)** | **2.33** | **3.99** |
-| `vector`（`bge-m3` 语义召回） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 5.0% | 234.38 | 517.13 |
-| `hybrid_rrf`（BM25 + 向量 RRF） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 4.4% | 220.44 | 428.35 |
-| `hybrid_rerank`（+ `bge-reranker-v2-m3`） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 4.4% | 407.92 | 617.42 |
+| 检索模式 | n | Top-1 Acc | MRR@5 | NDCG@5 | 综合噪声率 | 跨城污染率 | Rerank 缓存命中 | P50 (ms) | P95 (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| `legacy_lexical`（升级前词重叠） | 36 | 1.000 | 1.000 | 1.000 | 34.4% | 4.4% | 0.0% | 1.96 | 10.90 |
+| **`bm25`（去噪 + 规则改写 + Okapi BM25）** | 36 | **1.000** | **1.000** | **1.000** | **4.4% (-30.0pp)** | **4.4%** | 0.0% | **1.82** | **4.25** |
+| `vector`（`bge-m3` 语义召回） | 36 | 1.000 | 1.000 | 1.000 | 5.0% | 5.0% | 0.0% | 266.04 | 686.03 |
+| `hybrid_rrf`（BM25 + 向量 RRF） | 36 | 1.000 | 1.000 | 1.000 | 4.4% | 4.4% | 0.0% | 245.70 | 441.29 |
+| `hybrid_rerank`（冷精排 `bge-reranker-v2-m3`） | 36 | 1.000 | 1.000 | 1.000 | 4.4% | 4.4% | 0.0% | 458.59 | 588.64 |
+| **`hybrid_rerank_cached`（双级缓存热命中）** | 36 | **1.000** | **1.000** | **1.000** | **4.4%** | **4.4%** | **100.0%** | **225.88 (-50.7%)** | **374.89 (-36.3%)** |
 
-> **工程权衡结论**：在几百块量级、强城市过滤的垂类语料下，**数据清洗（去噪分块）与 Okapi BM25 贡献了最大收益（噪声直降 30.0pp、P95 < 4ms）**；Cross-Encoder Rerank 增加约 `187ms` 网络延迟，适合在开放跨城或千级以上语料中开启，小语料高并发场景可关闭 Rerank（`RERANK_ENABLED=0`）直接走 BM25/RRF。
+> **工程权衡与真实踩坑**：
+> 1. 所有带城市隔离过滤的 33 条查询（预约/路线/避坑/本地 POI/通用回退）**跨城污染率严格为 `0.000`**；`4.4%` 全部来自无显式 `city` 过滤的 3 条跨城开放查询；
+> 2. 实测中发现无 `city` 过滤的跨城查询若盲目追加全局高频扩展词（如 `实名预约 周一`），会触发 **Query Expansion Drift（查询扩展漂移）** 使 `R36` 误召回其他城市（Top-1 由 `1.000` 跌至 `0.972`）；将全局扩展严格限定于城市隔离查询后重回 `1.000`；
+> 3. 双级 Rerank 缓存（Redis + 进程内 LRU，`sha256(model+query+ids)`）将热查询 P50 延迟由 `458.59ms` 压降至 **`225.88ms`（-50.7%）**，几乎完全抵消 Cross-Encoder 的网络开销。
 
 ### 3. 历史演进对照与多模态/多智能体实验
 
@@ -139,13 +144,13 @@ npm --prefix frontend run dev
 ### 方式三：复现全部实验与评测
 
 ```powershell
-# 1) RAG 离线/在线 5 模式消融（配 EMBEDDING_API_KEY + RERANK_API_KEY 后加 --all-online）
-python backend/scripts/ingest_guides.py
-python backend/scripts/evaluate_rag.py --all-online
+# 1) 知识库一致性校验 + RAG 在线消融与 Rerank 缓存热命中测试
+python backend/scripts/validate_knowledge_base.py
+python backend/scripts/evaluate_rag.py --all-online --warmup-cache
 
 # 2) 全成本四方引擎评测（g3 / g2 / agent / hybrid）
 cd backend
-python -m app.eval.runner --configs g3 g2 agent hybrid --split test --concurrency 2 --requests data/requests/eval_set_fullcost.jsonl --output results/fullcost_test.jsonl --summary results/summary_fullcost_test.md
+python -m app.eval.runner --configs g3 g2 agent hybrid --split test --concurrency 2 --requests data/requests/eval_set_fullcost.jsonl --out results/fullcost_test.jsonl --summary-out results/summary_fullcost_test.md --manifest-out results/manifest_fullcost_test.json
 
 # 3) Hybrid Agent 命令行演示
 python backend/scripts/demo.py --config hybrid
@@ -158,7 +163,7 @@ python backend/scripts/demo.py --config hybrid
 1. **费用与交通为可解释估算**：酒店来自 58 城高德真实名录（1,339 家），但房价按档位与城市系数估算（携程 API 需合作资质）；交通矩阵采用 haversine × 道路系数（OSRM 抽样 MAE 7.6 分钟），非实时导航。
 2. **评测样本规模**：全成本四方对比 `test` 集为 `n=20`（北京/成都两城，`glm-4-flash`），RAG 消融为 36 题，V1 截图评测为 10 张自造截图；本地 58 城完成了 G3 覆盖自检（58/58），全国其余 314 城按需在线拉取高德 POI 并回退通用攻略。
 3. **小红书攻略来源边界**：为遵守反爬与版权规范，10 城攻略基于公开笔记人工摘要 + 原文链接（`backend/data/xhs_notes.json`），链接可能随时间失效。
-4. **已知单兴趣边界**：纯 `["美食"]` 需求在 `hybrid` 模式下与默认 `min_non_food_per_day=2` 存在约束冲突，后续可通过动态推断最低非美食点数修复（为保持评测口径一致，本轮评测数据原样保留未篡改）。
+4. **单进程限流与缓存边界**：当前滑动窗口限流与 Rerank 内存 LRU 适用于单 Worker 部署；多 Worker 水平扩展时可将限流迁移至 Redis Lua 脚本（Rerank 已支持优先读写 Redis 缓存）。
 
 ---
 

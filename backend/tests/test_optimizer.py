@@ -151,3 +151,65 @@ def test_schedule_returns_structured_infeasibility_diagnosis() -> None:
     assert late["status"] == "infeasible"
     assert late["diagnosis"]["reason_code"] in ("time_window_conflict", "constraints_overconstrained")
     assert late["diagnosis"]["relaxation_hints"]
+
+
+def test_order_day_shifts_start_for_daytime_and_night_mix() -> None:
+    from app.checks.itinerary import time_feasible
+    from app.optimizer.cpsat_scheduler import order_day
+
+    pois = {
+        "museum": {
+            "id": "museum",
+            "name": "市博物馆",
+            "category": "museum",
+            "lat": 39.90,
+            "lon": 116.40,
+            "open": "09:00",
+            "close": "17:00",
+            "duration_min": 120,
+        },
+        "night": {
+            "id": "night",
+            "name": "夜景地标",
+            "category": "night",
+            "lat": 39.91,
+            "lon": 116.41,
+            "open": "18:00",
+            "close": "22:00",
+            "duration_min": 120,
+        },
+    }
+    ordered = order_day(["museum", "night"], pois, start_min=9 * 60)
+    assert ordered is not None
+    # 首点自动顺延至 >= 10:00，使总日跨度 <= 10 小时
+    assert ordered["spots"][0]["start"] >= "10:00"
+    assert ordered["spots"][1]["end"] == "20:00"
+    check = time_feasible({"days": [{"day": 1, "spots": ordered["spots"]}]}, pois)
+    assert check["ok"], check
+
+
+def test_schedule_food_only_relaxes_non_food_and_keeps_interest_match() -> None:
+    request, candidates, poi_map = _setup(city="北京", days=3, interests=["美食"], budget=2000)
+    # 即便外部传入了冲突的 min_non_food_per_day=2，求解器也应优先保住硬约束 interest_match >= 60%
+    result = schedule(
+        request,
+        candidates,
+        poi_map,
+        solver_options={"earliest_start": "10:00", "max_per_day": 3, "min_non_food_per_day": 2},
+    )
+    assert result["status"] == "ok", result
+    checks = run_all(result["itinerary"], request, poi_map)
+    assert all(item["ok"] for item in checks), checks
+
+
+def test_schedule_diagnoses_exclude_conflicts_with_interest() -> None:
+    request, candidates, poi_map = _setup(city="北京", days=2, interests=["夜景"], budget=2500)
+    result = schedule(
+        request,
+        candidates,
+        poi_map,
+        solver_options={"exclude_categories": ["night", "attraction", "park", "museum", "art", "food"]},
+    )
+    assert result["status"] == "infeasible"
+    assert result["diagnosis"]["reason_code"] == "exclude_conflicts_with_interest"
+    assert result["diagnosis"]["relaxation_hints"]

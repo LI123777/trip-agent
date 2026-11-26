@@ -57,6 +57,9 @@ class Settings:
     rerank_enabled: bool = field(
         default_factory=lambda: os.getenv("RERANK_ENABLED", "1").lower() not in ("0", "false", "no", "off")
     )
+    rag_llm_rewrite: bool = field(
+        default_factory=lambda: os.getenv("RAG_LLM_REWRITE", "0").lower() in ("1", "true", "yes", "on")
+    )
     judge_api_key: str = field(
         default_factory=lambda: os.getenv("JUDGE_API_KEY") or os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", "")
     )
