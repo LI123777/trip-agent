@@ -16,9 +16,13 @@ class EmbeddingClient:
         self.model = settings.embedding_model
         self.client = AsyncOpenAI(api_key=settings.embedding_api_key, base_url=settings.embedding_base_url)
 
-    async def embed(self, texts: list[str]) -> list[list[float]]:
-        response = await self.client.embeddings.create(model=self.model, input=texts)
-        return [item.embedding for item in response.data]
+    async def embed(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
+            response = await self.client.embeddings.create(model=self.model, input=batch)
+            vectors.extend(item.embedding for item in response.data)
+        return vectors
 
 
 async def embed_texts(texts: list[str]) -> list[list[float]]:

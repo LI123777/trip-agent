@@ -2,7 +2,21 @@
 
 ## [Unreleased]
 
-- 2026-11-14 Docker + 一键启动：补全 backend/frontend Dockerfile（healthcheck、nginx `/api/` 反代 + Agent 300s 超时、静态缓存）、docker-compose（Redis/backend/frontend、健康检查、数据卷、依赖顺序）；新增 start.bat/stop.bat 与 start.ps1/stop.ps1（自动 Docker/本地模式、健康检查、日志、PID 管理、后台启动器 scripts/launch_detached.py）；本地模式实测 start/stop 通过，Docker 配置通过 YAML/结构校验（本机未安装 Docker，镜像构建未实测）；README/docs/docker.md/Makefile 更新
+- 2026-11-26 **第四周：作品集门面重塑、工程收口与求职交付包**
+  - 轻量生产收口：新增可配置按 IP 滑动窗口限流中间件（`app/core/rate_limit.py`，`RATE_LIMIT_RPM`，默认关闭，公网保护高成本 LLM/视觉端点返回 `429` + `Retry-After`）；修复 `db_models.py` 中 `datetime.utcnow` 弃用告警（pytest 0 warning）；清理仓库本机绝对路径
+  - 演示与文档全面升级：升级 `backend/scripts/demo.py` 支持 `g3/g2/g2c/agent/hybrid` 与全成本账单/软约束/工具轨迹打印；重构面试官视角 `README.md`；同步 `docs/architecture.md`、`docs/api.md`、`docs/integrations.md`、`docs/rag.md`；升级 `docs/interview.md` 并新增 `docs/resume_and_demo.md`（三方向简历模板 + 60 秒演示脚本）
+- 2026-11-25 **第三周：工业级 RAG 管线、软约束量化、异源 Judge 与全成本四方评测**
+  - 工业级 RAG：`rag/ingest.py` 去噪分块过滤纯标题与 `## 参考来源` 噪声（391 → 274 chunks）；实现纯 Python Okapi BM25（`k1=1.5, b=0.75`）+ RRF 融合（`k=60`）+ Cross-Encoder Rerank（`BAAI/bge-reranker-v2-m3`，无 Key 无感降级）；新增攻略忠实度检查 `rag/faithfulness.py` 与 36 题 RAG 评测 `evaluate_rag.py` + `GET /eval/rag`（在线 5 模式实测噪声 `34.4% → 4.4%`，Top-1 `1.000`）
+  - 评测科学化：新增 6 类半结构化软约束断言 `checks/soft_constraints.py`、`judge-v2-rubric` 独立异源 Judge 与 Spearman ρ / Cohen's κ 人机校准（`scripts/calibrate_judge.py`）；构建 60 题全成本对齐集 `eval_set_fullcost.jsonl`，完成 `g3` 全量（`60/60`）与 `test` 集四方对比（`agent 0%` vs `hybrid 80%硬 / 95%软 / -60%输出token / 2.5×提速` vs `g2 95%` vs `g3 100%`）；修复 `eval/runner.py` 并发信号量排队计时偏差与 `rag/embeddings.py` 32 条分批请求
+- 2026-11-25 **第二周：Neuro-Symbolic Hybrid Agent、SSE 实时流、多轮 Diff 与 MCP 连接池**
+  - 神经符号协同：扩展 `cpsat_scheduler.py` 支持 `must_visit_ids / exclude_ids / exclude_categories / earliest_start / max_per_day / min_non_food_per_day / locked_days` 及结构化无解诊断；升级 `tool_agent.py` 新增 `mode="hybrid"`（注入 `optimize_schedule` 工具 + `submit_itinerary(use_solved=True)` 零抄写提交）
+  - Context Engineering & SSE & 血缘：新增 `orchestrator/context.py`（紧凑行程摘要、结构化 Diff、消息滑动裁剪）；SQLite 扩展 `session_id / parent_trip_id / revision_note / diff_json / engine`；新增 `POST /trip/generate/stream`、`POST /trip/{id}/revise/stream`、`GET /trip/{id}/revisions`；前端新增 `AgentStreamPanel.vue` 与 `RevisionDiffCard.vue`，`frontend/nginx.conf` 配置 `proxy_buffering off`
+  - MCP 工程化：新增 `integrations/mcp_pool.py` 常驻进程连接池、超时熔断与自动重连、以及 `tools/list` 动态挂载到 Agent 工具集
+- 2026-11-25 **第一周：P0 缺陷清零、Preflight 护栏、异步防阻塞与 CI**
+  - 修复 `tool_agent.py` 多 tool_call 并行调用循环变量泄漏并改为 `asyncio.gather`；修复 `Result.vue` 路由参数变更不刷新；`guide_service.py` 改用 SHA-256 确定性缓存键；对齐 `replanner.py` 全成本预算修复与 `checks/itinerary.py::time_feasible` 时间窗检查
+  - 在线接入确定性 `preflight.py`（拦截 Prompt Injection / 越界请求 / 固定费用超预算）；同步阻塞操作迁移 `asyncio.to_thread`；新增 `X-Request-ID` 请求追踪中间件；精简冗余依赖并新增 `.github/workflows/ci.yml`
+- 2026-11-16 Docker Desktop 实测：WSL2 下 `docker compose up --build -d` 三容器 healthy，8080/8000 全链路生成通过
+- 2026-11-14 Docker + 一键启动：补全 backend/frontend Dockerfile（healthcheck、nginx `/api/` 反代 + Agent 300s 超时、静态缓存）、docker-compose（Redis/backend/frontend、健康检查、数据卷、依赖顺序）；新增 start.bat/stop.bat 与 start.ps1/stop.ps1（自动 Docker/本地模式、健康检查、日志、PID 管理、后台启动器 scripts/launch_detached.py）；本地模式实测 start/stop 通过，README/docs/docker.md/Makefile 更新
 - 2026-11-12 Agent 强化：新增 engine=agent 原生 function calling Agent（search_pois/get_weather/search_guides/get_hotels/submit_itinerary）；submit_itinerary 接 8 类硬校验，失败作为 observation 驱动模型修复；trip 新增 agent_trace 并在结果页展示时间线；新增 POST /trip/{id}/revise 真实修订（含补回未修改天/跨天去重确定性护栏）；新增 docs/agent.md 与单元测试（真实 GLM 冒烟 2 天北京 8/8 通过）
 - 2026-11-11 历史记录批量删除：新增 POST /trips/batch-delete（最多 200 条，返回 deleted/not_found）；历史页支持卡片多选、全选、已选计数、批量删除确认；单删保留；状态改为中文（可行/部分可行/无法满足/失败）；列表一次加载 100 条
 - 2026-11-11 目的地选择改为两级：先选「省份 / 直辖市」，再显示「城市」下拉；未选省份时城市为占位提示，酒店选择在选城市后出现；热门城市仍可一键同时选中省份+城市

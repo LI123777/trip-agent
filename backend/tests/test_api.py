@@ -386,3 +386,39 @@ def test_eval_rag_endpoint() -> None:
         assert response.status_code == 200
         payload = response.json()
         assert "ok" in payload
+
+
+def test_rate_limit_middleware_blocks_expensive_routes_and_skips_health(monkeypatch) -> None:
+    import app.main as main_module
+    from app.core.rate_limit import rate_limiter
+
+    rate_limiter.reset()
+    monkeypatch.setattr(main_module, "get_rpm_limit", lambda: 2)
+    try:
+        with TestClient(app) as client:
+            headers = {"X-Forwarded-For": "203.0.113.42"}
+            r1 = client.post("/trip/generate?engine=g3", json=REQUEST, headers=headers)
+            assert r1.status_code == 200, r1.text
+            assert r1.headers.get("X-RateLimit-Limit") == "2"
+            assert r1.headers.get("X-RateLimit-Remaining") == "1"
+
+            r2 = client.post("/trip/generate?engine=g3", json=REQUEST, headers=headers)
+            assert r2.status_code == 200, r2.text
+            assert r2.headers.get("X-RateLimit-Remaining") == "0"
+
+            # 第 3 次触发 429，且携带 Retry-After 与 X-Request-ID
+            r3 = client.post("/trip/generate?engine=g3", json=REQUEST, headers=headers)
+            assert r3.status_code == 429, r3.text
+            assert r3.json()["error"] == "rate_limited"
+            assert int(r3.headers.get("Retry-After", "0")) >= 1
+            assert r3.headers.get("X-Request-ID")
+
+            # 非高成本只读路由 /health 不受限流拦截
+            health_resp = client.get("/health", headers=headers)
+            assert health_resp.status_code == 200
+
+            # 不同 IP 独立配额
+            other = client.post("/trip/generate?engine=g3", json=REQUEST, headers={"X-Forwarded-For": "203.0.113.99"})
+            assert other.status_code == 200, other.text
+    finally:
+        rate_limiter.reset()

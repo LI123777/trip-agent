@@ -92,6 +92,7 @@ class Settings:
     agent_enable_demo_mcp: bool = field(
         default_factory=lambda: os.getenv("AGENT_ENABLE_DEMO_MCP", "0").lower() in ("1", "true", "yes", "on")
     )
+    rate_limit_rpm: int = field(default_factory=lambda: max(0, int(os.getenv("RATE_LIMIT_RPM", "0"))))
 
 
 settings = Settings()

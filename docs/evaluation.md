@@ -194,16 +194,38 @@ python scripts\run_d6.py
 
 ## 第 3 周升级：RAG 消融、全费用统一口径与软约束/Judge 校准（2026-11-25）
 
-### 1) 全费用统一口径评测集与 `agent` / `hybrid` 支持
+### 1) 全费用统一口径评测集与 `agent` / `hybrid` 实测四方消融
 - 新增 `backend/data/requests/eval_set_fullcost.jsonl`（60 条，与原 `eval_set.jsonl` 1:1 同分层，按预算档补齐 `hotel_level`：`500/天 → 经济型`、`900/天 → 舒适型`、`1800/天 → 豪华型`），解决原评测集默认舒适型导致低预算 3/4 天北京用例固定费用超标的问题。
 - `app.eval.runner` 扩展支持 `--configs g0 g0plus g1 g2 g2_norag g2c g3 agent hybrid` 与 `_CachedToolChat` 缓存分桶，且所有配置自动附带**软约束半结构化断言**（`app/checks/soft_constraints.py`：不早起/老人亲子节奏/雨天室内占比/每日点数/不爬山/预算优先）。
-- 离线实测 `g3` 全费用基线（`backend/results/summary_fullcost.md`）：
-  - **硬断言**：**60/60（100.0%，Wilson 95% CI [0.940, 1.000]）**，p50 7ms / p95 11ms，¥0；
-  - **软约束满足率**：**57/72（79.2%）** —— 量化暴露了纯求解器忽略“不早起/雨天备选”等软约束的缺口，直接支撑 `engine=hybrid`（Agent + CP-SAT）架构动机。
+- 离线 `g3` 全量 60 条基线（`backend/results/summary_fullcost.md`）：硬断言 **60/60（100.0%，Wilson 95% CI `[0.940, 1.000]`）**，p50 7ms / p95 11ms，¥0；软约束满足率 **57/72（79.2%）**。
+- **在线四方对比实测**（`eval_set_fullcost.jsonl` `test` 集 `n=20`，模型 `glm-4-flash`，`concurrency=2`，`COST_REALTIME=0`，原始记录见 `backend/results/fullcost_test.jsonl` 与 `summary_fullcost_test.md`）：
 
-### 2) RAG 36 条检索消融评测
-- 数据集：`backend/data/requests/rag_eval_set.jsonl`（36 条，覆盖 10 城小红书 / 6 城本地 POI / 通用回退 / 跨城无过滤）；
-- 评测脚本：`python backend/scripts/evaluate_rag.py`（离线对比 `legacy_lexical` vs `bm25`，配 Key 后加 `--all-online` 对比 `vector` / `hybrid_rrf` / `hybrid_rerank`），结果写入 `backend/results/rag_eval.md` 并由 `GET /eval/rag` 暴露。
+| 配置 | 硬成功率 (8类严格) | Wilson 95% CI | `time_feasible` | `no_duplicate` | 软约束满足率 | 平均 LLM 步数 | 平均输出 tokens | 20条总耗时（单条均耗） |
+|---|---|---|---|---|---|---|---|---|
+| `agent`（纯 ReAct） | **0/20 (0.0%)** | `[0.000, 0.161]` | 29% (5/17) | 53% (9/17) | 14/20 (70%) | 7.80 | 1,312 | 886.0s (~88.6s) |
+| `g2`（状态机+规则修复） | **19/20 (95.0%)** | `[0.764, 0.991]` | 100% (20/20) | 100% (20/20) | 18/24 (75%) | 1.15 | 490 | 343.7s (~34.4s) |
+| `g3`（纯 CP-SAT） | **20/20 (100.0%)** | `[0.839, 1.000]` | 100% (20/20) | 100% (20/20) | 19/24 (79%) | 0.00 | 0 | **0.3s (~8ms)** |
+| **`hybrid`（Agent+CP-SAT）** | **16/20 (80.0%)** | `[0.584, 0.919]` | **100% (18/18)** | **100% (18/18)** | **19/20 (95%)** | 5.90 | **529 (-60%)** | **358.4s (~35.8s, 2.5×快于agent)** |
+
+- **核心结论与错误归因**：
+  1. **神经符号协同对纯 Agent 的决定性增益**：在严格时间窗口校验下，纯 ReAct `glm-4-flash` 因无法手算点间通勤与营业时间（`time_feasible` 仅 29%、`no_duplicate` 仅 53%）全部撞 8 步上限（0/20）；接入 `optimize_schedule` 后 `hybrid` 将时间可行性与去重拉升至 **100%**、硬成功率跃升 **0% → 80%**、输出 Token 下降 **60%**（`use_solved=true` 零抄写提交）、总耗时缩短 **60%**。
+  2. **软约束满足率反超纯求解器**：`hybrid` 软约束满足率达 **95%（19/20）**，显著高于 `g3`（79%）与 `g2`（75%），量化验证了“LLM 翻译软约束 + 求解器管硬可行性”的互补价值。
+  3. **`hybrid` 剩余 4 条失败归因清晰**：`E014/E044` 为单一「美食」兴趣与 `min_non_food_per_day=2` 规则冲突（美食占比上限 33%–50% < 60%）；`E008/E038` 为「夜景 + 雨天备选」组合触发日跨度冲突。
+  4. 注：`summary_fullcost_test.md` 中旧 `p50/p95` 受信号量排队计时影响（已于 `runner.py` 中将 `started = time.time()` 移入 `async with semaphore:` 修复），上表单条均耗按 `总耗时 × 并发数2 / 20` 换算。
+
+### 2) RAG 36 条在线 5 模式检索消融实测
+- 数据集：`backend/data/requests/rag_eval_set.jsonl`（36 条，覆盖 10 城小红书 / 6 城本地 POI / 通用回退 / 跨城无过滤）；重建去噪 Chroma 索引后正文块从 391 精简为 **274 个 chunk**（剔除 117 个纯标题/参考来源噪声块）。
+- 实测结果（`backend/results/rag_eval.md` 与 `GET /eval/rag`，Embedding=`BAAI/bge-m3`，Reranker=`BAAI/bge-reranker-v2-m3`）：
+
+| 检索模式 | n | Top-1 Acc | Recall@3 | MRR@5 | NDCG@5 | 噪声块占比 | P50 (ms) | P95 (ms) |
+|---|---|---|---|---|---|---|---|---|
+| `legacy_lexical`（旧词重叠+未去噪） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | **34.4%** | 1.97 | 16.37 |
+| `bm25`（去噪 + Okapi BM25） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | **4.4%** | **2.33** | **3.99** |
+| `vector`（Chroma `bge-m3`） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 5.0% | 234.38 | 517.13 |
+| `hybrid_rrf`（Vector + BM25 + RRF） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 4.4% | 220.44 | 428.35 |
+| `hybrid_rerank`（RRF + `bge-reranker-v2-m3`） | 36 | 1.000 | 1.000 | 1.000 | 1.000 | 4.4% | 407.92 | 617.42 |
+
+- **工程取舍结论**：过滤噪声块直接将 Top-5 噪声占比从 **34.4% 降至 4.4%（-30.0pp）**；在当前 274 chunk 小语料且实体词清晰的查询集上，Okapi BM25 仅 `2.33ms` 即打满指标，而在线 Vector / Rerank 带来 100×–175× 网络延迟——印证小规模高实体语料宜优先 BM25、仅在语义改写/长尾口语查询或语料扩增时启用 Hybrid + Rerank。
 
 ### 3) 独立裁判 Rubric Judge 与校准
 - 升级 `app/llm/prompts/judge.md` 为 `judge-v2-rubric`（1/3/5 分锚点 + 先证据后打分），支持独立 `JUDGE_MODEL` / `JUDGE_API_KEY` 配置；

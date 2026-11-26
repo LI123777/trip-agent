@@ -1,7 +1,7 @@
 """SQLAlchemy 模型：最小历史存储。"""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -26,7 +26,7 @@ class Trip(Base):
     parent_trip_id: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
     revision_note: Mapped[str] = mapped_column(Text, default="")
     diff_json: Mapped[str] = mapped_column(Text, default="{}")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class Run(Base):
@@ -39,4 +39,4 @@ class Run(Base):
     prompt_version: Mapped[str] = mapped_column(String(32), default="")
     config_json: Mapped[str] = mapped_column(Text, default="{}")
     metrics_json: Mapped[str] = mapped_column(Text, default="{}")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))

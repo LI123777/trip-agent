@@ -1,130 +1,105 @@
-﻿# 面试问答
+﻿# 面试深挖宝典（AI 应用 / Agent / RAG 实习版）
 
-> 项目：智旅云图式行程规划 Agent（LLM 负责偏好，CP-SAT 负责可行性，60 条评测 + 六组对照 + 负结果实验）。
-> 数字均为项目内实测；数据 v2（北京/成都各 68 条 POI）下 deepseek-flash 结果见 `docs/evaluation.md`。
+> **原则**：所有数字均来自 `backend/results/` 可复现文件与自动化单测；既讲清架构收益，也主动交代实验边界与负向结果——面试官最看重工程判断力而非盲目吹指标。
 
-## 2 分钟项目介绍
+---
 
-我做了一个行程规划 Agent：用户给城市/天数/预算/兴趣，系统输出每天可执行的行程。
-核心设计是 **LLM 只管语义（偏好、文案），可行性交给求解器**：8 类硬断言（POI 存在、预算、营业时间、时间可行等）
-全部程序化验证，LLM 生成的行程不满足就规则修复或重规划，最后用 CP-SAT 两阶段排程兜底。
+## 1. 2 分钟标准项目陈述（直接背诵骨架）
 
-评测做了 60 条（40 dev / 20 test，按城市/天数/预算分层），六组对照：
-G0 单次生成 0% → G0+ 注入候选 POI 81.7% → G1 工具层 90% → **G2 Agent 循环 100%** → G2c 语义 Critic 100%（但成本 4×、无增量）→ **G3 CP-SAT 100%（p95 7ms、零 LLM 成本）**。
-另外做了多智能体实验（3 角色 + 仲裁 vs best-of-3）：两者 judge 均分相同（3.70 vs 3.70），
-配对比较 9/10 平局，结论是**多智能体在这个任务上不划算**——这是项目里最有价值的负结果。
-成本上把默认模型从 DeepSeek 换成了免费的 GLM-4-Flash，评测缓存按 model 分桶，实验可复现。
+> “我独立设计并落地了 **trip-agent（智旅云图）**——一个面向复杂硬约束旅行规划场景的 **Neuro-Symbolic Hybrid（神经符号协同）Agent 全栈平台**。
+>
+> **痛点与核心架构**：旅行规划既有软性的语义意图（不早起、带老人、看小红书避坑攻略、多轮局部修改），又有严格的数学硬约束（营业时间窗、跨天去重、地理动线、门票+酒店+餐饮+路费全费用预算）。实测在免费轻量模型 `glm-4-flash` 上，**纯 ReAct Function Calling Agent 的 8 类硬约束全过率是 0/20（0%）**——模型根本算不对时间窗，还反复抄写长 JSON。所以我把 **OR-Tools CP-SAT 两阶段求解器封装为工具 `optimize_schedule`**，让 LLM 只负责理解自然语言、翻译软约束参数（如 `earliest_start`、`max_per_day`、`locked_days`）与调用工具，求解器毫秒级产出精确排程，最后用 `submit_itinerary(use_solved=True)` 零抄写幻觉提交。
+>
+> **量化结果**：在 60 题全成本评测集（`eval_set_fullcost.jsonl`）的 `test` 集（n=20）上，相比纯 ReAct，**Hybrid 引擎把硬约束全过率从 0% 拉升到 80.0%（时间窗和去重 100%），软约束满足率达到 95.0%（全场最高，超过纯求解器 79% 和状态机 G2 的 75%），平均输出 Token 降低 60%（1,312 → 529），端到端提速 2.5 倍**；纯 CP-SAT 引擎 G3 全量 60/60（100%），P95 11ms、零 LLM 成本。
+>
+> **RAG 与工程闭环**：攻略检索上，我做了**去噪分块（391 → 274 块）+ 纯 Python Okapi BM25 + bge-m3 向量 + RRF 融合 + bge-reranker-v2-m3 精排**，36 题 5 模式在线消融将**噪声块占比从 34.4% 降到 4.4%（-30.0pp），Top-1 达 1.000**。同时我还做了**负向实验**，证明 3 角色多智能体（M2）与 best-of-3 打平（3.70 vs 3.70）却多花 2–3× Token，果断放弃伪多 Agent。工程上补齐了 **SSE 实时工具流、多轮修订 Diff 血缘、Context 滑动裁剪、MCP 常驻连接池+熔断、Preflight Prompt Injection 拦截、滑动窗口限流、Docker Compose 与 170 条后端 CI 单测**。”
 
-## 主项目 12 问
+---
 
-1. **为什么用 Agent 循环而不是一次生成？**
-   G0（无候选 POI）0/60，G0+ 81.7%，G1 工具层 90%，G2 循环 100%（数据 v2）。
-   失败集中在 `poi_exists`（幻觉）和 `interest_match`（选点不匹配），循环 + 规则修复能确定性修掉这些硬约束。
-   同时 G2c 的语义 Critic 没有带来硬指标增量（p95 18s、成本 4×），所以我停在"硬约束闭环"，没有无限加 Agent。
+## 2. 2026 AI 应用岗必考 8 大深挖题（含连环追问）
 
-2. **为什么不用多智能体？**
-   做了 M2（culture/value/relaxed 三角色 + 确定性仲裁）和 best-of-3 对照（同 prompt 采样 3 次 + 同仲裁器）。
-   10 条 test 上硬约束都是 10/10；judge 均分 3.70 vs 3.70；配对比较 M2 胜 0 / best-of-3 胜 1 / 平 9，
-   且换序一致率 1/10（judge 位置偏置）。结论：多花 2–3 倍 token 没有可测收益，保留为负结果。
-   面试里重点讲"我先验证了要不要用，而不是上来就堆 Agent"。
+### Q1. 为什么做 Neuro-Symbolic Hybrid，而不是纯 ReAct 或纯规则？
+- **源码锚点**：`backend/app/orchestrator/tool_agent.py`、`backend/app/optimizer/cpsat_scheduler.py`、`backend/app/llm/prompts/hybrid_planner.md`
+- **核心回答**：
+  - **纯 ReAct（`agent`）的短板**：实测 `test` 集 `0/20`（`time_feasible` 仅 29%，`no_duplicate` 仅 53%），小模型在多步 tool calling 中做时间加减法和跨天去重极易出错，且每次重新生成完整 JSON 导致平均输出 `1,312 tokens`、单题耗时 ~88.6s。
+  - **纯求解器（`g3`）的短板**：虽然硬约束 60/60（100%）且 P95 11ms，但面对自然语言软约束（如“雨天备选”“把第 1 天换成室内博物馆”）和攻略解读泛化能力弱，软约束满足率仅 `79.2%`。
+  - **Hybrid 的分工**：LLM 擅长的语义解析与工具调度 + CP-SAT 擅长的离散组合优化。`optimize_schedule` 返回解后缓存于 `AgentToolbox.last_solved_itinerary`，LLM 只需传 `submit_itinerary(use_solved=True)` 即可零抄写幻觉提交，输出 Token 直降 **60%**（`529 tokens`），软约束跃升至 **95.0%**。
+- **面试官追问：“那 Hybrid 为什么还有 4 题没过（80% 而不是 100%）？”**
+  - **加分答法（精准归因）**：4 题全部做了逐例定位，不是框架失灵而是两类明确约束冲突：
+    1. `E014` / `E044`：用户兴趣只有单一的 `["美食"]`，但求解器默认 `min_non_food_per_day=2`（每天至少 2 个非美食景点），与硬断言 `interest_match >= 60%` 在数学上互斥；
+    2. `E008` / `E038`：用户同时要求 `["夜景"]` 与 `"雨天备选"`，LLM 传参后压缩了可用室内夜景时间窗导致无解。
+  - **改进思路**：当用户唯一兴趣为美食时动态下调 `min_non_food_per_day`（或把 `interest_match` 与美食占比联合建模）；为保持本轮实验数据可复现、不事后调参作弊，我们如实保留了原始 80% 结果并在报告中记录根因。
 
-3. **Critic 为什么用程序化断言而不是 LLM 自评？**
-   硬约束（预算、营业时间、景点存在）必须可验证、可归因、可复现；LLM 自评会漂移且贵。
-   G2c（语义 Critic 处理软约束）实测无增量、p95 18s、成本约 4×，反向验证了这个选择。
-   软约束要落地得规则化或换更强 rubric judge。
+### Q2. 多轮对话修订怎么防止 Context 膨胀与“改一天坏三天”？
+- **源码锚点**：`backend/app/orchestrator/context.py`、`backend/app/services/trip_service.py`
+- **核心回答**：
+  1. **紧凑日程序列化（`compact_itinerary_for_context`）**：修订时不把完整 JSON（含大量经纬度、照片 URL、电话）塞进 Prompt，只提取 `Day k: HH:MM-HH:MM Name [poi_id, cat, ¥ticket]` 的紧凑摘要，显著压缩输入 Token；
+  2. **历史 Observation 滑动折叠（`trim_agent_messages`）**：当多轮工具调用消息总字符超过 `MAX_CONTEXT_CHARS`（24,000 字符）时，保护系统提示、用户指令与最近 4 条消息，自动将早期超长 `tool` 返回折叠为简短占位摘要；
+  3. **多轮血缘与结构化锁定**：SQLite 维护 `session_id` / `parent_trip_id` / `revision_note` / `diff_json`，修订时通过 `format_revision_history` 注入历史修改摘要防止来回覆写，同时对未要求修改的天数传 `locked_days` 给 CP-SAT（并叠加补天/去重确定性护栏），完成后用 `compute_itinerary_diff` 生成按天增删改 Diff 落库展示。
 
-4. **评测集怎么造，会不会过拟合？**
-   60 条：2 城 × 3 天数（2/3/4）× 预算档（低/中/高）分层，每 3 条取 1 条 test（40/20）；
-   先写 PREREG（主指标、四分类、对照配置、统计口径），再跑实验；噪声底 10 条 × 3 次重跑翻转 0/10。
-   另外有 12 条行为契约集（不可行/冲突/缺参/越界）。
+### Q3. SSE 流式推送为什么不用 `EventSource`？容器部署踩过什么坑？
+- **源码锚点**：`backend/app/api/routes/trip.py`、`frontend/nginx.conf`、`frontend/src/components/AgentStreamPanel.vue`
+- **核心回答**：
+  1. 浏览器原生 `EventSource` 只支持 `GET` 且不能带 JSON Body/自定义请求头，而行程生成与修订需传结构化 JSON，因此前端改用 `fetch(POST)` + `response.body.getReader()` 手动解析 `event:` / `data:` 帧；
+  2. 后端使用 `asyncio.Queue` 解耦 Agent 回调（`on_event`）与 HTTP 流式生成器，空闲每 15 秒推送 `: ping\n\n` 心跳防止代理断连，响应头强制设置 `Cache-Control: no-cache` 与 `X-Accel-Buffering: no`；
+  3. **Nginx 经典坑**：默认开启的 `proxy_buffering on` 会攒满缓冲区才把 SSE 一次性吐给前端，导致“转圈 30 秒然后瞬间出完”。在 `frontend/nginx.conf` 显式配置 `proxy_buffering off`、`proxy_cache off`、`proxy_http_version 1.1`、`proxy_read_timeout 300s` 后实现真·逐帧推送。
 
-5. **评测器本身怎么验证？**
-   `test_checks_mutants.py`：每类断言 2 个反例 + 6 条合法行程 + 1 条 valid 基准；
-   断言间独立（8 类分开报告）；G0 的 `time_feasible` 空集真空通过也被显式标注，不能当真实可行。
-   当前测试 131 passed（含 Agent function calling 循环与修订护栏）。
+### Q4. RAG 检索怎么升级的？为什么小语料下 Rerank 没拉开指标？
+- **源码锚点**：`backend/app/rag/ingest.py`、`backend/app/rag/retriever.py`、`backend/app/rag/reranker.py`、`backend/app/rag/faithfulness.py`、`backend/scripts/evaluate_rag.py`
+- **核心回答**：
+  1. **五步工业管线**：去噪分块（过滤纯 `# 标题` 免责头块与纯链接 `## 参考来源` 尾块，391 → 274 块，保留溯源元数据）→ 纯 Python Okapi BM25（`k1=1.5, b=0.75`，支持中文 1/2-gram 与英文词）→ Chroma `BAAI/bge-m3` 语义召回 → **RRF 排名融合（`k=60`）** → `BAAI/bge-reranker-v2-m3` Cross-Encoder 精排（无 Key/超时无感降级）；
+  2. **为什么选 RRF 而不是 `0.6*vec + 0.4*lex` 线性加权**：余弦相似度分布在 `[0, 1]`，而 BM25 分无上界，直接线性加权对超参极其敏感；RRF 只依赖排名倒数 `1/(k + rank)`，尺度无关、无需调权、泛化稳健；
+  3. **36 题消融的诚实工程结论**：去噪 + BM25 直接把噪声块占比从 **34.4% 压到 4.4%（-30.0pp）**，Top-1 `1.000`，P50 仅 **2.33ms**；因为当前垂类语料只有 274 块且带强 `city` 元数据过滤，BM25 与 RRF 已把相关块排到前 5，叠加远程 Cross-Encoder Rerank 多花 ~187ms（P50 220ms → 408ms）却无额外 NDCG 增量。**线上选型建议**：小语料强过滤场景可设 `RERANK_ENABLED=0` 降延迟，千级以上开放跨城检索再开启 Rerank；
+  4. **忠实度验证**：新增 `evaluate_guide_grounding` 检查行程是否覆盖检索到的攻略建议及是否存在“攻略提醒周一闭馆却排周一博物馆”等显性冲突。
 
-6. **POI 幻觉怎么处理？**
-   三层：候选白名单（只给 LLM 15 个候选 + 禁止编造）→ `poi_exists` 断言 → 规则修复（删除未知点/跨城点、兴趣替换）。
-   G0 编造 POI 时 `poi_exists` 0/60，G0+ 起 60/60。
+### Q5. MCP 连接池解决了什么问题？如何防止外部工具雪崩？
+- **源码锚点**：`backend/app/integrations/mcp_pool.py`、`backend/app/integrations/mcp_client.py`
+- **核心回答**：
+  - 早期 stdio MCP 客户端每次请求都 `subprocess.Popen` 起一个 Python 子进程、跑握手再杀掉，延迟高且易残留僵尸进程；
+  - `MCPConnectionPool` 按启动命令缓存常驻子进程（连续调用复用同一 PID），通过线程锁保护并发读写，并在 FastAPI `lifespan` 关闭时统一回收；
+  - **熔断与重连**：单次调用超时（默认 6s）或 EOF 自动销毁坏进程并重连一次；连续失败 ≥ 3 次触发熔断器进入 `OPEN` 态（冷却 60s），期间直接快速失败并走本地估算降级，保护主链路；
+  - **动态挂载**：通过 `tools/list` 读取外部 server 的 JSON Schema，自动映射为 `mcp__{server}__{tool}` 命名空间下的 OpenAI Tool 暴露给 Hybrid/ReAct Agent。
 
-7. **工具失败怎么恢复？**
-   `ToolResult` 统一 `{ok, data|error}`；天气/高德错误映射（401/403/429/超时/空结果）；
-   Redis 不可用时缓存自动降级；G1 每请求 trace（poi_search/weather/travel_matrix/llm/check）可复盘。
-   trace 写 JSONL，失败率与延迟都能从 `results/traces/` 还原。
+### Q6. Prompt Injection 与成本失控如何做确定性防护？
+- **源码锚点**：`backend/app/orchestrator/preflight.py`、`backend/app/core/rate_limit.py`、`backend/app/main.py`
+- **核心回答**：
+  - **零 Token Preflight 护栏**：在调用任何 LLM 之前先过确定性规则层，拦截三类高危/无效请求：① Prompt Injection（套取系统提示词、API KEY、角色越狱）；② 越界请求（订机票、写论文、写代码等非规划指令）；③ 固定费用已超预算（直接返回 `honest_fail` 附费用明细，不花 Token 硬编）；
+  - **按 IP 滑动窗口限流**：在中间件层维护 60 秒滑动窗口（`RATE_LIMIT_RPM`，默认关闭，公网部署可设 `20`），只拦截消耗 LLM/视觉算力的 POST 写路由（`/trip/generate*`、`/trip/{id}/revise*`、`/vision/intake`），放行 `/health` 和只读查询，触发时返回 `429` + `Retry-After` + `X-Request-ID`。
 
-8. **CP-SAT 模型怎么建？超时/无解怎么办？**
-   两阶段：① 选点 IP（每天 2–3 个点、每点最多一次、预算、兴趣覆盖 ≥60% 可选约束）；
-   ② 每天 ≤3 个点的枚举排序（精确处理营业时间、日时长 ≤10h、交通时间）。
-   求解上限 3s；无解时依次放宽（兴趣约束→每天 2 个→贪心 fallback）；
-   数据 v2 上 60/60 全部找到可行解，p95 7ms，严格检查器（道路系数 1.5）也 60/60。
+### Q7. FastAPI 异步编程里踩过哪些并发坑？
+- **源码锚点**：`backend/app/services/trip_service.py`、`backend/app/orchestrator/tool_agent.py`、`backend/app/rag/retriever.py`
+- **核心回答**：
+  1. **事件循环阻塞**：CP-SAT 求解、Chroma `PersistentClient` 查询、SQLite 同步读写与本地文件 I/O 都是阻塞调用，直接在 `async def` 里跑会卡死所有并发请求；现全部用 `asyncio.to_thread` 卸载到线程池；
+  2. **并行工具调用与 Bug 修复**：早期 `tool_agent.py` 遍历模型单轮返回的多个 `tool_calls` 时串行执行且存在循环变量未隔离的缺陷；重构后先统一解析本轮全部 `parsed_calls`，再用 `asyncio.gather` 并发执行，保持 `tool_call_id` 顺序回填给 OpenAI 协议消息；
+  3. **确定性缓存键**：Python 内置 `hash()` 每次进程启动都会加随机盐（`PYTHONHASHSEED`），导致多 worker 或重启后 Redis 缓存全部失效；已将 `guide_service.py` 替换为 `hashlib.sha256` 确定性摘要。
 
-9. **为什么两阶段而不是完整 VRP？**
-   规模小（≤15 候选/天 2–3 点），枚举排序对 ≤3 个点是精确解；两阶段可解释、易调试、7 天可交付。
-   选点阶段是 CP-SAT 精确最优；排序阶段枚举全部排列，因此没有最优性 gap（只在时间粒度取整）。
+### Q8. 如何保证 LLM-as-a-Judge 与 Benchmark 数据的科学性？
+- **源码锚点**：`backend/app/eval/judges.py`、`backend/app/eval/stats.py`、`backend/scripts/calibrate_judge.py`、`backend/app/eval/runner.py`
+- **核心回答**：
+  1. **防自偏置（Self-Preference）与人机校准**：早期单模型 pairwise 对比出现严重位置偏置（AB/BA 换序一致率仅 1/10）。后续把 Judge 拆出独立配置 `JUDGE_API_KEY` / `JUDGE_BASE_URL` / `JUDGE_MODEL` 支持异源强模型，提示词升级为分维度量表 `judge-v2-rubric`，并用 `calibrate_judge.py` 计算与人工标注的 **Spearman 秩相关 ρ** 与 **Cohen's κ**；
+  2. **评测框架自身也要审 Bug**：在跑四方并发对比（`concurrency=2`）时，发现单题 P50 延迟异常高达 155s–532s，排查定位到 `runner.py` 把 `started = time.time()` 写在了 `async with semaphore:` 之前，把排队等待时间误算进了单题延迟！立即修复计时起点，并在 `docs/evaluation.md` 中诚实注明该批次按墙钟均值 `wall * concurrency / n` 折算，不偷偷篡改原始日志。
 
-10. **成本怎么控？**
-    缓存（cache_key 含 model/prompt/thinking/seed）、并发、重试上限、temperature 固定；
-    模型从 DeepSeek（约 ¥1–4/百万 token）切到 GLM-4-Flash（免费）后，全量 60×6 组实验成本≈0；
-    最终一次 DeepSeek 全量实验总成本约 ¥1.8（记录在 results）。
+---
 
-11. **延迟怎么控？**
-    G3 p95 7ms（纯求解器）；G2 p95 2.9s（单次生成 + 规则修复）；G2c p95 18s（多次重规划）——
-    所以 G2c 只作实验臂，不默认开启；线上可用 G3 + 必要时一次 LLM 润色。
+## 3. 核心架构经典 10 问（精简速答）
 
-12. **上生产还差什么？**
-    鉴权/限流/监控、POI 数据定期更新与合规、真实路径规划（高德/OSRM 替换 haversine 估算）、
-    多城扩展、前端/Docker/RAG 等产品层、以及更强 judge（当前 pairwise 位置偏置严重）。
-
-## 全栈 10 问
-
-1. **前端/Docker 算不算能力？**
-   算工程完整度，但核心判断在能力层。前端是 Vue3 三页（Home/Result/History）的薄壳，
-   Docker Compose 负责一键起后端/前端/Redis；我没有把时间花在 UI 打磨上，而是优先把评测与负结果做扎实。
-
-2. **RAG 怎么评测？**
-   当前已完成离线单元测试（分块、城市过滤、通用回退、向量失败降级、SHA-256 确定性缓存键，见 `backend/tests/test_rag.py`）；
-   检索指标集（Top1 / MRR / Recall@k + 混合检索与 Rerank 消融，`backend/scripts/evaluate_rag.py`）与端到端 A/B 列入下一阶段评测补齐。
-   Chroma 持久化用卷 + embedding manifest，换模型需重建索引。
-
-3. **Redis 挂了怎么办？**
-   降级：CacheService 捕获连接异常，读返回 None、写 no-op；主流程不 500，只是延迟上升。
-   `check_services.py` 把 Redis 标为可选失败。
-
-4. **SQLite 并发？**
-   WAL + 单 worker；历史记录写入走短事务；评测/离线任务不共享连接。
-
-5. **Chroma 持久化 / 换 embedding 模型？**
-   `CHROMA_DIR` 卷挂载；重建脚本 + manifest 记录 embedding 模型/维度；换模型后全量重建并重跑检索评测。
-
-6. **多模态幻觉怎么控？**
-   截图 intake（V1）只做字段抽取（城市/天数/预算/约束），输出结构化 JSON + 置信度；
-   低置信度触发澄清；抽取结果仍走同一套硬断言，不直接信任 VLM。GLM-4V-Flash 已验证可读图，
-   10 张自造截图评测：字段 accuracy 0.95、幻觉率 0、端到端 9/10（与文本基线持平）；样本小，不夸大泛化。
-
-7. **多城市怎么保证数据质量？**
-   58 城 = 22 省 ×2 + 5 自治区 ×2 + 4 直辖市；每城独立 POI 文件 + 交通矩阵；`city_coverage.py` 对每城
-   发一条标准请求跑 G3 + 8 类断言（58/58 通过，单城 6–20ms）。但覆盖自检≠质量评测：主评测集仍是
-   北京/成都 60 条，小城市 POI 可能只有 47–68 条，这是明确局限。
-
-8. **前端页面怎么做的？**
-   参考 zhilv-yuntu 的 iOS 风格：毛玻璃固定导航 + 卡片布局；Home 用 58 城省份分组选择（`GET /cities`），
-   Result 展示 8 类校验、费用明细、天气、RAG 引用（小红书来源 + 原文链接）、地图（无高德 JS Key 降级点位列表）、
-   每日行程与导出；不引额外 UI 库，Vue3 + Vite 构建 69KB gzip；`vue-tsc` 与 `vite build` 均通过。
-
-9. **费用怎么估的？预算不足怎么办？**
-   门票用 POI 库真实价，酒店按「档次基准价 × 晚数 × 间数 × 城市系数」，餐饮/市内交通按档位日价 × 天数 × 人数，
-   城际路费按出发地-目的地直线距离分档（高铁/飞机）× 往返 × 人数。预算 = 全费用之和；固定费用已超预算时
-   G3 返回 honest_fail 并说明，不硬凑。它是可解释估算，不是实时机酒报价。
-
-10. **攻略为什么用小红书？**
-    用户明确要小红书攻略；但正文抓取有登录/反爬/版权限制，所以采用「公开笔记摘要 + 原文链接」的方式：
-    `data/xhs_notes.json` 人工整理 10 城摘要，导入 Chroma 后检索，前端显示「小红书」标签与原文链接；
-    其余城市回退通用指南。诚实说明是摘要不是原文，链接可能失效。
-
-## 高频追问 / 坑
-
-- **"100% 是不是评测太简单？"**：要主动说清楚 100% 只指 8 类结构化断言；偏好质量、真实门票/交通、软约束仍未覆盖，
-  数据 v1 时 G2/G3 都只有 70%，是补 POI 数据（68 条/城）才上的 100%——说明是数据+规则修复的结果，不是模型变强。
-- **"负结果是不是失败？"**：M2/G2c 的负结果反而证明评测有效；简历上写"验证了多智能体不值得"比硬吹多智能体更可信。
-- **"为什么 GLM？"**：成本；GLM-4-Flash 免费且 JSON/视觉可用，评测缓存按 model 分桶，切回 DeepSeek 可复现历史结果。
-
+1. **为什么不用多智能体（Multi-Agent）？**
+   实测 M2（culture/value/relaxed 三角色 + 仲裁）与 best-of-3 在 10 条 test 上硬约束均 10/10，Judge 均分 **3.70 vs 3.70**，配对 9/10 平局，多花 2–3× Token 毫无增量。面试时强调“先做对照实验证明不需要，再做减法”。
+2. **为什么用两阶段 CP-SAT 而不是完整 VRP？**
+   单日只有 2–3 个点、候选 ≤15 个，第一阶段选点 IP（预算/去重/兴趣/锁定天/必去与排除）精确求解，第二阶段全排列枚举排序精确校验营业时间、日时长与交通时间——没有最优性 gap，3 秒上限内实测 P95 仅 **11ms**，无解时还能返回结构化冲突诊断（`fixed_cost_exceeds`、`insufficient_candidates` 等）。
+3. **POI 幻觉怎么防？**
+   四道防线：候选白名单 → `poi_exists` 断言 → 规则修复/CP-SAT 选点（Hybrid 下直接 `use_solved=True` 杜绝 LLM 抄写 ID）→ 8 类硬断言独立变异体测试（`test_checks_mutants.py`）。
+4. **为什么做 6 类半结构化软约束断言（`soft_constraints.py`）？**
+   过去软约束只能靠不稳定且昂贵的语义 Critic（G2c 成本 4×、P95 18s）评估；将高频体验需求（不早起 ≥09:30、带老人每日 ≤3 点且无爬山、雨天室内占比 ≥40%、预算留余等）半结构化后，既能零成本复现，又直接量出了 `hybrid (95%) > g3 (79%) > g2 (75%) > agent (70%)` 的真实区分度。
+5. **全费用模型怎么估的？预算不够怎么处理？**
+   预算 = 门票（POI 真实价）+ 酒店（58 城 1,339 家高德真实名录 + 档次/城市系数估算，或携程/MCP 覆盖）+ 餐饮 + 市内交通 + 城际路费（高德真实驾车路径/MCP/距离分档）。固定费用超预算时 Preflight / CP-SAT 直接返回 `honest_fail` 附明细，绝不胡乱硬凑。
+6. **多模态 V1 截图填表怎么防 VLM 幻觉？**
+   GLM-4V-Flash 只负责结构化字段抽取并输出 `evidence` 与 `confidence`，必填字段（城市/天数/预算）缺失或置信度 < 0.7 自动触发 `need_clarification=true`，抽取结果仍过全套硬断言。10 张自造截图实测字段宏准确率 `0.95`、幻觉率 `0.000`、澄清正确率 `1.000`。
+7. **全国 372 城与本地 58 城怎么协同？**
+   本地 58 城预置完整 POI（3,759 条）、酒店（1,339 家）、交通矩阵（24.2 万条边）与 274 块去噪攻略，毫秒级响应（G3 覆盖 58/58）；其余 314 城首次选中按需调高德 API 抓取并落盘缓存，攻略自动优雅回退通用指南。
+8. **Redis 挂了、LLM 挂了、Embedding 挂了怎么办？**
+   全链路优雅降级：Redis 异常自动回退无缓存不 500；Rerank/Embedding 异常自动无感回退 BM25/RRF；MCP 超时自动熔断回退高德/本地估算；无 LLM Key 时 G3 确定性求解引擎仍完整可用。
+9. **测试体系有多扎实？**
+   后端 **`170` 条离线单测**（涵盖 8 类断言变异体、CP-SAT 约束与无解诊断、Hybrid 工具调用与 Context 裁剪、MCP 连接池与熔断、BM25/RRF/Rerank 降级、SSE 流与版本 Diff、Preflight 与 IP 限流、Runner 缓存与并发计时），Python 3.12 下 0 Warning，接入 GitHub Actions CI（同时跑前端 `vue-tsc` + `vite build`）。
+10. **如果给你继续投入 1 个月，下一步优化什么？**
+    ① 在 `tool_agent` / `cpsat_scheduler` 中根据兴趣动态放宽纯美食请求的 `min_non_food_per_day`，解决 `hybrid` 剩余的 4 个失败例；② 把小红书/POI 语料扩充到千级以上并用更强异源模型（如 Claude/DeepSeek-R1/Qwen-Max）做人工对齐的 Judge 校准；③ 将内存滑动窗口限流迁移至 Redis Lua 脚本以支持多 Worker 水平扩展，并接入 OpenTelemetry 链路追踪。

@@ -1,110 +1,223 @@
 {
- "request": {
-  "city": "北京",
-  "days": 2,
-  "budget_cny": 2000,
-  "interests": [
-   "历史",
-   "美食"
+  "request": {
+    "city": "北京",
+    "days": 2,
+    "budget_cny": 2000,
+    "hotel_level": "舒适型",
+    "travelers": 1,
+    "interests": [
+      "历史",
+      "美食"
+    ],
+    "constraints": [
+      {
+        "text": "不早起",
+        "kind": "soft"
+      }
+    ]
+  },
+  "config": "g3",
+  "status": "ok",
+  "itinerary": {
+    "city": "北京",
+    "days": [
+      {
+        "day": 1,
+        "spots": [
+          {
+            "poi_id": "amap:B0FFF9USY5",
+            "name": "重庆文记勇盛牛肉面(红庙店)",
+            "start": "09:00",
+            "end": "10:00"
+          },
+          {
+            "poi_id": "amap:B0H04DCOJK",
+            "name": "紫光园·烤鸭·北京菜(崇文门店)",
+            "start": "10:22",
+            "end": "11:22"
+          },
+          {
+            "poi_id": "amap:B0HDUSK5IO",
+            "name": "中国工艺美术馆(中国非物质文化遗产馆)",
+            "start": "12:04",
+            "end": "13:34"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "spots": [
+          {
+            "poi_id": "amap:B000A7ZDMB",
+            "name": "功德林素菜饭庄(前门店)",
+            "start": "10:30",
+            "end": "11:30"
+          },
+          {
+            "poi_id": "amap:B000A83U0P",
+            "name": "中国国家博物馆",
+            "start": "11:34",
+            "end": "13:34"
+          },
+          {
+            "poi_id": "amap:B0FFGVYK6Y",
+            "name": "罗红摄影艺术馆",
+            "start": "14:50",
+            "end": "16:20"
+          }
+        ]
+      }
+    ]
+  },
+  "cost_breakdown": {
+    "tickets": 130,
+    "hotel": 604,
+    "hotel_level": "舒适型",
+    "hotel_nights": 1,
+    "hotel_rooms": 1,
+    "hotel_price_per_night": 604,
+    "hotel_name": "北京塔河宾馆",
+    "hotel_rating": 4.8,
+    "hotel_address": "和平里兴化路六号院一号楼",
+    "hotel_tel": "010-84278888",
+    "hotel_photo": "https://store.is.autonavi.com/showpic/909079958005fd7310d1f434aa38bc74",
+    "hotel_distance_km": 6.6,
+    "hotel_source": "amap_hotels",
+    "hotel_source_label": "高德酒店名录（估算价）",
+    "hotel_options": [
+      {
+        "id": "B000A7GMZC",
+        "name": "郁金香温泉花园度假村",
+        "level": "舒适型",
+        "keytag": "舒适型",
+        "rating": 4.9,
+        "address": "东苇路金盏郁金香花园郁金香温泉花园度假村",
+        "tel": "010-51666846;010-84337800",
+        "lat": 40.004785,
+        "lon": 116.561367,
+        "distance_km": 17.2,
+        "photo": "http://store.is.autonavi.com/showpic/eb3a4966c0b0e709646c971688327170",
+        "price_per_night": 606,
+        "rooms": 1,
+        "nights": 1,
+        "total": 606,
+        "source": "amap",
+        "source_label": "高德酒店名录（估算价）"
+      },
+      {
+        "id": "B0FFG6HX2F",
+        "name": "北京塔河宾馆",
+        "level": "舒适型",
+        "keytag": "舒适型",
+        "rating": 4.8,
+        "address": "和平里兴化路六号院一号楼",
+        "tel": "010-84278888",
+        "lat": 39.96356,
+        "lon": 116.413721,
+        "distance_km": 6.6,
+        "photo": "https://store.is.autonavi.com/showpic/909079958005fd7310d1f434aa38bc74",
+        "price_per_night": 604,
+        "rooms": 1,
+        "nights": 1,
+        "total": 604,
+        "source": "amap",
+        "source_label": "高德酒店名录（估算价）"
+      },
+      {
+        "id": "B000A8WAXF",
+        "name": "北京悦居·中国(原宏悦商务酒店北京望京SOHO店)",
+        "level": "舒适型",
+        "keytag": "舒适型",
+        "rating": 4.8,
+        "address": "广顺南大街望京园609号楼悠乐汇A座1层",
+        "tel": "010-84991688;+861056320612,2116249",
+        "lat": 39.989525,
+        "lon": 116.476675,
+        "distance_km": 11.2,
+        "photo": "http://store.is.autonavi.com/showpic/65817fb749d19bf03bbe41f082b40a78",
+        "price_per_night": 604,
+        "rooms": 1,
+        "nights": 1,
+        "total": 604,
+        "source": "amap",
+        "source_label": "高德酒店名录（估算价）"
+      }
+    ],
+    "hotel_note": "酒店名称为高德 POI 真实数据；房价按档次/城市系数估算，配置携程 API 后可换实时价",
+    "city_factor": 1.3,
+    "meals": 240,
+    "local_transport": 80,
+    "intercity_transport": 0,
+    "intercity_mode": "未计算",
+    "intercity_origin": null,
+    "intercity_distance_km": null,
+    "intercity_note": "未填出发地，不计城际路费",
+    "intercity_source": "estimate",
+    "intercity_source_label": "本地估算",
+    "intercity_reference": {},
+    "travelers": 1,
+    "total": 1054,
+    "budget_cny": 2000,
+    "within_budget": true,
+    "assumptions": {
+      "hotel": "酒店名称为高德 POI 真实数据；房价按档次/城市系数估算，配置携程 API 后可换实时价",
+      "meals": "舒适型 ¥120/人/天 × 1 人 × 2 天",
+      "local_transport": "¥40/人/天 × 1 人 × 2 天",
+      "intercity": "未填出发地，不计城际路费"
+    }
+  },
+  "checks": [
+    {
+      "check": "schema_valid",
+      "ok": true
+    },
+    {
+      "check": "city_consistency",
+      "ok": true
+    },
+    {
+      "check": "poi_exists",
+      "ok": true
+    },
+    {
+      "check": "day_count_ok",
+      "ok": true
+    },
+    {
+      "check": "no_duplicate",
+      "ok": true
+    },
+    {
+      "check": "budget_ok",
+      "ok": true,
+      "detail": "总费用 ¥1054 ≤ 预算 ¥2000（酒店 舒适型 × 1 晚）"
+    },
+    {
+      "check": "interest_match",
+      "ok": true
+    },
+    {
+      "check": "time_feasible",
+      "ok": true
+    }
   ],
-  "constraints": [
-   {
-    "text": "不早起",
-    "kind": "soft"
-   }
-  ]
- },
- "config": "g3",
- "status": "ok",
- "itinerary": {
-  "city": "北京",
-  "days": [
-   {
-    "day": 1,
-    "spots": [
-     {
-      "poi_id": "amap:B0FFF9USY5",
-      "name": "重庆文记勇盛牛肉面(红庙店)",
-      "start": "09:00",
-      "end": "10:00"
-     },
-     {
-      "poi_id": "amap:B000A83U0P",
-      "name": "中国国家博物馆",
-      "start": "10:25",
-      "end": "12:25"
-     },
-     {
-      "poi_id": "amap:B0KB7CI6W5",
-      "name": "尹三豆汁(前门旗舰店)",
-      "start": "12:29",
-      "end": "13:29"
-     }
+  "soft_constraints": {
+    "applicable": 1,
+    "satisfied": 0,
+    "rate": 0.0,
+    "checks": [
+      {
+        "rule": "late_start",
+        "ok": false,
+        "detail": "出发偏早：第1天 09:00"
+      }
     ]
-   },
-   {
-    "day": 2,
-    "spots": [
-     {
-      "poi_id": "amap:B000AAASEM",
-      "name": "北京宴(丰台总店)",
-      "start": "10:00",
-      "end": "11:00"
-     },
-     {
-      "poi_id": "amap:B0FFIR7BYB",
-      "name": "宫门口馒头铺(创始人总店)",
-      "start": "11:33",
-      "end": "12:33"
-     },
-     {
-      "poi_id": "amap:B0H26C27DO",
-      "name": "方砖厂69号炸酱面( 前门大街店 )",
-      "start": "12:36",
-      "end": "13:36"
-     }
-    ]
-   }
-  ]
- },
- "checks": [
-  {
-   "check": "schema_valid",
-   "ok": true
   },
-  {
-   "check": "city_consistency",
-   "ok": true
+  "latency_ms": 14,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
   },
-  {
-   "check": "poi_exists",
-   "ok": true
-  },
-  {
-   "check": "day_count_ok",
-   "ok": true
-  },
-  {
-   "check": "no_duplicate",
-   "ok": true
-  },
-  {
-   "check": "budget_ok",
-   "ok": true
-  },
-  {
-   "check": "interest_match",
-   "ok": true
-  },
-  {
-   "check": "time_feasible",
-   "ok": true
-  }
- ],
- "latency_ms": 15,
- "tokens": {
-  "prompt": 0,
-  "completion": 0
- },
- "trace_path": null
+  "agent_trace": [],
+  "trace_path": null
 }

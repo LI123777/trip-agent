@@ -540,8 +540,8 @@ async def _run_tool_agent_one(
     poi_map = {poi["id"]: poi for poi in pois}
     prompt_version = CONFIG_PROMPT_VERSION[config]
     cached_chat = _CachedToolChat(llm, cache_dir, prompt_version=prompt_version)
-    started = time.time()
     async with semaphore:
+        started = time.time()
         result = await run_tool_agent(
             request,
             pois,
@@ -549,7 +549,8 @@ async def _run_tool_agent_one(
             chat_fn=cached_chat,
             mcp_servers={},
         )
-    latency_ms = max(int((time.time() - started) * 1000), int((result.get("usage") or {}).get("latency_ms", 0)))
+        wall_ms = int((time.time() - started) * 1000)
+    latency_ms = max(wall_ms, int((result.get("usage") or {}).get("latency_ms", 0)))
     usage = result.get("usage") or {}
     prompt_tokens = int(usage.get("prompt_tokens", 0))
     completion_tokens = int(usage.get("completion_tokens", 0))
@@ -605,10 +606,11 @@ async def _run_loop_one(
     chat = _CachedChat(llm, cache_dir)
     loop_config = "g2" if config == "g2_norag" else config
     use_rag = config != "g2_norag"
-    started = time.time()
     async with semaphore:
+        started = time.time()
         result = await run_agent_loop(request, pois, config=loop_config, chat_fn=chat, trace=trace, use_rag=use_rag)
-    latency_ms = max(int((time.time() - started) * 1000), int(result["usage"].get("latency_ms", 0)))
+        wall_ms = int((time.time() - started) * 1000)
+    latency_ms = max(wall_ms, int(result["usage"].get("latency_ms", 0)))
     usage = result["usage"]
     prompt_tokens = int(usage.get("prompt_tokens", 0))
     completion_tokens = int(usage.get("completion_tokens", 0))

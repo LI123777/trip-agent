@@ -14,8 +14,7 @@
   python backend/scripts/build_local_guides.py   # 其余 48 城本地 POI 攻略
   python backend/scripts/ingest_guides.py
   ```
-- 切块：按 `## ` 小节切分，过长再按 ~320 字二次切分；当前 **391 个 chunk**
-  （10 城小红书 + 48 城本地 + 通用）。
+- 切块：按 `## ` 小节切分，自动过滤纯标题/免责声明头块与纯链接 `## 参考来源` 尾块，过长再按 ~320 字二次切分；去噪后当前为 **274 个高质量语义 chunk**（升级前未去噪为 391 块；覆盖 10 城小红书 + 48 城本地 + 通用指南）。
 - 非本地城市（如开封）没有专属攻略，检索自动回退到「通用」指南，结果页不会空卡片。
 
 ## 建索引
@@ -76,7 +75,13 @@ Invoke-RestMethod 'http://127.0.0.1:8000/guides/search?q=北京 故宫 预约 �
   2. `app/tools/guide_search.py`（工具层）
   3. **Agent 循环**：`run_agent` 每次规划前检索 top-3 攻略提示注入 planner prompt
      （`planner-v2-rag`），trace 里有 `rag` 节点，结果里有 `guide_hits`；RAG 失败不影响主流程。
-- 实测（GLM-4-Flash，1 条北京 2 天请求）：`guide_hits=3`、status=success、latency≈21.6s、prompt tokens≈2008。
-- **尚未做 A/B 评测**：主表（G0–G3）仍是未注入 RAG 的 `planner-v1` 旧结果；
+- **36 题检索消融实测（`backend/results/rag_eval.md`，2026-11-25 在线实测）**：
+  - `legacy_lexical`：Top-1 `1.000` / MRR@5 `1.000` / **噪声块占比 `34.4%`** / P50 `1.97ms`
+  - `bm25`（去噪 + Okapi BM25）：Top-1 `1.000` / MRR@5 `1.000` / **噪声块占比 `4.4%`（-30.0pp）** / P50 `2.33ms` / P95 `3.99ms`
+  - `vector`（`BAAI/bge-m3`）：Top-1 `1.000` / MRR@5 `1.000` / 噪声 `5.0%` / P50 `234.38ms`
+  - `hybrid_rrf`（`k=60`）：Top-1 `1.000` / MRR@5 `1.000` / 噪声 `4.4%` / P50 `220.44ms`
+  - `hybrid_rerank`（`BAAI/bge-reranker-v2-m3`）：Top-1 `1.000` / MRR@5 `1.000` / 噪声 `4.4%` / P50 `407.92ms`
+- **工程权衡**：在 274 块垂类强城市过滤语料下，去噪分块与 BM25 贡献了最大质量收益；Rerank 增加约 `187ms` 网络开销，高并发或小语料场景可设 `RERANK_ENABLED=0` 仅走 BM25/RRF。
+- 端到端链路中，`engine=agent` 与 `engine=hybrid` 均可通过 `search_guides` 工具按需查询；`g2` / `g2c` 则在规划前自动注入 top-3 攻略提示（`planner-v2-rag`）。
   后续用 18 条检索评测（Top1 / MRR / 噪声率 / 延迟）+ 端到端 A/B（G2 vs G2+RAG）验证。
 - 纪律：RAG 只提供"建议/提示"，最终可行性仍由 8 类断言 + CP-SAT 决定；攻略摘要不替代官方预约信息。
