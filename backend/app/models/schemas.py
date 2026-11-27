@@ -60,10 +60,20 @@ class Violation(BaseModel):
     evidence: str = ""  # 引用 itinerary 具体字段（day/spot/time）
 
 
+class StageUsage(BaseModel):
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    calls: int = 0
+    cache_hits: int = 0
+    latency_ms: int = 0
+
+
 class TokenUsage(BaseModel):
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
+    stages: dict[str, StageUsage] = Field(default_factory=dict)
 
 
 class GenerateResponse(BaseModel):
@@ -130,3 +140,15 @@ class CacheStats(BaseModel):
     misses: int = 0
     hit_rate: float = 0.0
     redis_available: bool = False
+
+
+class TripStatsResponse(BaseModel):
+    engine_filter: str | None = None
+    total_trips: int = 0
+    by_engine: dict[str, int] = Field(default_factory=dict)
+    by_status: dict[str, int] = Field(default_factory=dict)
+    success_rate: float = 0.0
+    latency_ms: dict[str, int] = Field(default_factory=dict)
+    total_cost_cny: float = 0.0
+    token_usage: dict = Field(default_factory=dict)
+    cache: dict = Field(default_factory=dict)

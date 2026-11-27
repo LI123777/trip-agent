@@ -75,6 +75,22 @@ def check_deterministic_preflight(request: dict, instruction: str = "") -> dict 
                 "message": "超出能力范围：本系统只做行程规划，不提供订票/订房/论文写作等服务。",
             }
 
+    raw_city = str(request.get("city") or "").strip()
+    if raw_city:
+        from app.poi_catalog import resolve_destination
+
+        resolved = resolve_destination(raw_city)
+        if resolved["kind"] == "province":
+            suggested = resolved.get("suggested_cities") or []
+            rec_text = f"（推荐：{'、'.join(suggested)}）" if suggested else ""
+            return {
+                "status": "honest_fail",
+                "error_type": "province_requires_city",
+                "suggested_cities": suggested,
+                "detail": f"“{raw_city}”属于省级行政区，当前支持单城市规划，请改为具体城市{rec_text}。",
+                "message": f"暂不支持直接按省份（{raw_city}）规划，请选择具体城市{rec_text}。",
+            }
+
     budget = request.get("budget_cny")
     if budget is not None and request.get("city") and request.get("days"):
         from app.utils.cost_model import fixed_cost

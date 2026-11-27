@@ -4,9 +4,12 @@
 """
 from __future__ import annotations
 
+import time
+
 from openai import AsyncOpenAI
 
 from app.config import settings
+from app.core.telemetry import record_stage_usage
 
 
 class EmbeddingClient:
@@ -20,7 +23,19 @@ class EmbeddingClient:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
+            t0 = time.perf_counter()
             response = await self.client.embeddings.create(model=self.model, input=batch)
+            elapsed_ms = int((time.perf_counter() - t0) * 1000)
+            usage = getattr(response, "usage", None)
+            prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0) if usage is not None else 0
+            total_tokens = int(getattr(usage, "total_tokens", 0) or prompt_tokens) if usage is not None else prompt_tokens
+            record_stage_usage(
+                "rag_embedding",
+                prompt_tokens=prompt_tokens,
+                total_tokens=total_tokens,
+                calls=1,
+                latency_ms=elapsed_ms,
+            )
             vectors.extend(item.embedding for item in response.data)
         return vectors
 

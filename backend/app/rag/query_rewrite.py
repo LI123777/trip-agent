@@ -4,9 +4,11 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 from app.config import DATA_DIR, settings
+from app.core.telemetry import record_stage_usage
 
 logger = logging.getLogger(__name__)
 RULES_PATH = DATA_DIR / "guides" / "retrieval_rules.json"
@@ -126,9 +128,16 @@ async def rewrite_query(
     rules_path: Path | None = None,
 ) -> dict:
     """统一查询改写入口：默认走确定性规则改写；开启 RAG_LLM_REWRITE 时优先尝试 LLM，失败平滑回退。"""
+    started = time.perf_counter()
     rule_result = rule_rewrite_query(query, city=city, rules_path=rules_path)
     want_llm = llm_rewrite_enabled() if use_llm is None else (use_llm and bool(settings.llm_api_key))
     if not want_llm or not rule_result["original"]:
+        if rule_result["original"]:
+            record_stage_usage(
+                "query_rewrite",
+                calls=1,
+                latency_ms=int((time.perf_counter() - started) * 1000),
+            )
         return rule_result
 
     try:
@@ -148,6 +157,13 @@ async def rewrite_query(
             temperature=0.0,
             max_tokens=64,
         )
+        record_stage_usage(
+            "query_rewrite",
+            prompt_tokens=int(resp.get("prompt_tokens", 0) or 0),
+            completion_tokens=int(resp.get("completion_tokens", 0) or 0),
+            calls=1,
+            latency_ms=int((time.perf_counter() - started) * 1000),
+        )
         text = " ".join(str(resp.get("content") or "").strip().split())
         if text and len(text) <= 120:
             return {
@@ -158,4 +174,9 @@ async def rewrite_query(
             }
     except Exception as exc:  # noqa: BLE001
         logger.warning("llm query rewrite failed, fallback to rule rewrite: %s", exc)
+        record_stage_usage(
+            "query_rewrite",
+            calls=1,
+            latency_ms=int((time.perf_counter() - started) * 1000),
+        )
     return rule_result

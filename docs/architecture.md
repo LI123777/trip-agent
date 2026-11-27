@@ -14,8 +14,8 @@ flowchart TB
 
     subgraph GW["FastAPI 接入与防护层 (app/main.py)"]
         MW["X-Request-ID 追踪 · 滑动窗口 IP 限流 (RATE_LIMIT_RPM)"]
-        PF["Preflight 确定性护栏 (app/orchestrator/preflight.py)<br/>拦截 Prompt Injection / 越界请求 / 固定费用超预算"]
-        ROUTES["REST & SSE 路由<br/>/trip/generate[/stream] · /trip/{id}/revise[/stream] · /revisions<br/>/guides/search · /vision/intake · /eval/rag"]
+        PF["Preflight 确定性护栏 (app/orchestrator/preflight.py)<br/>拦截 Prompt Injection / 越界请求 / 省级行政区 / 固定费用超预算"]
+        ROUTES["REST & SSE 路由<br/>/trip/generate[/stream] · /trip/{id}/revise[/stream] · /trips/stats<br/>/guides/search · /vision/intake · /eval/rag"]
     end
 
     subgraph CORE["核心编排与求解层"]
@@ -97,8 +97,9 @@ flowchart LR
 ## 5. 并发安全、工程防护与 CI
 
 - **非阻塞事件循环**：Chroma 向量检索、CP-SAT 求解、SQLite 读写、本地 POI 文件 I/O 与 MCP 子进程通信均通过 `asyncio.to_thread` 卸载至线程池，避免阻塞 FastAPI 主事件循环。
-- **确定性护栏与限流**：
-  - `preflight.py` 在消耗任何 LLM Token 之前拦截 Prompt Injection、越界指令与固定费用超预算；
+- **确定性护栏、FinOps 遥测与限流**：
+  - `preflight.py` 在消耗任何 LLM Token 之前拦截 Prompt Injection、越界指令、非直辖市省级输入（自动推荐省内本地就绪城市）与固定费用超预算；
+  - `core/telemetry.py` 基于 `contextvars.ContextVar` 实现协程隔离的分阶段 Token/延迟采集（`agent_llm / planner_llm / rag_embedding / rag_rerank / query_rewrite / cpsat_solver`），零迁移落库并通过 `GET /trips/stats` 暴露 FinOps 看板；
   - `rate_limit.py` 提供按 IP 滑动 60 秒窗口限流（`RATE_LIMIT_RPM`，默认 `0` 关闭，公网演示开启后仅拦截高成本 POST 路由并返回 `429` + `Retry-After`）；
   - `X-Request-ID` 中间件贯穿所有 REST / SSE / 429 日志与响应头。
 - **持续集成**：[`.github/workflows/ci.yml`](file:///d:/agent_program/trip-agent/.github/workflows/ci.yml) 在每次 Push/PR 自动运行后端全量离线 `pytest` 与前端 `vue-tsc --noEmit` + `vite build`。

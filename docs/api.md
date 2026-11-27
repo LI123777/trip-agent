@@ -16,6 +16,7 @@
 | POST | `/trip/{trip_id}/revise/stream` | **SSE 流式多轮修订**：实时推送修订过程与最终版本 `diff` |
 | GET | `/trip/{trip_id}/revisions` | 查询同一 `session_id` 下的完整多轮修订版本链（含版本号、修订指令、变更摘要） |
 | GET | `/trips?page=1&size=20` | 历史行程列表（SQLite） |
+| GET | `/trips/stats?engine=hybrid` | **FinOps 可观测性看板**：汇总请求总量、各引擎与状态分布、P50/P95 延迟、累计成本、分阶段 Token 账单（`agent_llm`/`planner_llm`/`rag_embedding`/`rag_rerank`/`query_rewrite`/`cpsat_solver`）及 Redis/Rerank 缓存命中率 |
 | DELETE | `/trip/{trip_id}` | 删除单条历史 |
 | POST | `/trips/batch-delete` | 批量删除历史，body `{"ids":[1,2,3]}`（最多 200 条），返回 `{"deleted":2,"not_found":[]}` |
 | GET | `/trip/{trip_id}/export.md` | 导出 Markdown 行程单（含全费用明细、酒店信息与硬断言结果） |
@@ -64,7 +65,13 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8000/trip/generate?engine=hybrid' -Meth
     {"step": 2, "node": "tool", "tool": "optimize_schedule", "ok": true},
     {"step": 3, "node": "tool", "tool": "submit_itinerary", "ok": true}
   ],
-  "token_usage": {"prompt_tokens": 3200, "completion_tokens": 410, "total_tokens": 3610},
+  "token_usage": {
+    "prompt_tokens": 3200, "completion_tokens": 410, "total_tokens": 3610,
+    "stages": {
+      "agent_llm": {"prompt_tokens": 3200, "completion_tokens": 410, "total_tokens": 3610, "calls": 4, "cache_hits": 0, "latency_ms": 5980},
+      "cpsat_solver": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "calls": 1, "cache_hits": 0, "latency_ms": 9}
+    }
+  },
   "cost_cny": 0.0,
   "duration_ms": 6420
 }
@@ -103,6 +110,7 @@ Invoke-RestMethod -Uri 'http://127.0.0.1:8000/trip/13/revisions'
 1. **Preflight 确定性拦截（HTTP 200，`status="honest_fail"`，0 LLM Token）**：
    - Prompt Injection（试图套取系统提示词/密钥/覆盖角色）→ `violations[].type = "prompt_injection"`；
    - 越界请求（订机票、写论文、写代码等非旅行规划任务）→ `violations[].type = "out_of_scope"`；
+   - **省级行政区输入**（传入非直辖市省份如“青海”“云南省”“新疆维吾尔自治区”）→ `violations[].type = "province_requires_city"`，并自动推荐该省优先本地就绪的城市；直辖市与带“市”后缀的合法城市名（如“北京市”）自动规范化放行；
    - 固定费用超预算（酒店+餐饮+交通已高于预算）→ `violations[].type = "budget_infeasible"`。
 2. **滑动窗口限流（HTTP 429）**：
    - 当环境变量 `RATE_LIMIT_RPM > 0` 时，仅保护高成本 POST 接口（`/trip/generate*`、`/trip/{id}/revise*`、`/vision/intake`），不影响 `/health`、`/trips`、`/cities` 等只读路由；

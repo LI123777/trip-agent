@@ -5,10 +5,12 @@ from collections import OrderedDict
 import hashlib
 import logging
 import os
+import time
 
 import httpx
 
 from app.config import settings
+from app.core.telemetry import record_stage_usage
 from app.services.stats_service import cache_service
 
 logger = logging.getLogger(__name__)
@@ -92,6 +94,16 @@ def _apply_cached_scores(
     return out[:top_k]
 
 
+def _extract_official_rerank_tokens(body: dict) -> tuple[int, int]:
+    """仅提取接口官方返回的 usage token，无字段则返回 (0, 0) 不估算。"""
+    usage = body.get("usage") or (body.get("meta") or {}).get("tokens") or {}
+    if not isinstance(usage, dict):
+        return 0, 0
+    prompt = int(usage.get("prompt_tokens") or usage.get("input_tokens") or usage.get("search_units") or 0)
+    total = int(usage.get("total_tokens") or prompt)
+    return prompt, total
+
+
 async def rerank_hits(
     query: str,
     hits: list[dict],
@@ -106,6 +118,7 @@ async def rerank_hits(
     if len(hits) == 1 or not rerank_enabled():
         return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
 
+    started = time.perf_counter()
     api_key = os.getenv("RERANK_API_KEY") or settings.rerank_api_key
     base_url = (os.getenv("RERANK_BASE_URL") or settings.rerank_base_url).rstrip("/")
     model = os.getenv("RERANK_MODEL") or settings.rerank_model
@@ -118,6 +131,12 @@ async def rerank_hits(
             if restored:
                 _CACHE_STATS["hits"] += 1
                 _CACHE_STATS["mem_hits"] += 1
+                record_stage_usage(
+                    "rag_rerank",
+                    calls=1,
+                    cache_hits=1,
+                    latency_ms=int((time.perf_counter() - started) * 1000),
+                )
                 return restored
         try:
             redis_entries = await cache_service.get_json(cache_key)
@@ -129,6 +148,12 @@ async def rerank_hits(
                 _mem_set(cache_key, redis_entries)
                 _CACHE_STATS["hits"] += 1
                 _CACHE_STATS["redis_hits"] += 1
+                record_stage_usage(
+                    "rag_rerank",
+                    calls=1,
+                    cache_hits=1,
+                    latency_ms=int((time.perf_counter() - started) * 1000),
+                )
                 return restored
         _CACHE_STATS["misses"] += 1
 
@@ -150,7 +175,17 @@ async def rerank_hits(
             body = response.json()
     except Exception as exc:  # noqa: BLE001  精排失败不影响主检索链路
         logger.warning("rerank failed, fallback to RRF order: %s", exc)
+        record_stage_usage("rag_rerank", calls=1, latency_ms=int((time.perf_counter() - started) * 1000))
         return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
+
+    prompt_tok, total_tok = _extract_official_rerank_tokens(body if isinstance(body, dict) else {})
+    record_stage_usage(
+        "rag_rerank",
+        prompt_tokens=prompt_tok,
+        total_tokens=total_tok,
+        calls=1,
+        latency_ms=int((time.perf_counter() - started) * 1000),
+    )
 
     raw_results = body.get("results") or body.get("data") or []
     if not isinstance(raw_results, list) or not raw_results:

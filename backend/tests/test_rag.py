@@ -284,3 +284,54 @@ def test_rag_eval_separates_cross_city_pollution_metric() -> None:
     assert abs(metrics["cross_city_pollution"] - 1 / 3) < 1e-3
     assert abs(metrics["boilerplate_rate"] - 1 / 3) < 1e-3
     assert abs(metrics["noise_rate"] - 2 / 3) < 1e-3
+
+
+@pytest.mark.asyncio
+async def test_usage_tracker_captures_rag_rewrite_and_rerank_stages(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.telemetry import track_usage
+    from app.rag.query_rewrite import rewrite_query
+
+    hits = [
+        {"id": "c1", "text": "路线", "score": 0.03},
+        {"id": "c2", "text": "故宫实名预约", "score": 0.02},
+    ]
+    monkeypatch.setenv("RERANK_ENABLED", "1")
+    monkeypatch.setenv("RERANK_API_KEY", "test-key")
+    reranker.clear_rerank_cache()
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "results": [{"index": 1, "relevance_score": 0.91}, {"index": 0, "relevance_score": 0.1}],
+                "usage": {"prompt_tokens": 55, "total_tokens": 55},
+            }
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, *args, **kwargs):
+            return FakeResp()
+
+    monkeypatch.setattr(reranker.httpx, "AsyncClient", FakeClient)
+
+    with track_usage() as tracker:
+        await rewrite_query("带娃去北京故宫", city="北京", use_llm=False)
+        await reranker.rerank_hits("故宫预约", hits, top_k=2)
+        await reranker.rerank_hits("故宫预约", hits, top_k=2)
+
+    stages = tracker.to_stages_dict()
+    assert stages["query_rewrite"]["calls"] == 1
+    assert stages["rag_rerank"]["calls"] == 2
+    assert stages["rag_rerank"]["cache_hits"] == 1
+    assert stages["rag_rerank"]["prompt_tokens"] == 55
+    assert tracker.totals() == (55, 0, 55)

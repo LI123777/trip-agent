@@ -422,3 +422,81 @@ def test_rate_limit_middleware_blocks_expensive_routes_and_skips_health(monkeypa
             assert other.status_code == 200, other.text
     finally:
         rate_limiter.reset()
+
+
+def test_preflight_blocks_province_input_and_normalizes_municipality_suffix(monkeypatch) -> None:
+    import app.orchestrator.tool_agent as tool_agent_module
+
+    called = {"agent": 0}
+
+    async def should_not_run(*args, **kwargs):
+        called["agent"] += 1
+        raise AssertionError("province input must be blocked in preflight before LLM")
+
+    monkeypatch.setattr(tool_agent_module, "run_tool_agent", should_not_run)
+    with TestClient(app) as client:
+        # 1) 省级输入（无后缀/带省字/自治区）零 Token 拦截并给出本地优先推荐城市
+        for prov, expected_city in (("青海", "西宁"), ("云南省", "昆明"), ("新疆维吾尔自治区", "乌鲁木齐")):
+            resp = client.post("/trip/generate?engine=hybrid", json={**REQUEST, "city": prov})
+            assert resp.status_code == 200, resp.text
+            payload = resp.json()
+            assert payload["status"] == "honest_fail"
+            assert payload["itinerary"] is None
+            assert any(v["type"] == "province_requires_city" for v in payload["violations"])
+            assert expected_city in payload["violations"][0]["detail"]
+        assert called["agent"] == 0
+
+        # 2) 直辖市/城市带“市”后缀自动规范化为标准城名正常生成
+        norm = client.post("/trip/generate?engine=g3", json={**REQUEST, "city": "北京市"})
+        assert norm.status_code == 200, norm.text
+        norm_payload = norm.json()
+        assert norm_payload["status"] == "success"
+        assert norm_payload["request"]["city"] == "北京"
+        assert norm_payload["itinerary"]["city"] == "北京"
+
+
+def test_trips_stats_finops_endpoint(monkeypatch) -> None:
+    with TestClient(app) as client:
+        base = client.post("/trip/generate?engine=g3", json=REQUEST)
+        assert base.status_code == 200, base.text
+        base_payload = base.json()
+        assert "cpsat_solver" in base_payload["token_usage"]["stages"]
+
+        valid_itinerary = base_payload["itinerary"]
+
+        async def fake_hybrid(*args, **kwargs):
+            return {
+                "itinerary": valid_itinerary,
+                "checks": [{"check": "schema_valid", "ok": True}],
+                "status": "success",
+                "usage": {"prompt_tokens": 320, "completion_tokens": 80, "latency_ms": 42, "calls": 2},
+                "trace": [
+                    {"step": 1, "node": "tool", "tool": "optimize_schedule", "ok": True, "detail": {"solve_ms": 9}, "latency_ms": 9},
+                ],
+            }
+
+        import app.orchestrator.tool_agent as tool_agent_module
+
+        monkeypatch.setattr(tool_agent_module, "run_tool_agent", fake_hybrid)
+        hyb = client.post("/trip/generate?engine=hybrid", json=REQUEST)
+        assert hyb.status_code == 200, hyb.text
+        hyb_usage = hyb.json()["token_usage"]
+        assert hyb_usage["total_tokens"] == 400
+        assert hyb_usage["stages"]["agent_llm"]["prompt_tokens"] == 320
+        assert hyb_usage["stages"]["cpsat_solver"]["calls"] == 1
+
+        # 全局 FinOps 看板
+        all_stats = client.get("/trips/stats")
+        assert all_stats.status_code == 200, all_stats.text
+        all_data = all_stats.json()
+        assert all_data["total_trips"] >= 2
+        assert all_data["by_engine"].get("hybrid", 0) >= 1
+        assert "p50" in all_data["latency_ms"] and "p95" in all_data["latency_ms"]
+        assert "redis" in all_data["cache"] and "rerank" in all_data["cache"]
+
+        # 按引擎过滤
+        hyb_stats = client.get("/trips/stats", params={"engine": "hybrid"}).json()
+        assert hyb_stats["engine_filter"] == "hybrid"
+        assert hyb_stats["total_trips"] >= 1
+        assert hyb_stats["token_usage"]["by_stage"]["agent_llm"]["prompt_tokens"] >= 320
+        assert hyb_stats["token_usage"]["by_stage"]["cpsat_solver"]["calls"] >= 1
