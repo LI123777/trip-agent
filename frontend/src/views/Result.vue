@@ -1,203 +1,308 @@
 <template>
-  <section v-if="loading" class="result-shell">
-    <div class="side-placeholder"></div>
-    <div class="result-grid">
-      <div class="ios-card skeleton" style="grid-column: span 7; height: 220px"></div>
-      <div class="ios-card skeleton" style="grid-column: span 5; height: 220px"></div>
-      <div class="ios-card skeleton" style="grid-column: span 7; height: 300px"></div>
-      <div class="ios-card skeleton" style="grid-column: span 5; height: 300px"></div>
-      <div class="ios-card skeleton" style="grid-column: 1 / -1; height: 260px"></div>
+  <section v-if="loading" class="result-page">
+    <div class="ios-card skeleton" style="height: 120px; margin-bottom: 24px"></div>
+    <div class="result-shell">
+      <div class="side-placeholder skeleton"></div>
+      <div class="result-grid">
+        <div class="ios-card skeleton" style="grid-column: span 7; height: 240px"></div>
+        <div class="ios-card skeleton" style="grid-column: span 5; height: 240px"></div>
+        <div class="ios-card skeleton" style="grid-column: span 7; height: 320px"></div>
+        <div class="ios-card skeleton" style="grid-column: span 5; height: 320px"></div>
+        <div class="ios-card skeleton" style="grid-column: 1 / -1; height: 260px"></div>
+      </div>
     </div>
   </section>
 
   <section v-else-if="error" class="ios-card error-card">
+    <span class="eyebrow">Error</span>
+    <h2>无法加载该行程</h2>
     <p class="error-text">{{ error }}</p>
     <RouterLink class="ios-btn ios-btn--primary" to="/">返回规划页</RouterLink>
   </section>
 
-  <section v-else-if="trip" class="result-shell">
-    <SideNav :trip-id="trip.id" :saved-message="savedMessage" :show-agent="agentTrace.length > 0" @save="saveTrip" @pdf="printPdf" />
+  <section v-else-if="trip" class="result-page">
+    <!-- Editorial Report Header -->
+    <header class="report-hero">
+      <div class="report-hero__left">
+        <div class="report-hero__kicker">
+          <span class="eyebrow tabular-nums">Itinerary Report · #{{ trip.id }}</span>
+          <span :class="['status-pill', statusClass]">{{ statusLabel }}</span>
+        </div>
+        <h1 class="report-hero__title">{{ trip.request.city }} · {{ trip.request.days }} 日行程</h1>
+        <p class="report-hero__sub">{{ dateRange }} · {{ trip.request.hotel_level || '舒适型' }} · 同行 {{ trip.request.travelers || 1 }} 人</p>
+      </div>
 
-    <div class="result-main">
-      <div class="result-grid">
-        <!-- 行程概览 -->
-        <section id="overview" class="ios-card plan-card">
-          <div class="ios-card__header">
-            <span>🧭 行程概览</span>
-            <span :class="['status-pill', statusClass]">{{ statusLabel }}</span>
-          </div>
-          <div class="plan-meta">
-            <div class="meta-item"><span>行程 ID</span><strong>{{ trip.id }}</strong></div>
-            <div class="meta-item"><span>日期</span><strong>{{ dateRange }}</strong></div>
-            <div class="meta-item"><span>地点</span><strong>{{ trip.request.city }}</strong></div>
-          </div>
-          <p class="plan-summary">{{ summary }}</p>
-          <div class="tips-box">
-            <h4>旅行提示</h4>
-            <ul>
-              <li v-for="(tip, index) in tips" :key="index">{{ tip }}</li>
-            </ul>
-          </div>
-          <details class="checks">
-            <summary>行程检查 · 通过 {{ passedChecks }}/{{ trip.checks.length }}</summary>
-            <CheckList :checks="trip.checks" />
-          </details>
-          <ViolationBanner :violations="trip.violations" />
-        </section>
+      <div class="report-kpis">
+        <div class="kpi-item">
+          <span>景点点位</span>
+          <strong class="tabular-nums">{{ totalSpots }}</strong>
+        </div>
+        <div class="kpi-item">
+          <span>预估总费用</span>
+          <strong class="tabular-nums">¥{{ totalCost }}</strong>
+        </div>
+        <div class="kpi-item">
+          <span>硬校验通过</span>
+          <strong class="tabular-nums">{{ passedChecks }}/{{ trip.checks.length }}</strong>
+        </div>
+      </div>
+    </header>
 
-        <!-- 预算明细 -->
-        <section id="budget" class="ios-card budget-card">
-          <div class="ios-card__header"><span>💰 预算明细</span><span class="ios-muted">{{ trip.request.hotel_level || '舒适型' }}</span></div>
-          <CostPanel
-            :itinerary="trip.itinerary"
-            :request="trip.request"
-            :duration-ms="trip.duration_ms"
-            :cost-cny="trip.cost_cny"
-            :token-usage="trip.token_usage"
-          />
-        </section>
+    <div class="result-shell">
+      <SideNav
+        :trip-id="trip.id"
+        :saved-message="savedMessage"
+        :show-agent="agentTrace.length > 0"
+        @save="saveTrip"
+        @pdf="printPdf"
+      />
 
-        <!-- 多轮版本链与本次修订 Diff -->
-        <RevisionDiffCard
-          :current-trip-id="trip.id"
-          :revision-note="trip.revision_note"
-          :diff="trip.diff"
-          :revisions="trip.revisions ?? []"
-        />
-
-        <!-- 景点地图 -->
-        <section id="map" class="ios-card map-card">
-          <div class="ios-card__header"><span>🗺️ 景点地图</span><span class="ios-muted">{{ mapPoints.length }} 个点位</span></div>
-          <AmapTripMap :points="mapPoints" />
-        </section>
-
-        <!-- 天气 -->
-        <section id="weather" class="ios-card weather-card">
-          <div class="ios-card__header"><span>☀️ 天气信息</span><span class="ios-muted">未来 5 天</span></div>
-          <WeatherPanel :city="trip.request.city" />
-        </section>
-
-        <!-- 攻略引用 -->
-        <section class="ios-card full">
-          <div class="ios-card__header"><span>📚 攻略参考</span><span class="ios-muted">本地 / 小红书</span></div>
-          <GuideEvidence :hits="guides" />
-        </section>
-
-        <!-- Agent 过程 -->
-        <section v-if="agentTrace.length" id="agent" class="ios-card full">
-          <div class="ios-card__header">
-            <span>🧠 Agent 过程</span>
-            <span class="ios-muted">{{ agentTrace.length }} 步 · {{ toolCallCount }} 次工具调用</span>
-          </div>
-          <div class="agent-timeline">
-            <div v-for="step in agentTrace" :key="`${step.step}-${step.node}-${step.tool}`" :class="['agent-step', { 'agent-step--fail': !step.ok }]">
-              <div class="agent-step__dot">{{ step.step }}</div>
-              <div class="agent-step__body">
-                <div class="agent-step__head">
-                  <strong>{{ traceTitle(step) }}</strong>
-                  <span :class="['status-pill', step.ok ? 'status-pill--success' : 'status-pill--partial']">{{ step.ok ? '完成' : '待处理' }}</span>
-                </div>
-                <p>{{ traceDetail(step) }}</p>
+      <div class="result-main">
+        <div class="result-grid">
+          <!-- 行程概览 -->
+          <section id="overview" class="ios-card plan-card">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Overview</span>
+                <h2 class="card-head__title">行程概览</h2>
               </div>
+              <span :class="['status-pill', statusClass]">{{ statusLabel }}</span>
             </div>
-          </div>
-        </section>
+            <div class="plan-meta">
+              <div class="meta-item"><span>行程 ID</span><strong class="tabular-nums">#{{ trip.id }}</strong></div>
+              <div class="meta-item"><span>出行日期</span><strong class="tabular-nums">{{ dateRange }}</strong></div>
+              <div class="meta-item"><span>目的地</span><strong>{{ trip.request.city }}</strong></div>
+            </div>
+            <p class="plan-summary">{{ summary }}</p>
+            <div class="tips-box">
+              <h4>旅行提示</h4>
+              <ul>
+                <li v-for="(tip, index) in tips" :key="index">{{ tip }}</li>
+              </ul>
+            </div>
+            <details class="checks">
+              <summary class="tabular-nums">行程硬校验 · 通过 {{ passedChecks }}/{{ trip.checks.length }}</summary>
+              <CheckList :checks="trip.checks" />
+            </details>
+            <ViolationBanner :violations="trip.violations" />
+          </section>
 
-        <!-- 智能调整 -->
-        <section id="adjust" class="ios-card full">
-          <div class="ios-card__header"><span>🧩 智能调整行程</span><span class="ios-muted">支持局部锁定 + 实时流式修订</span></div>
-          <div class="adjust-grid">
-            <div>
-              <label class="ios-label">调整范围</label>
-              <select v-model="adjustScope" class="ios-select">
-                <option>全部行程</option>
-                <option v-for="day in trip.itinerary.days" :key="day.day">第{{ day.day }}天</option>
-              </select>
+          <!-- 预算明细 -->
+          <section id="budget" class="ios-card budget-card">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Budget Breakdown</span>
+                <h2 class="card-head__title">预算明细</h2>
+              </div>
+              <span class="ios-muted">{{ trip.request.hotel_level || '舒适型' }}</span>
             </div>
-            <div>
-              <label class="ios-label">修订引擎</label>
-              <select v-model="adjustEngine" class="ios-select">
-                <option value="hybrid">智能协同（Agent + CP-SAT）</option>
-                <option value="agent">纯 Agent（ReAct）</option>
-              </select>
-            </div>
-            <button class="ios-btn ios-btn--primary adjust-btn" :disabled="revising" @click="revise">
-              {{ revising ? '流式调整中…' : '让 Agent 调整' }}
-            </button>
-          </div>
-          <label class="ios-label" style="margin-top: 12px">调整说明</label>
-          <textarea v-model="adjustNote" class="ios-textarea" rows="3" placeholder="例如：第 1 天别太早起，把博物馆换成户外景点" />
-          <div v-if="revising" style="margin-top: 12px">
-            <AgentStreamPanel
-              title="正在流式修订行程…"
-              :steps="reviseSteps"
-              cancelable
-              @cancel="cancelRevise"
+            <CostPanel
+              :itinerary="trip.itinerary"
+              :request="trip.request"
+              :duration-ms="trip.duration_ms"
+              :cost-cny="trip.cost_cny"
+              :token-usage="trip.token_usage"
             />
-          </div>
-          <p v-if="adjustError" class="error-text" style="margin: 8px 0 0">{{ adjustError }}</p>
-        </section>
+          </section>
 
-        <!-- 每天花费 -->
-        <section id="cost" class="ios-card full">
-          <div class="ios-card__header"><span>📊 每天花费</span><span class="ios-muted">费用估算</span></div>
-          <div class="table-wrap">
-            <table class="cost-table">
-              <thead>
-                <tr>
-                  <th>项目</th>
-                  <th v-for="item in dailyCosts" :key="item.day">第{{ item.day }}天</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>门票</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.ticket }}</td></tr>
-                <tr><td>餐饮</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.meals }}</td></tr>
-                <tr><td>交通</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.transport }}</td></tr>
-                <tr><td>住宿</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.hotel }}</td></tr>
-                <tr class="row-total"><td>当日合计</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.total }}</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="table-note">费用为估算，实际以预订为准。</p>
-        </section>
-
-        <!-- 重点景点明细 -->
-        <section id="highlights" class="ios-card full">
-          <div class="ios-card__header"><span>🏞️ 重点景点</span></div>
-          <div class="highlight-grid">
-            <article v-for="item in highlights" :key="item.day" class="highlight-card">
-              <div class="highlight-photo" :style="{ background: item.gradient }">
-                <img v-if="item.photo" :src="item.photo" :alt="item.name" class="highlight-img" @error="hideImage" />
-                <span v-else class="photo-emoji">{{ item.emoji }}</span>
-                <span class="photo-day">第{{ item.day }}天</span>
-              </div>
-              <div class="highlight-body">
-                <h4>{{ item.name }}</h4>
-                <div class="highlight-meta">
-                  <span>{{ item.categoryLabel }}</span>
-                  <span v-if="item.rating">⭐ {{ item.rating }}</span>
-                  <span>¥{{ item.ticket }}</span>
-                </div>
-                <p class="highlight-address">📍 {{ item.address }}</p>
-                <p class="highlight-desc">{{ item.description }}</p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- 每日行程 -->
-        <section id="days" class="ios-card full">
-          <div class="ios-card__header"><span>📅 每日行程</span><span class="ios-muted">{{ trip.itinerary.days.length }} 天</span></div>
-          <DayPlanCard
-            v-for="day in trip.itinerary.days"
-            :key="day.day"
-            :day="day"
-            :hotel-name="hotelName"
-            :hotel-level="hotelLevel"
-            :local-transport-per-day="localTransportPerDay"
-            :total-days="trip.itinerary.days.length"
+          <!-- 多轮版本链与本次修订 Diff -->
+          <RevisionDiffCard
+            :current-trip-id="trip.id"
+            :revision-note="trip.revision_note"
+            :diff="trip.diff"
+            :revisions="trip.revisions ?? []"
           />
-        </section>
+
+          <!-- 景点地图 -->
+          <section id="map" class="ios-card map-card">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Spatial Route</span>
+                <h2 class="card-head__title">景点地图</h2>
+              </div>
+              <span class="ios-muted tabular-nums">{{ mapPoints.length }} 个点位</span>
+            </div>
+            <AmapTripMap :points="mapPoints" />
+          </section>
+
+          <!-- 天气 -->
+          <section id="weather" class="ios-card weather-card">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Forecast</span>
+                <h2 class="card-head__title">天气信息</h2>
+              </div>
+              <span class="ios-muted">未来 5 天</span>
+            </div>
+            <WeatherPanel :city="trip.request.city" />
+          </section>
+
+          <!-- 攻略引用 -->
+          <section class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">RAG Grounding</span>
+                <h2 class="card-head__title">攻略参考</h2>
+              </div>
+              <span class="ios-muted">本地知识库 / 小红书</span>
+            </div>
+            <GuideEvidence :hits="guides" />
+          </section>
+
+          <!-- Agent 过程 -->
+          <section v-if="agentTrace.length" id="agent" class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Agent Execution Trace</span>
+                <h2 class="card-head__title">Agent 规划过程</h2>
+              </div>
+              <span class="ios-muted tabular-nums">{{ agentTrace.length }} 步 · {{ toolCallCount }} 次工具调用</span>
+            </div>
+            <div class="agent-timeline">
+              <div
+                v-for="step in agentTrace"
+                :key="`${step.step}-${step.node}-${step.tool}`"
+                :class="['agent-step', { 'agent-step--fail': !step.ok }]"
+              >
+                <div class="agent-step__dot tabular-nums">{{ step.step }}</div>
+                <div class="agent-step__body">
+                  <div class="agent-step__head">
+                    <strong>{{ traceTitle(step) }}</strong>
+                    <span :class="['status-pill', step.ok ? 'status-pill--success' : 'status-pill--partial']">
+                      {{ step.ok ? '完成' : '待处理' }}
+                    </span>
+                  </div>
+                  <p>{{ traceDetail(step) }}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 智能调整 -->
+          <section id="adjust" class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Iterative Revision</span>
+                <h2 class="card-head__title">智能调整行程</h2>
+              </div>
+              <span class="ios-muted">局部锁定 + 实时流式修订</span>
+            </div>
+            <div class="adjust-grid">
+              <div>
+                <label class="ios-label">调整范围</label>
+                <select v-model="adjustScope" class="ios-select">
+                  <option>全部行程</option>
+                  <option v-for="day in trip.itinerary.days" :key="day.day">第{{ day.day }}天</option>
+                </select>
+              </div>
+              <div>
+                <label class="ios-label">修订引擎</label>
+                <select v-model="adjustEngine" class="ios-select">
+                  <option value="hybrid">智能协同（Agent + CP-SAT）</option>
+                  <option value="agent">纯 Agent（ReAct）</option>
+                </select>
+              </div>
+              <button type="button" class="ios-btn ios-btn--primary adjust-btn" :disabled="revising" @click="revise">
+                {{ revising ? '流式调整中…' : '让 Agent 调整' }}
+              </button>
+            </div>
+            <label class="ios-label" style="margin-top: 16px">调整说明</label>
+            <textarea
+              v-model="adjustNote"
+              class="ios-textarea"
+              rows="3"
+              placeholder="例如：第 1 天别太早起，把博物馆换成户外景点"
+            />
+            <div v-if="revising" style="margin-top: 16px">
+              <AgentStreamPanel
+                title="正在流式修订行程…"
+                :steps="reviseSteps"
+                cancelable
+                @cancel="cancelRevise"
+              />
+            </div>
+            <p v-if="adjustError" class="error-text">{{ adjustError }}</p>
+          </section>
+
+          <!-- 每天花费 -->
+          <section id="cost" class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Daily Expenses</span>
+                <h2 class="card-head__title">每天花费</h2>
+              </div>
+              <span class="ios-muted">费用估算</span>
+            </div>
+            <div class="table-wrap">
+              <table class="cost-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>项目</th>
+                    <th v-for="item in dailyCosts" :key="item.day">第 {{ item.day }} 天</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>门票</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.ticket }}</td></tr>
+                  <tr><td>餐饮</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.meals }}</td></tr>
+                  <tr><td>交通</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.transport }}</td></tr>
+                  <tr><td>住宿</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.hotel }}</td></tr>
+                  <tr class="row-total"><td>当日合计</td><td v-for="item in dailyCosts" :key="item.day">¥{{ item.total }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">费用为估算，实际以预订信息为准。</p>
+          </section>
+
+          <!-- 重点景点明细 -->
+          <section id="highlights" class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Daily Highlights</span>
+                <h2 class="card-head__title">重点景点</h2>
+              </div>
+              <span class="ios-muted tabular-nums">精选 {{ highlights.length }} 处代表点位</span>
+            </div>
+            <div class="highlight-grid">
+              <article v-for="item in highlights" :key="item.day" class="highlight-card">
+                <div class="highlight-photo" :style="{ background: item.gradient }">
+                  <img v-if="item.photo" :src="item.photo" :alt="item.name" class="highlight-img" @error="hideImage" />
+                  <span v-else class="photo-emoji">{{ item.emoji }}</span>
+                  <span class="photo-day tabular-nums">Day {{ item.day }}</span>
+                </div>
+                <div class="highlight-body">
+                  <h4>{{ item.name }}</h4>
+                  <div class="highlight-meta tabular-nums">
+                    <span>{{ item.categoryLabel }}</span>
+                    <span v-if="item.rating">★ {{ item.rating }}</span>
+                    <span>¥{{ item.ticket }}</span>
+                  </div>
+                  <p class="highlight-address">{{ item.address }}</p>
+                  <p class="highlight-desc">{{ item.description }}</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 每日行程 -->
+          <section id="days" class="ios-card full">
+            <div class="ios-card__header">
+              <div class="card-head__left">
+                <span class="card-head__eyebrow">Day-by-Day Schedule</span>
+                <h2 class="card-head__title">每日行程</h2>
+              </div>
+              <span class="ios-muted tabular-nums">{{ trip.itinerary.days.length }} 天安排</span>
+            </div>
+            <DayPlanCard
+              v-for="day in trip.itinerary.days"
+              :key="day.day"
+              :day="day"
+              :hotel-name="hotelName"
+              :hotel-level="hotelLevel"
+              :local-transport-per-day="localTransportPerDay"
+              :total-days="trip.itinerary.days.length"
+            />
+          </section>
+        </div>
       </div>
     </div>
   </section>
@@ -281,7 +386,7 @@ const tips = computed(() => {
   const constraints = trip.value.request.constraints.map((item) => item.text).filter(Boolean)
   if (constraints.length) result.push(`已记录偏好：${constraints.slice(0, 3).join('、')}`)
   result.push(`预算 ¥${trip.value.request.budget_cny ?? '未设置'}，当前估算总费用 ¥${totalCost.value}。`)
-  if (hotelName.value) result.push(`住宿：${hotelName.value}（${hotelLevel.value}${breakdown.value?.hotel_rating ? `，⭐${breakdown.value.hotel_rating}` : ''}）`)
+  if (hotelName.value) result.push(`住宿：${hotelName.value}（${hotelLevel.value}${breakdown.value?.hotel_rating ? `，★${breakdown.value.hotel_rating}` : ''}）`)
   if (foodCount.value) result.push(`美食推荐 ${foodCount.value} 个，见「餐饮建议」。`)
   result.push('出发前查看天气，热门展馆建议提前预约。')
   return result
@@ -296,7 +401,6 @@ const mapPoints = computed<MapPoint[]>(() => {
   }
   return points
 })
-const intercityCost = computed(() => breakdown.value?.intercity_transport ?? 0)
 const localTransportPerDay = computed(() => {
   const days = trip.value?.request.days || 1
   return Math.round((breakdown.value?.local_transport ?? 0) / Math.max(days, 1))
@@ -316,12 +420,12 @@ const dailyCosts = computed(() => {
   })
 })
 const CATEGORY_INFO: Record<string, { label: string; emoji: string; gradient: string }> = {
-  attraction: { label: '景点', emoji: '🏛️', gradient: 'linear-gradient(135deg,#a99bf1,#7c68dd)' },
-  museum: { label: '博物馆', emoji: '🏺', gradient: 'linear-gradient(135deg,#b3a3f2,#8a6fe0)' },
-  park: { label: '公园', emoji: '🌳', gradient: 'linear-gradient(135deg,#8fd9b6,#4cb98a)' },
-  food: { label: '美食', emoji: '🍜', gradient: 'linear-gradient(135deg,#f3b47c,#e08a4e)' },
-  art: { label: '艺术', emoji: '🎨', gradient: 'linear-gradient(135deg,#e8a3c8,#c46b9f)' },
-  night: { label: '夜景', emoji: '🌃', gradient: 'linear-gradient(135deg,#7b83e0,#4b4f9e)' },
+  attraction: { label: '景点', emoji: '🏛️', gradient: 'linear-gradient(155deg,#1d2b53,#4e6694)' },
+  museum: { label: '博物馆', emoji: '🏺', gradient: 'linear-gradient(155deg,#2a264a,#675e96)' },
+  park: { label: '公园', emoji: '🌳', gradient: 'linear-gradient(155deg,#1f4542,#558b7e)' },
+  food: { label: '美食', emoji: '🍜', gradient: 'linear-gradient(155deg,#5a3736,#c98d68)' },
+  art: { label: '艺术', emoji: '🎨', gradient: 'linear-gradient(155deg,#482d52,#9b6a8e)' },
+  night: { label: '夜景', emoji: '🌃', gradient: 'linear-gradient(155deg,#121933,#33477a)' },
 }
 function categoryInfo(category?: string) {
   return CATEGORY_INFO[category ?? ''] ?? CATEGORY_INFO.attraction
@@ -352,16 +456,10 @@ const highlights = computed<NonNullable<ReturnType<typeof highlightForDay>>[]>((
     .filter((item): item is NonNullable<ReturnType<typeof highlightForDay>> => Boolean(item)),
 )
 
-function formatTime(value?: string): string {
-  if (!value) return '未记录'
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
-}
-
 function saveTrip() {
   if (!trip.value) return
   localStorage.setItem('last_trip_id', String(trip.value.id))
-  savedMessage.value = `已自动保存（行程 #${trip.value.id}）`
+  savedMessage.value = `已保存行程 #${trip.value.id}`
 }
 
 function printPdf() {
@@ -477,7 +575,7 @@ function traceDetail(step: AgentTraceStep): string {
       : '校验未通过，继续修复'
   }
   if (step.tool.startsWith('mcp__')) {
-    return step.ok ? `外部 MCP 工具 ${detail.tool || ''} 调用成功` : `降级处理：${detail.error || 'MCP 不可用'}`
+    return step.ok ? `外部 MCP 工具 ${detail.tool || ''} 调用成功` : `降级处理：${detail.error || 'MCP 暂不可用'}`
   }
   if (step.node === 'max_steps') return '达到最大步数，返回最后一次可用行程'
   if (step.node === 'guardrail') {
@@ -550,73 +648,480 @@ onMounted(load)
 </script>
 
 <style scoped>
-.result-shell { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 16px; align-items: start; }
-.result-main { min-width: 0; }
-.result-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.result-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ==========================================================================
+   Editorial Report Hero
+   ========================================================================== */
+.report-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 0 28px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.report-hero__kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.report-hero__title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--display-weight);
+  line-height: 1.12;
+  letter-spacing: var(--display-tracking);
+  color: var(--text-primary);
+}
+
+.report-hero__sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.report-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(108px, auto));
+  gap: 12px;
+}
+
+.kpi-item {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-item span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.kpi-item strong {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   Main Layout Grid
+   ========================================================================== */
+.result-shell {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.result-main {
+  min-width: 0;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+
 .plan-card { grid-column: span 7; }
 .budget-card { grid-column: span 5; }
 .map-card { grid-column: span 7; }
 .weather-card { grid-column: span 5; }
 .full { grid-column: 1 / -1; }
-.side-placeholder { height: 360px; border-radius: 16px; background: rgba(255, 255, 255, 0.55); }
-.skeleton { background: linear-gradient(100deg, #fbfaff 25%, #eee9ff 50%, #fbfaff 75%); background-size: 300% 100%; animation: shimmer 1.4s ease infinite; }
-@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
-.error-card { max-width: 520px; margin: 40px auto; text-align: center; }
-.plan-meta { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px dashed #efeaff; }
-.meta-item { display: flex; flex-direction: column; gap: 3px; }
-.meta-item span { font-size: 11px; color: var(--ios-subtext); }
-.meta-item strong { font-size: 14px; color: var(--violet-900); font-weight: 600; }
-.plan-summary { margin: 0 0 12px; font-size: 13px; line-height: 1.8; color: #4b4563; }
-.tips-box { background: #faf9ff; border: 1px solid #f0ecff; border-radius: 10px; padding: 10px 14px; }
-.tips-box h4 { margin: 0 0 6px; font-size: 13px; color: var(--violet-700); }
-.tips-box ul { margin: 0; padding-left: 18px; }
-.tips-box li { font-size: 12px; line-height: 1.7; color: #5f5878; }
-.checks { margin-top: 10px; border-top: 1px dashed #efeaff; padding-top: 8px; }
-.checks summary { font-size: 12px; color: var(--violet-700); cursor: pointer; }
-.checks :deep(.check-list) { margin-top: 8px; }
-.adjust-grid { display: flex; align-items: flex-end; gap: 12px; }
-.adjust-grid > div { flex: 1; max-width: 260px; }
-.adjust-btn { height: 38px; }
-.adjust-hint { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: #9a92b5; }
-.agent-timeline { display: grid; gap: 8px; }
-.agent-step { display: flex; gap: 10px; }
+
+.side-placeholder {
+  height: 360px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.skeleton {
+  background: linear-gradient(100deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.error-card {
+  max-width: 480px;
+  margin: 48px auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px;
+}
+
+.error-card h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Overview Details
+   ========================================================================== */
+.plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.meta-item span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.meta-item strong {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.plan-summary {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.tips-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.tips-box h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tips-box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.tips-box li {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.checks {
+  margin-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.checks summary {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.checks :deep(.check-list) {
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   Adjust Panel
+   ========================================================================== */
+.adjust-grid {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.adjust-grid > div {
+  flex: 1;
+  max-width: 280px;
+}
+
+.adjust-btn {
+  height: 42px;
+}
+
+/* ==========================================================================
+   Agent Timeline
+   ========================================================================== */
+.agent-timeline {
+  display: grid;
+  gap: 12px;
+}
+
+.agent-step {
+  display: flex;
+  gap: 12px;
+}
+
 .agent-step__dot {
-  width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%;
-  background: #f0ecff; color: var(--violet-700); font-size: 11px; font-weight: 700;
-  display: grid; place-items: center; margin-top: 2px;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
 }
-.agent-step--fail .agent-step__dot { background: #fff3e2; color: #a86816; }
-.agent-step__body { flex: 1; padding: 0 0 10px; border-bottom: 1px dashed #f0ecff; }
-.agent-step:last-child .agent-step__body { border-bottom: none; padding-bottom: 0; }
-.agent-step__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.agent-step__head strong { font-size: 13px; color: var(--violet-900); }
-.agent-step__body p { margin: 3px 0 0; font-size: 12px; line-height: 1.6; color: #7c7497; }
-.table-wrap { overflow-x: auto; }
-.cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.cost-table th, .cost-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #f2eeff; white-space: nowrap; }
-.cost-table thead th { background: #f6f2ff; color: var(--violet-700); font-weight: 600; }
-.cost-table tbody td:first-child { color: var(--ios-subtext); }
-.cost-table .row-total td { font-weight: 700; color: var(--violet-900); background: #faf8ff; }
-.table-note { margin: 8px 0 0; font-size: 11px; color: #9a92b5; }
-.highlight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-.highlight-card { border: 1px solid #f0ecff; border-radius: 12px; overflow: hidden; background: #fff; }
-.highlight-photo { height: 150px; position: relative; overflow: hidden; }
-.highlight-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.photo-emoji { font-size: 34px; filter: drop-shadow(0 4px 8px rgba(40, 20, 90, 0.25)); }
-.photo-day { position: absolute; top: 8px; left: 8px; font-size: 11px; color: #fff; background: rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 2px 8px; }
-.highlight-body { padding: 10px 12px; }
-.highlight-body h4 { margin: 0 0 5px; font-size: 14px; color: var(--violet-900); }
-.highlight-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--ios-subtext); }
-.highlight-address { margin: 6px 0 0; font-size: 11px; color: #7c7497; }
-.highlight-desc { margin: 4px 0 0; font-size: 11px; line-height: 1.6; color: #9a92b5; }
+
+.agent-step--fail .agent-step__dot {
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
+}
+
+.agent-step__body {
+  flex: 1;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.agent-step:last-child .agent-step__body {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.agent-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.agent-step__head strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.agent-step__body p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Daily Cost Table
+   ========================================================================== */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cost-table th,
+.cost-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.cost-table thead th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cost-table tbody td {
+  color: var(--text-primary);
+}
+
+.cost-table tbody td:first-child {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.cost-table .row-total td {
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border-bottom: none;
+}
+
+.table-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Highlight Spots Gallery
+   ========================================================================== */
+.highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.highlight-card {
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.highlight-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.highlight-photo {
+  height: 164px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.highlight-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-emoji {
+  font-size: 36px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+
+.photo-day {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(18, 18, 24, 0.56);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.highlight-body {
+  padding: 14px 16px 16px;
+}
+
+.highlight-body h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.highlight-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.highlight-address {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.highlight-desc {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
 @media (max-width: 1080px) {
-  .result-shell { grid-template-columns: 1fr; }
-  .result-grid { grid-template-columns: 1fr; }
-  .plan-card, .budget-card, .map-card, .weather-card, .full { grid-column: auto; }
+  .result-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-card,
+  .budget-card,
+  .map-card,
+  .weather-card,
+  .full {
+    grid-column: auto;
+  }
 }
+
+@media (max-width: 768px) {
+  .report-kpis {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi-item {
+    padding: 12px;
+  }
+
+  .kpi-item strong {
+    font-size: 18px;
+  }
+}
+
 @media (max-width: 640px) {
-  .adjust-grid { flex-direction: column; align-items: stretch; }
-  .adjust-grid > div { max-width: none; }
+  .adjust-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .adjust-grid > div {
+    max-width: none;
+  }
 }
 </style>
-

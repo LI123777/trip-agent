@@ -1,17 +1,21 @@
 <template>
   <div v-if="displayHits.length" class="guide-list">
-    <div v-for="(hit, index) in displayHits" :key="hit.hit.id ?? index" class="guide-item">
+    <article v-for="(hit, index) in displayHits" :key="hit.hit.id ?? index" class="guide-item">
       <div class="guide-text">{{ hit.cleanText.slice(0, 160) }}{{ hit.cleanText.length > 160 ? '…' : '' }}</div>
       <div class="guide-meta">
-        <span v-if="hit.hit.metadata?.platform"
-              :class="['guide-platform', hit.hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']">
+        <span
+          v-if="hit.hit.metadata?.platform"
+          :class="['guide-platform', hit.hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']"
+        >
           {{ hit.hit.metadata.platform }}
         </span>
-        <span>{{ cleanTitle(hit.hit.metadata?.title || hit.hit.metadata?.source || '攻略') }}</span>
-        <span v-if="hit.hit.metadata?.city"> · {{ hit.hit.metadata.city }}</span>
-        <a v-if="hit.hit.metadata?.source_url" :href="hit.hit.metadata.source_url" target="_blank" rel="noreferrer" class="guide-link">查看原文</a>
+        <span class="guide-title">{{ cleanTitle(hit.hit.metadata?.title || hit.hit.metadata?.source || '攻略') }}</span>
+        <span v-if="hit.hit.metadata?.city">· {{ hit.hit.metadata.city }}</span>
+        <a v-if="hit.hit.metadata?.source_url" :href="hit.hit.metadata.source_url" target="_blank" rel="noreferrer" class="guide-link">
+          查看原文 ↗
+        </a>
       </div>
-    </div>
+    </article>
   </div>
   <div v-else class="ios-muted">暂无攻略参考</div>
 </template>
@@ -53,12 +57,62 @@ const displayHits = computed(() => {
 </script>
 
 <style scoped>
-.guide-list { display: grid; gap: 10px; }
-.guide-item { padding: 10px 12px; border-radius: 10px; background: #faf9ff; border: 1px solid #f0ecff; }
-.guide-text { font-size: 13px; line-height: 1.7; color: #4b4563; }
-.guide-meta { margin-top: 6px; font-size: 11px; color: var(--ios-subtext); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.guide-platform { border-radius: 4px; padding: 0 5px; font-weight: 600; }
-.guide-platform--xhs { background: #ffe8e8; color: #d43f3a; }
-.guide-platform--local { background: #efe9ff; color: var(--violet-700); }
-.guide-link { color: var(--ios-blue); margin-left: 4px; }
+.guide-list {
+  display: grid;
+  gap: 12px;
+}
+
+.guide-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.guide-text {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.guide-meta {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.guide-title {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.guide-platform {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.guide-platform--xhs {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.guide-platform--local {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border-color: var(--color-accent-border);
+}
+
+.guide-link {
+  color: var(--color-accent);
+  font-weight: 500;
+  margin-left: auto;
+}
 </style>

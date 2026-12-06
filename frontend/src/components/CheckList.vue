@@ -30,11 +30,48 @@ function labelOf(name: string): string {
 </script>
 
 <style scoped>
-.check-list { display: grid; gap: 8px; }
-.check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.check-icon { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; flex-shrink: 0; }
-.check-icon--ok { background: var(--ios-green); }
-.check-icon--fail { background: var(--ios-red); }
-.check-name { color: var(--ios-text); }
-.check-detail { color: var(--ios-red); font-size: 12px; }
+.check-list {
+  display: grid;
+  gap: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.check-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.check-icon--ok {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
+}
+
+.check-icon--fail {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.check-name {
+  color: var(--text-primary);
+}
+
+.check-detail {
+  color: var(--status-danger-text);
+  font-size: 12px;
+}
 </style>

@@ -5,9 +5,9 @@
         <span class="stream-spinner"></span>
         <span>{{ title }}</span>
       </div>
-      <div class="stream-panel__meta">
+      <div class="stream-panel__meta tabular-nums">
         <span>{{ elapsedSec }}s</span>
-        <button v-if="cancelable" class="stream-cancel" @click="$emit('cancel')">取消</button>
+        <button v-if="cancelable" type="button" class="ios-btn ios-btn--ghost ios-btn--sm" @click="$emit('cancel')">取消</button>
       </div>
     </div>
 
@@ -17,11 +17,11 @@
         :key="`${idx}-${step.step}-${step.node}-${step.tool}`"
         :class="['stream-item', { 'stream-item--fail': !step.ok }]"
       >
-        <span class="stream-item__badge">{{ step.step }}</span>
+        <span class="stream-item__badge tabular-nums">{{ step.step }}</span>
         <div class="stream-item__content">
           <div class="stream-item__row">
             <strong>{{ labelOf(step) }}</strong>
-            <span v-if="step.latency_ms" class="stream-item__ms">{{ step.latency_ms }}ms</span>
+            <span v-if="step.latency_ms" class="stream-item__ms tabular-nums">{{ step.latency_ms }}ms</span>
           </div>
           <p>{{ detailOf(step) }}</p>
         </div>
@@ -134,116 +134,131 @@ onBeforeUnmount(() => {
 .stream-panel {
   width: 100%;
   text-align: left;
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid #ebe5ff;
-  padding: 16px 18px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-default);
+  padding: 20px 22px;
 }
+
 .stream-panel__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 1px dashed #efeaff;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
 }
+
 .stream-panel__title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 15px;
-  font-weight: 700;
-  color: var(--violet-900);
+  font-weight: 600;
+  color: var(--text-primary);
 }
+
 .stream-panel__meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
-  color: var(--ios-subtext);
+  font-family: var(--font-mono);
+  color: var(--text-muted);
 }
-.stream-cancel {
-  border: 1px solid #e2dafd;
-  background: #faf9ff;
-  color: var(--violet-700);
-  border-radius: 8px;
-  padding: 3px 10px;
-  font-size: 12px;
-  cursor: pointer;
-}
+
 .stream-spinner {
   width: 16px;
   height: 16px;
-  border: 2.5px solid #e5e0fb;
-  border-top-color: var(--violet-700);
+  border: 2px solid var(--border-default);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
   animation: stream-spin 0.8s linear infinite;
+  flex-shrink: 0;
 }
+
 @keyframes stream-spin {
   to { transform: rotate(360deg); }
 }
+
 .stream-list {
   display: grid;
   gap: 8px;
-  max-height: 300px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 4px;
 }
+
 .stream-item {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 6px 8px;
+  padding: 10px 12px;
   border-radius: 10px;
-  background: #faf9ff;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
+
 .stream-item--fail {
-  background: #fff8ef;
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
 }
+
 .stream-item__badge {
   width: 22px;
   height: 22px;
   flex: 0 0 22px;
   border-radius: 50%;
-  background: #ece7ff;
-  color: var(--violet-700);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
   font-size: 11px;
   font-weight: 700;
   display: grid;
   place-items: center;
 }
+
 .stream-item--fail .stream-item__badge {
-  background: #ffe8cc;
-  color: #a86816;
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
 }
+
 .stream-item__content {
   flex: 1;
   min-width: 0;
 }
+
 .stream-item__row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
+
 .stream-item__row strong {
   font-size: 13px;
-  color: var(--violet-900);
+  font-weight: 600;
+  color: var(--text-primary);
 }
+
 .stream-item__ms {
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--ios-subtext);
+  color: var(--text-muted);
 }
+
 .stream-item__content p {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-size: 12px;
-  color: #6b6387;
-  line-height: 1.5;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
+
 .stream-empty {
   margin: 8px 0 2px;
   font-size: 13px;
-  color: var(--ios-subtext);
+  color: var(--text-muted);
 }
 </style>

@@ -1,0 +1,1210 @@
+[
+ {
+  "id": "amap:B0IBYCW4CC",
+  "source": "amap",
+  "source_id": "B0IBYCW4CC",
+  "name": "东升庙阳山大佛",
+  "city": "巴彦淖尔",
+  "adname": "乌拉特后旗",
+  "address": "固察线与巴音宝力格路交叉口西340米",
+  "lat": 41.098707,
+  "lon": 107.06767,
+  "category": "night",
+  "typecode": "110200",
+  "amap_type": "风景名胜;风景名胜;风景名胜",
+  "open": "07:00",
+  "close": "17:00",
+  "open_source": "amap",
+  "open_raw": "07:00-17:00",
+  "duration_min": 90,
+  "ticket_cny": 30,
+  "rating": 4.6,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "夜景",
+   "寺庙"
+  ],
+  "photo": "https://aos-comment.amap.com/B0IBYCW4CC/comment/55fc327a68170af97de7940a1b9c5c7c_2048_2048_80.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0IBYCW4CC/comment/55fc327a68170af97de7940a1b9c5c7c_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/a8022c857d3d786d0000008518354209?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0IBYCW4CC/comment/177038995082_1770389962092_07540157.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE0MX6U",
+  "source": "amap",
+  "source_id": "B01DE0MX6U",
+  "name": "内蒙古河套文化博物院",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "五一街6号",
+  "lat": 40.738517,
+  "lon": 107.391354,
+  "category": "attraction",
+  "typecode": "140100",
+  "amap_type": "科教文化服务;博物馆;博物馆",
+  "open": "09:00",
+  "close": "17:00",
+  "open_source": "amap",
+  "open_raw": "周二至周日 09:00-17:00 最晚进入16:30周一 全天关闭节假日以官方通知为准 2026-02-15至2026-02-19 全天关闭",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.6,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "博物馆"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/18fede273b3ce3a680da4015e4e232ec",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/18fede273b3ce3a680da4015e4e232ec",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/43569f4b70c5f0980000008744244434?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MX6U/comment/content_media_external_images_media_59300_ss__1727841476955_75008517.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFLA4LBI",
+  "source": "amap",
+  "source_id": "B0FFLA4LBI",
+  "name": "河套非遗小镇",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "冬街7号",
+  "lat": 40.691494,
+  "lon": 107.333253,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "09:00",
+  "close": "12:00",
+  "open_source": "amap",
+  "open_raw": "09:00-12:00 14:00-18:00",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.5,
+  "business_area": "",
+  "tel": "0478-8205666;13804784439",
+  "tags": [
+   "历史",
+   "自然",
+   "特色街区"
+  ],
+  "photo": "https://aos-comment.amap.com/B0FFLA4LBI/comment/20260321-b2816ce0074b670f90d2caad-5bHeLjbn16f8nULCMhl4ad.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFLA4LBI/comment/20260321-b2816ce0074b670f90d2caad-5bHeLjbn16f8nULCMhl4ad.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/d96408585fac59303871bd51347a966a",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/87d85901d5d7d0ac0000007932026654?type=pic",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFH42XCK",
+  "source": "amap",
+  "source_id": "B0FFH42XCK",
+  "name": "黄河河套文化旅游区湿地公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "金川大道(金川大桥下西侧)",
+  "lat": 40.725615,
+  "lon": 107.402651,
+  "category": "attraction",
+  "typecode": "110101|110202",
+  "amap_type": "风景名胜;公园广场;公园|风景名胜;风景名胜;国家级景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.5,
+  "business_area": "",
+  "tel": "18604781010",
+  "tags": [
+   "历史",
+   "自然",
+   "4A景区"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/b0d4ad0dfa9fbcea4a487156f994a288",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/b0d4ad0dfa9fbcea4a487156f994a288",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/26d4bb8d56b73ae40000002361832627",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFH42XCK/comment/CC49A4A2_F4BE_4D7D_8128_996B56ABD8C6_L0_001_1706_127_1758344119133_21509525.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFI8S19L",
+  "source": "amap",
+  "source_id": "B0FFI8S19L",
+  "name": "临河区植物园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "幸福路北环路北400米",
+  "lat": 40.780125,
+  "lon": 107.395401,
+  "category": "attraction",
+  "typecode": "110200",
+  "amap_type": "风景名胜;风景名胜;风景名胜",
+  "open": "09:00",
+  "close": "17:00",
+  "open_source": "amap",
+  "open_raw": "09:00-17:00",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.4,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "植物园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/f5f499e94039fdc091dcfa7a08241a10",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/f5f499e94039fdc091dcfa7a08241a10",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFI8S19L/comment/content_media_external_images_media_1000094668_ss__1730262408555_94045398.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/17f51fcf89cc7b3c7ee87c116ae7dfcf",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE0MV7U",
+  "source": "amap",
+  "source_id": "B01DE0MV7U",
+  "name": "巴彦淖尔自然博物馆",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "",
+  "lat": 40.739153,
+  "lon": 107.385478,
+  "category": "attraction",
+  "typecode": "110203",
+  "amap_type": "风景名胜;风景名胜;省级景点",
+  "open": "09:00",
+  "close": "12:00",
+  "open_source": "amap",
+  "open_raw": "周二至周日 09:00-12:00,15:00-17:30；节假日营业时间以官方通知为准 2026-02-15至2026-02-24 周一至周日 全天关闭",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.4,
+  "business_area": "",
+  "tel": "0478-8958998",
+  "tags": [
+   "历史",
+   "自然",
+   "博物馆"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/664ea212e82e09c00000008765818160?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/664ea212e82e09c00000008765818160?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MV7U/comment/9d7c64a6f07d4e1de7023cc789bf04ed_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MV7U/comment/content_media_external_file_18968_ss__1747714356118_59357189.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFJ0W6M8",
+  "source": "amap",
+  "source_id": "B0FFJ0W6M8",
+  "name": "足球主题公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "新力奥林国际二区西(金沙路南)",
+  "lat": 40.732226,
+  "lon": 107.375358,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.4,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "主题公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/4c3be6314db3ea840000009077558789?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/4c3be6314db3ea840000009077558789?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/a89f57f23e09ebea0000003611298588?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFJ0W6M8/comment/content_media_external_file_100001100_1755594559216_97297863.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE0MZBD",
+  "source": "amap",
+  "source_id": "B01DE0MZBD",
+  "name": "青春湖旅游区",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "110国道992号",
+  "lat": 40.72885,
+  "lon": 107.322563,
+  "category": "attraction",
+  "typecode": "110200",
+  "amap_type": "风景名胜;风景名胜;风景名胜",
+  "open": "10:00",
+  "close": "22:00",
+  "open_source": "amap",
+  "open_raw": "10:00-22:00",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.4,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "景区"
+  ],
+  "photo": "https://aos-comment.amap.com/B01DE0MZBD/headerImg/9027c26e24035f5f61a8aa4ab12c16cf_2048_2048_80.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MZBD/headerImg/9027c26e24035f5f61a8aa4ab12c16cf_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MZBD/headerImg/420086ed0c5c3d19eb62628faf2e9ae0_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MZBD/comment/b11017c23ae2821fe1c77702ee47b7ea_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFG90AS4",
+  "source": "amap",
+  "source_id": "B0FFG90AS4",
+  "name": "河套公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "金川办事处新华西街",
+  "lat": 40.739882,
+  "lon": 107.390205,
+  "category": "attraction",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.3,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "生态公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/aec98d1744840f890000003363714703?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/aec98d1744840f890000003363714703?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFG90AS4/comment/dae0ad027baf3d63a2f4674590758a3c_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFG90AS4/comment/IMG_20250414_133836_tem_1744609134537_48346247.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFF4KJ2V",
+  "source": "amap",
+  "source_id": "B0FFF4KJ2V",
+  "name": "润昇湖",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "陕坝镇312省道",
+  "lat": 40.85691,
+  "lon": 107.20703,
+  "category": "park",
+  "typecode": "110200",
+  "amap_type": "风景名胜;风景名胜;风景名胜",
+  "open": "09:00",
+  "close": "17:00",
+  "open_source": "assumed",
+  "open_raw": "",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 4.2,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "湿地"
+  ],
+  "photo": "https://aos-comment.amap.com/B0FFF4KJ2V/comment/eee83731bc91bb3e54f3ad7c12e01d98_2048_2048_80.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFF4KJ2V/comment/eee83731bc91bb3e54f3ad7c12e01d98_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFF4KJ2V/comment/content_media_external_file_1000090718_ss__1749686775915_88523572.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFF4KJ2V/comment/content_media_external_file_2960_1765017295898_45873631.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny",
+   "open",
+   "close"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0M66ZA0JX",
+  "source": "amap",
+  "source_id": "B0M66ZA0JX",
+  "name": "观赏黄河日出流凌点",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "725县道",
+  "lat": 40.677407,
+  "lon": 107.421062,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "09:00",
+  "close": "17:30",
+  "open_source": "amap",
+  "open_raw": "1月至3月,11月至12月 周一至周日 09:00-17:30；4月至10月 周一至周日 08:30-18:00",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.2,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "风景名胜,风景名胜相关,旅游景点"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/e79024511f15ceaf0000009210370371?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/e79024511f15ceaf0000009210370371?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/0aaea8eee2424db20000008263374369?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/e4e5e23d8c57d08d0000008263362654?type=pic",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFIWMXVZ",
+  "source": "amap",
+  "source_id": "B0FFIWMXVZ",
+  "name": "镜湖",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "242国道与朔方路交叉口东200米",
+  "lat": 40.849166,
+  "lon": 107.422882,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.2,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "湖泊河流"
+  ],
+  "photo": "https://aos-comment.amap.com/B0FFIWMXVZ/comment/73E268B6_866C_428C_B271_F6663B176676_L0_001_1170_148_1766107703488_09314997.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFIWMXVZ/comment/73E268B6_866C_428C_B271_F6663B176676_L0_001_1170_148_1766107703488_09314997.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/60135aba3d43e4ea824da6248adbbeb4",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFIWMXVZ/comment/99408643_D596_4BA1_B04A_8BF4FDBE0D10_L0_001_1170_150_1766107703491_58659971.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0J13UG6TA",
+  "source": "amap",
+  "source_id": "B0J13UG6TA",
+  "name": "镜湖湿地公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "朔方路与242国道交叉口西南380米",
+  "lat": 40.846464,
+  "lon": 107.416773,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.2,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "自然",
+   "湿地"
+  ],
+  "photo": "https://aos-comment.amap.com/B0J13UG6TA/comment/content_media_external_file_100001103_1755596838071_19880777.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0J13UG6TA/comment/content_media_external_file_100001103_1755596838071_19880777.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/c677a8efcc0d01053921d22c5f17440e",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/ca7f2555dbd4e86f67b1f1501e5c270a",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFH10JDR",
+  "source": "amap",
+  "source_id": "B0FFH10JDR",
+  "name": "黄河河套文化旅游区",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "金川街道乌兰布和路",
+  "lat": 40.726029,
+  "lon": 107.404473,
+  "category": "attraction",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 120,
+  "ticket_cny": 50,
+  "rating": 4.2,
+  "business_area": "",
+  "tel": "0478-8527846",
+  "tags": [
+   "历史",
+   "自然",
+   "4A景区"
+  ],
+  "photo": "https://aos-comment.amap.com/B0FFH10JDR/comment/content_media_external_images_media_100010384_1727272055865_81612379.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B0FFH10JDR/comment/content_media_external_images_media_100010384_1727272055865_81612379.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/c097b0815610fe560000003369592621?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0FFH10JDR/comment/content_media_external_images_media_100010384_1727272055865_62462612.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE003NN",
+  "source": "amap",
+  "source_id": "B01DE003NN",
+  "name": "陕坝公园",
+  "city": "巴彦淖尔",
+  "adname": "杭锦后旗",
+  "address": "陕坝镇",
+  "lat": 40.877795,
+  "lon": 107.14294,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 4.1,
+  "business_area": "陕坝公园",
+  "tel": "",
+  "tags": [
+   "自然",
+   "城市公园"
+  ],
+  "photo": "https://aos-comment.amap.com/B01DE003NN/comment/content_media_external_images_media_100012920_1739863365062_40038868.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B01DE003NN/comment/content_media_external_images_media_100012920_1739863365062_40038868.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE003NN/comment/content_media_external_file_1000037983_ss__1758257321208_04800146.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE003NN/comment/177314173064_1773141731214_72789743.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0KUBLZ9G0",
+  "source": "amap",
+  "source_id": "B0KUBLZ9G0",
+  "name": "五星庄园业主草坪公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "树野·城市露营地西北侧130米",
+  "lat": 40.781408,
+  "lon": 107.390011,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 4.0,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/080ac56cfebfed010000003743078627?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/080ac56cfebfed010000003743078627?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/6d1c18b6a54e09f00000003743074671?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/d160e580eb9bd3d70000003743072740?type=pic",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFG0P57V",
+  "source": "amap",
+  "source_id": "B0FFG0P57V",
+  "name": "乌拉特后旗博物馆",
+  "city": "巴彦淖尔",
+  "adname": "乌拉特后旗",
+  "address": "巴音宝力格镇巴音前达门街后旗博物馆",
+  "lat": 41.082247,
+  "lon": 107.080962,
+  "category": "museum",
+  "typecode": "140100",
+  "amap_type": "科教文化服务;博物馆;博物馆",
+  "open": "09:00",
+  "close": "18:00",
+  "open_source": "amap",
+  "open_raw": "09:00-18:00",
+  "duration_min": 150,
+  "ticket_cny": 60,
+  "rating": 3.9,
+  "business_area": "",
+  "tel": "13947860886",
+  "tags": [
+   "历史",
+   "艺术",
+   "博物馆"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/91457109ccd369ff0000003380558157?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/91457109ccd369ff0000003380558157?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/43c442d4a6c285840000008518058055?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/4d8fab296975a21cb516a8d49ef0f50e",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE0MUNV",
+  "source": "amap",
+  "source_id": "B01DE0MUNV",
+  "name": "磴口博物馆",
+  "city": "巴彦淖尔",
+  "adname": "磴口县",
+  "address": "巴彦高勒镇东风街",
+  "lat": 40.330964,
+  "lon": 107.00926,
+  "category": "museum",
+  "typecode": "140100",
+  "amap_type": "科教文化服务;博物馆;博物馆",
+  "open": "09:00",
+  "close": "17:30",
+  "open_source": "amap",
+  "open_raw": "09:00-17:30",
+  "duration_min": 150,
+  "ticket_cny": 60,
+  "rating": 3.8,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "历史",
+   "艺术",
+   "博物馆"
+  ],
+  "photo": "https://aos-comment.amap.com/B01DE0MUNV/comment/b6a533e7fc6207278a7db8788666ee16_2048_2048_80.jpg",
+  "photos": [
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MUNV/comment/b6a533e7fc6207278a7db8788666ee16_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MUNV/comment/9d85c122aa84a0bf0c405113125587a8_2048_2048_80.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B01DE0MUNV/comment/7d09852bb764c504d8d01f21e494f75a_2048_2048_80.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFKV6UD7",
+  "source": "amap",
+  "source_id": "B0FFKV6UD7",
+  "name": "健康主题公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "新华西街与金沙路交叉口东南100米",
+  "lat": 40.731654,
+  "lon": 107.374329,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 3.7,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "主题公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/162d12aa4e5a6842f77bd90d0d7940eb",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/162d12aa4e5a6842f77bd90d0d7940eb",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE006MA",
+  "source": "amap",
+  "source_id": "B01DE006MA",
+  "name": "花都儿童公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "巴特路43栋",
+  "lat": 40.761463,
+  "lon": 107.385544,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 3.7,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/63cd9fbdf7d872b20000003744778911?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/63cd9fbdf7d872b20000003744778911?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/541320bf9fa4d7cb0000003744804245?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/5535005f988e72ce0000003744790453?type=pic",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0LRJBFSCR",
+  "source": "amap",
+  "source_id": "B0LRJBFSCR",
+  "name": "黄河国家湿地公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "双河镇",
+  "lat": 40.736498,
+  "lon": 107.538882,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "09:00",
+  "close": "17:30",
+  "open_source": "amap",
+  "open_raw": "1月至3月,11月至12月 周一至周日 09:00-17:30；4月至10月 周一至周日 08:30-18:00",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 3.7,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "湿地"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/e6cd30ddedaf41430000003170154774?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/e6cd30ddedaf41430000003170154774?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0LRJBFSCR/comment/content_media_external_file_1000011147_ss__1755849022750_52578024.jpg",
+    "title": ""
+   },
+   {
+    "url": "https://aos-comment.amap.com/B0LRJBFSCR/comment/content_media_external_file_100001115_1755849022750_78041434.jpg",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE004CT",
+  "source": "amap",
+  "source_id": "B01DE004CT",
+  "name": "内蒙古酒文化博物馆",
+  "city": "巴彦淖尔",
+  "adname": "杭锦后旗",
+  "address": "陕坝镇建设街39号",
+  "lat": 40.894067,
+  "lon": 107.161547,
+  "category": "museum",
+  "typecode": "140100",
+  "amap_type": "科教文化服务;博物馆;博物馆",
+  "open": "08:30",
+  "close": "17:30",
+  "open_source": "amap",
+  "open_raw": "08:30-17:30",
+  "duration_min": 150,
+  "ticket_cny": 60,
+  "rating": 3.6,
+  "business_area": "",
+  "tel": "0478-6627804",
+  "tags": [
+   "历史",
+   "艺术",
+   "博物馆"
+  ],
+  "photo": "",
+  "photos": [],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFHC96G2",
+  "source": "amap",
+  "source_id": "B0FFHC96G2",
+  "name": "永济渠公园",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "312省道附近",
+  "lat": 40.762856,
+  "lon": 107.363433,
+  "category": "park",
+  "typecode": "110101",
+  "amap_type": "风景名胜;公园广场;公园",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 3.6,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "公园"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/7e9bd8ff268d594eaa11362b24a9d7b6",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/7e9bd8ff268d594eaa11362b24a9d7b6",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/280e031d7dbb8d1b47d8b0ab9415b431",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/adba15d55ae4910997200d585e426928",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0G3VPBJDE",
+  "source": "amap",
+  "source_id": "B0G3VPBJDE",
+  "name": "湿地公园水车",
+  "city": "巴彦淖尔",
+  "adname": "临河区",
+  "address": "黄河河套文化旅游区湿地公园内(西侧)",
+  "lat": 40.723288,
+  "lon": 107.391851,
+  "category": "park",
+  "typecode": "110000",
+  "amap_type": "风景名胜;风景名胜相关;旅游景点",
+  "open": "00:00",
+  "close": "23:59",
+  "open_source": "amap",
+  "open_raw": "24小时营业",
+  "duration_min": 90,
+  "ticket_cny": 0,
+  "rating": 3.6,
+  "business_area": "",
+  "tel": "",
+  "tags": [
+   "自然",
+   "自然风光"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/bc7be62057276bcb0000003698100348?type=pic",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/bc7be62057276bcb0000003698100348?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/c07ee59f9eff4739ee4ba2dcd053e5c4",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/ec61be4cffe817e7fcdb66d1101405cb",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B0FFG0N2IK",
+  "source": "amap",
+  "source_id": "B0FFG0N2IK",
+  "name": "奇珍博物馆",
+  "city": "巴彦淖尔",
+  "adname": "乌拉特后旗",
+  "address": "惠民小区",
+  "lat": 41.08651,
+  "lon": 107.06824,
+  "category": "museum",
+  "typecode": "140100",
+  "amap_type": "科教文化服务;博物馆;博物馆",
+  "open": "09:00",
+  "close": "17:00",
+  "open_source": "assumed",
+  "open_raw": "",
+  "duration_min": 150,
+  "ticket_cny": 60,
+  "rating": 2.8,
+  "business_area": "",
+  "tel": "15947380726",
+  "tags": [
+   "历史",
+   "艺术",
+   "博物馆"
+  ],
+  "photo": "",
+  "photos": [],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny",
+   "open",
+   "close"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ },
+ {
+  "id": "amap:B01DE0MS28",
+  "source": "amap",
+  "source_id": "B01DE0MS28",
+  "name": "杭锦后旗文化科技会展中心",
+  "city": "巴彦淖尔",
+  "adname": "杭锦后旗",
+  "address": "将军路附近",
+  "lat": 40.884559,
+  "lon": 107.15108,
+  "category": "art",
+  "typecode": "140300",
+  "amap_type": "科教文化服务;会展中心;会展中心",
+  "open": "08:30",
+  "close": "12:00",
+  "open_source": "amap",
+  "open_raw": "周二至周日 08:30-12:00,15:00-18:00；节假日营业时间以官方通知为准",
+  "duration_min": 90,
+  "ticket_cny": 40,
+  "rating": null,
+  "business_area": "塞上星广场",
+  "tel": "",
+  "tags": [
+   "艺术",
+   "会展中心"
+  ],
+  "photo": "https://store.is.autonavi.com/showpic/299d7f7f22a68c4f2dc3739d9ff64c14",
+  "photos": [
+   {
+    "url": "https://store.is.autonavi.com/showpic/299d7f7f22a68c4f2dc3739d9ff64c14",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/b2fb095cb1638ed00000002949256957?type=pic",
+    "title": ""
+   },
+   {
+    "url": "https://store.is.autonavi.com/showpic/b8d3c861c482c95f0000002949274343?type=pic",
+    "title": ""
+   }
+  ],
+  "assumed_fields": [
+   "duration_min",
+   "ticket_cny"
+  ],
+  "collected_at": "2026-12-06T05:48:49.166107+00:00"
+ }
+]

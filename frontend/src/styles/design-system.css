@@ -1,0 +1,644 @@
+/* ==========================================================================
+   智旅云图（Trip Agent）Dual-Theme Design System
+   严格对齐根目录 design.md：
+   - Light (default): 极简纯白画廊 + 电光紫克制点缀 + 深炭黑页脚
+   - Dark: 深空黑曜石 + Editorial 衬线标题 + 暮蓝/晴空氛围渐变框 + 胶囊白按钮
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* --- 1. Brand & Accent --- */
+  --color-primary: #5b18d6;
+  --color-primary-hover: #4a12b3;
+  --color-on-primary: #ffffff;
+  --color-accent: #5b18d6;
+  --color-accent-soft: #f3eeff;
+  --color-accent-border: #ddd0ff;
+  --color-secondary-btn: #18181b;
+  --color-secondary-btn-hover: #2e2e35;
+  --color-on-secondary-btn: #ffffff;
+
+  /* --- 2. Backgrounds & Surfaces --- */
+  --bg-canvas: #ffffff;
+  --bg-subtle: #f7f7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #fafafc;
+  --bg-input: #ffffff;
+  --bg-nav: rgba(255, 255, 255, 0.86);
+  --bg-overlay: rgba(17, 17, 22, 0.42);
+  --bg-footer: #18181b;
+
+  /* --- 3. Typography Colors --- */
+  --text-primary: #141416;
+  --text-secondary: #4b4b55;
+  --text-muted: #71717e;
+  --text-placeholder: #9e9eac;
+  --text-inverse: #ffffff;
+  --text-inverse-muted: rgba(255, 255, 255, 0.68);
+
+  /* --- 4. Borders & Shadows --- */
+  --border-subtle: #efeff3;
+  --border-default: #e4e4ea;
+  --border-strong: #cfcfd9;
+  --focus-ring: 0 0 0 3px rgba(91, 24, 214, 0.16);
+  --shadow-card: 0 1px 2px rgba(16, 16, 24, 0.03), 0 8px 24px rgba(16, 16, 24, 0.04);
+  --shadow-card-hover: 0 2px 6px rgba(16, 16, 24, 0.05), 0 14px 32px rgba(16, 16, 24, 0.07);
+  --shadow-elevated: 0 20px 52px rgba(16, 16, 24, 0.14);
+  --shadow-btn-primary: 0 1px 2px rgba(91, 24, 214, 0.24), 0 4px 12px rgba(91, 24, 214, 0.14);
+
+  /* --- 5. Semantic Status --- */
+  --status-success-bg: #ecfdf3;
+  --status-success-text: #15803d;
+  --status-success-border: #bbf7d0;
+  --status-warning-bg: #fffbeb;
+  --status-warning-text: #b45309;
+  --status-warning-border: #fde68a;
+  --status-danger-bg: #fef2f2;
+  --status-danger-text: #dc2626;
+  --status-danger-border: #fecaca;
+  --status-info-bg: #eff6ff;
+  --status-info-text: #1d4ed8;
+  --status-info-border: #bfdbfe;
+
+  /* --- 6. Atmospheric Gradients --- */
+  --grad-dusk: linear-gradient(155deg, #16214a 0%, #2d4873 48%, #737794 100%);
+  --grad-sky: linear-gradient(155deg, #eef2f9 0%, #f5f3ff 52%, #f8f7fb 100%);
+  --grad-horizon: linear-gradient(155deg, #334263 0%, #756f86 55%, #c99874 100%);
+  --grad-aurora: none;
+  --atmosphere-border: #e6e4f2;
+  --atmosphere-inner-bg: #ffffff;
+  --atmosphere-shadow: 0 12px 36px rgba(20, 20, 32, 0.06);
+
+  /* --- 7. Typography --- */
+  --font-display: "Plus Jakarta Sans", "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+
+  --text-display: 48px;
+  --text-h1: 34px;
+  --text-h2: 22px;
+  --text-h3: 16px;
+  --text-body-lg: 16px;
+  --text-body: 14px;
+  --text-caption: 12px;
+  --text-eyebrow: 11px;
+
+  /* --- 8. Radius & Spacing --- */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-card: 16px;
+  --radius-frame: 22px;
+  --radius-btn: 8px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* --- 9. Skeleton / Map Helpers --- */
+  --skeleton-a: #f4f4f7;
+  --skeleton-b: #e9e9ef;
+  --map-land-a: #f0f4f1;
+  --map-land-b: #edf3f8;
+  --map-land-c: #f5f2fc;
+  --map-water: #d4e6f5;
+  --map-road: #ffffff;
+  --map-park: #dfecd9;
+  --map-route: #5b18d6;
+  --map-pin-bg: #5b18d6;
+  --map-pin-stroke: #ffffff;
+  --map-label: #141416;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* --- 1. Brand & Accent (Dark: Hark-inspired pure white CTA + luminous lavender-blue accent) --- */
+  --color-primary: #ffffff;
+  --color-primary-hover: #e8e8ed;
+  --color-on-primary: #141414;
+  --color-accent: #9b8cff;
+  --color-accent-soft: rgba(155, 140, 255, 0.14);
+  --color-accent-border: rgba(155, 140, 255, 0.36);
+  --color-secondary-btn: rgba(255, 255, 255, 0.08);
+  --color-secondary-btn-hover: rgba(255, 255, 255, 0.15);
+  --color-on-secondary-btn: #f5f5f7;
+
+  /* --- 2. Backgrounds & Surfaces --- */
+  --bg-canvas: #141414;
+  --bg-subtle: #1a1a1f;
+  --bg-surface: #1c1c21;
+  --bg-surface-hover: #23232a;
+  --bg-input: #151519;
+  --bg-nav: rgba(20, 20, 20, 0.80);
+  --bg-overlay: rgba(0, 0, 0, 0.72);
+  --bg-footer: #0e0e11;
+
+  /* --- 3. Typography Colors --- */
+  --text-primary: #f5f5f7;
+  --text-secondary: #b4b4c0;
+  --text-muted: #808090;
+  --text-placeholder: #5c5c6a;
+  --text-inverse: #ffffff;
+  --text-inverse-muted: rgba(255, 255, 255, 0.68);
+
+  /* --- 4. Borders & Shadows --- */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --focus-ring: 0 0 0 3px rgba(155, 140, 255, 0.26);
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.36);
+  --shadow-card-hover: 0 18px 46px rgba(0, 0, 0, 0.48);
+  --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.62);
+  --shadow-btn-primary: 0 4px 18px rgba(255, 255, 255, 0.14);
+
+  /* --- 5. Semantic Status --- */
+  --status-success-bg: rgba(34, 197, 94, 0.14);
+  --status-success-text: #4ade80;
+  --status-success-border: rgba(74, 222, 128, 0.28);
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-text: #fbbf24;
+  --status-warning-border: rgba(251, 191, 36, 0.28);
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+  --status-danger-text: #f87171;
+  --status-danger-border: rgba(248, 113, 113, 0.28);
+  --status-info-bg: rgba(96, 165, 250, 0.14);
+  --status-info-text: #93c5fd;
+  --status-info-border: rgba(147, 197, 253, 0.28);
+
+  /* --- 6. Atmospheric Gradients (Dark: Hark signature luminous twilight/sky frames) --- */
+  --grad-dusk: linear-gradient(155deg, #16214a 0%, #2d4873 48%, #737794 100%);
+  --grad-sky: linear-gradient(155deg, #273e69 0%, #4b6e9c 50%, #7d8aa4 100%);
+  --grad-horizon: linear-gradient(155deg, #2b3857 0%, #66617a 52%, #b98765 100%);
+  --grad-aurora: radial-gradient(62% 78% at 50% 100%, rgba(125, 185, 232, 0.36) 0%, rgba(36, 72, 145, 0.24) 44%, rgba(20, 20, 20, 0) 78%);
+  --atmosphere-border: rgba(255, 255, 255, 0.14);
+  --atmosphere-inner-bg: rgba(20, 20, 25, 0.86);
+  --atmosphere-shadow: 0 20px 56px rgba(0, 0, 0, 0.48);
+
+  /* --- 7. Typography (Dark switches display headings to Editorial Serif) --- */
+  --font-display: "Instrument Serif", "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --display-weight: 400;
+  --display-tracking: -0.015em;
+
+  /* --- 8. Radius (Dark adopts generous pill buttons & 20px cards) --- */
+  --radius-card: 20px;
+  --radius-btn: 999px;
+
+  /* --- 9. Skeleton / Map Helpers --- */
+  --skeleton-a: #1e1e24;
+  --skeleton-b: #282831;
+  --map-land-a: #1c2229;
+  --map-land-b: #1b2230;
+  --map-land-c: #221f2e;
+  --map-water: #1e344d;
+  --map-road: rgba(255, 255, 255, 0.14);
+  --map-park: #1d2f27;
+  --map-route: #9b8cff;
+  --map-pin-bg: #ffffff;
+  --map-pin-stroke: #1c1c21;
+  --map-label: #f5f5f7;
+}
+
+/* ==========================================================================
+   Base Reset & Typography
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.65;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+
+a:hover {
+  opacity: 0.88;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Unified Surface & Card System
+   ========================================================================== */
+.ios-card,
+.ui-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-6);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ios-card__header,
+.ui-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.card-head__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-head__eyebrow,
+.eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.card-head__title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+/* 图 2 氛围渐变展示画框 */
+.atmosphere-frame {
+  border-radius: var(--radius-frame);
+  padding: var(--space-4);
+  background: var(--grad-sky);
+  border: 1px solid var(--atmosphere-border);
+  box-shadow: var(--atmosphere-shadow);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.atmosphere-frame--dusk {
+  background: var(--grad-dusk);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.atmosphere-frame__inner {
+  background: var(--atmosphere-inner-bg);
+  border-radius: calc(var(--radius-frame) - 6px);
+  padding: var(--space-6);
+  border: 1px solid var(--border-default);
+  backdrop-filter: blur(16px);
+}
+
+.sub-panel {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+/* ==========================================================================
+   Form Controls
+   ========================================================================== */
+.ios-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.ios-input,
+.ios-select,
+.ios-textarea {
+  width: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  font-size: var(--text-body);
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.ios-input,
+.ios-select {
+  height: 42px;
+}
+
+.ios-textarea {
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.ios-input::placeholder,
+.ios-textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+.ios-input:hover,
+.ios-select:hover,
+.ios-textarea:hover {
+  border-color: var(--border-strong);
+}
+
+.ios-input:focus,
+.ios-select:focus,
+.ios-textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* ==========================================================================
+   Buttons (Light: crisp 8px Violet/Ink; Dark: flagship 999px White/Glass Pill)
+   ========================================================================== */
+.ios-btn,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  font-size: var(--text-body);
+  font-weight: 500;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ios-btn:active,
+.btn:active {
+  transform: scale(0.98);
+}
+
+.ios-btn:disabled,
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ios-btn--primary,
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-btn-primary);
+}
+
+.ios-btn--primary:hover:not(:disabled),
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  opacity: 1;
+}
+
+.ios-btn--secondary,
+.btn--secondary {
+  background: var(--color-secondary-btn);
+  color: var(--color-on-secondary-btn);
+  border-color: var(--border-default);
+}
+
+.ios-btn--secondary:hover:not(:disabled),
+.btn--secondary:hover:not(:disabled) {
+  background: var(--color-secondary-btn-hover);
+  color: var(--color-on-secondary-btn);
+  opacity: 1;
+}
+
+.ios-btn--ghost,
+.btn--ghost {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.ios-btn--ghost:hover:not(:disabled),
+.btn--ghost:hover:not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  opacity: 1;
+}
+
+.ios-btn--danger,
+.btn--danger {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.ios-btn--danger:hover:not(:disabled),
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(0.96);
+  opacity: 1;
+}
+
+.ios-btn--sm,
+.btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.ios-btn--lg,
+.btn--lg {
+  height: 48px;
+  padding: 0 28px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Chips, Status Pills & Helpers
+   ========================================================================== */
+.ios-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ios-chip {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  padding: 7px 15px;
+  background: var(--bg-surface);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.16s ease;
+}
+
+.ios-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.ios-chip--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.ios-chip--active:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.ios-muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
+  white-space: nowrap;
+}
+
+.status-pill--success {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
+}
+
+.status-pill--partial {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+}
+
+.status-pill--error {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.error-text {
+  color: var(--status-danger-text);
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+/* ==========================================================================
+   Responsive & Print
+   ========================================================================== */
+@media (max-width: 768px) {
+  :root,
+  [data-theme="dark"] {
+    --text-display: 32px;
+    --text-h1: 26px;
+    --text-h2: 19px;
+  }
+
+  .ios-card,
+  .ui-card {
+    padding: 18px;
+  }
+
+  .atmosphere-frame {
+    padding: 10px;
+  }
+
+  .atmosphere-frame__inner {
+    padding: 18px;
+  }
+}
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f7f7f9;
+    --text-primary: #141416;
+    --text-secondary: #4b4b55;
+    --text-muted: #71717e;
+    --border-default: #dcdce2;
+    --border-subtle: #e8e8ee;
+  }
+
+  .site-header,
+  .side-nav,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #141416 !important;
+  }
+
+  .page-content {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .result-shell,
+  .result-grid {
+    display: block !important;
+  }
+
+  .ios-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #d4d4dc !important;
+    margin-bottom: 14px;
+  }
+}

@@ -1,21 +1,102 @@
 ﻿<template>
   <div class="app-shell">
-    <header class="app-header">
-      <div class="app-banner">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <RouterLink to="/" class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span class="brand__name">智旅云图</span>
+          <span class="brand__tag">Trip Agent</span>
+        </RouterLink>
 
-        <h1 class="app-title">智能旅行助手</h1>
-        <nav class="app-tabs">
-          <RouterLink to="/" class="app-tab" exact-active-class="app-tab--active">规划</RouterLink>
-          <a :href="resultLink" :class="['app-tab', { 'app-tab--disabled': !lastTripId, 'app-tab--active': isResult }]" @click.prevent="goResult">结果</a>
-          <RouterLink to="/history" class="app-tab" active-class="app-tab--active">历史</RouterLink>
+        <nav class="site-nav" aria-label="主导航">
+          <RouterLink to="/" class="site-nav__link" exact-active-class="site-nav__link--active">规划</RouterLink>
+          <a
+            :href="resultLink"
+            :class="[
+              'site-nav__link',
+              { 'site-nav__link--disabled': !lastTripId, 'site-nav__link--active': isResult },
+            ]"
+            @click.prevent="goResult"
+          >
+            结果
+          </a>
+          <RouterLink to="/history" class="site-nav__link" active-class="site-nav__link--active">历史</RouterLink>
         </nav>
+
+        <div class="site-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            :title="theme === 'dark' ? '切换到浅色极简模式' : '切换到深空氛围模式'"
+            @click="toggleTheme"
+          >
+            <svg v-if="theme === 'dark'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg v-else width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span class="theme-toggle__label">{{ theme === 'dark' ? '浅色' : '深空' }}</span>
+          </button>
+
+          <RouterLink v-if="!isHome" to="/" class="ios-btn ios-btn--primary ios-btn--sm nav-cta">新建规划</RouterLink>
+          <RouterLink v-else to="/history" class="ios-btn ios-btn--secondary ios-btn--sm nav-cta">历史行程</RouterLink>
+        </div>
       </div>
     </header>
+
     <main class="page-content">
       <RouterView />
     </main>
-    <footer class="app-footer">
-      行程由 AI 生成，实际以预订信息为准
+
+    <div class="footer-aurora" aria-hidden="true"></div>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="footer-brand">
+          <div class="footer-brand__row">
+            <span class="footer-brand__mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z" fill="currentColor" />
+              </svg>
+            </span>
+            <strong>智旅云图 · Trip Agent</strong>
+          </div>
+          <p class="footer-brand__desc">
+            面向复杂旅行约束的 Neuro-Symbolic 行程规划工作台，结合大语言模型、混合 RAG 与 CP-SAT 求解器输出可执行行程。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>核心引擎</h4>
+          <span>智能协同（Agent + CP-SAT）</span>
+          <span>快速规划（CP-SAT 运筹求解）</span>
+          <span>多轮局部锁定与版本 Diff</span>
+        </div>
+
+        <div class="footer-col">
+          <h4>页面导航</h4>
+          <RouterLink to="/">行程规划</RouterLink>
+          <RouterLink to="/history">历史行程</RouterLink>
+          <a v-if="lastTripId" :href="resultLink" @click.prevent="goResult">最近一次结果</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>使用说明</h4>
+          <span>行程与费用由 AI 及数据模型估算，开放时间、余票与房态请以实际预订信息为准。</span>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span>© {{ currentYear }} 智旅云图 Trip Agent</span>
+        <span>支持浅色极简 / 深空氛围双主题 · 规范见 design.md</span>
+      </div>
     </footer>
   </div>
 </template>
@@ -23,13 +104,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useTheme } from './composables/useTheme'
 
 const route = useRoute()
 const router = useRouter()
+const { theme, toggleTheme } = useTheme()
 const lastTripId = ref('')
+const currentYear = new Date().getFullYear()
 
 const resultLink = computed(() => (lastTripId.value ? `/result/${lastTripId.value}` : '#'))
 const isResult = computed(() => route.path.startsWith('/result'))
+const isHome = computed(() => route.path === '/')
 
 function syncLastTrip() {
   const id = localStorage.getItem('last_trip_id') || ''
@@ -44,136 +129,307 @@ watch(() => route.fullPath, syncLastTrip)
 onMounted(syncLastTrip)
 </script>
 
-<style>
-:root {
-  --violet-900: #3f3570;
-  --violet-700: #5b4bb8;
-  --violet-500: #7a66df;
-  --violet-300: #b7a9f4;
-  --violet-100: #ece7ff;
-  --purple-card: linear-gradient(135deg, #8f7ee9 0%, #7763d9 100%);
-  --ios-bg: #f1edff;
-  --ios-text: #312b4d;
-  --ios-subtext: #8b84a6;
-  --ios-border: rgba(93, 78, 175, 0.10);
-  --ios-blue: #6b57d6;
-  --ios-green: #2fae78;
-  --ios-orange: #e8973a;
-  --ios-red: #e05b72;
+<style scoped>
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  min-width: 320px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: var(--ios-text);
-  background:
-    radial-gradient(circle at 8% 8%, rgba(186, 170, 255, 0.45), transparent 34%),
-    radial-gradient(circle at 92% 20%, rgba(206, 190, 255, 0.38), transparent 38%),
-    radial-gradient(circle at 40% 100%, rgba(224, 213, 255, 0.5), transparent 45%),
-    linear-gradient(160deg, #f7f3ff 0%, #ece6ff 45%, #f5f1ff 100%);
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--ios-blue); text-decoration: none; }
 
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; position: relative; }
-.app-header { width: 100%; max-width: 1280px; margin: 0 auto; padding: 20px 20px 0; }
-.app-banner {
-  background: linear-gradient(130deg, #9d8df1 0%, #7e69df 52%, #6a55ce 100%);
-  border-radius: 24px;
-  padding: 18px 24px 20px;
-  color: #fff;
-  text-align: center;
-  box-shadow: 0 14px 34px rgba(103, 82, 202, 0.30);
+/* ==========================================================================
+   Sticky Minimalist Navigation Bar (64px)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+  background: var(--bg-nav);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.site-header__inner {
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  justify-self: start;
+}
+
+.brand:hover {
+  opacity: 1;
+}
+
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.brand__name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.brand__tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  letter-spacing: 0.02em;
+}
+
+.site-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: center;
+}
+
+.site-nav__link {
   position: relative;
-  overflow: hidden;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color 0.16s ease, background-color 0.16s ease;
+  cursor: pointer;
 }
-.app-banner::after {
-  content: ""; position: absolute; inset: auto -10% -70% 40%;
-  height: 160px; border-radius: 50%; background: rgba(255, 255, 255, 0.10);
-  filter: blur(2px); pointer-events: none;
+
+.site-nav__link:hover:not(.site-nav__link--disabled) {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  opacity: 1;
 }
-.demo-pill {
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 3px 12px; border-radius: 999px; font-size: 12px;
-  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.36);
+
+.site-nav__link--active {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+
+.site-nav__link--disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.site-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+.nav-cta {
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   Main Page Shell
+   ========================================================================== */
+.page-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 72px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   Dark-mode Horizon Aurora & Editorial Footer (Light: #18181B, Dark: #0E0E11)
+   ========================================================================== */
+.footer-aurora {
+  height: 0;
+  pointer-events: none;
+  background: var(--grad-aurora);
+  transition: height 0.3s ease;
+}
+
+:global([data-theme="dark"]) .footer-aurora {
+  height: 110px;
+  margin-top: -36px;
+}
+
+.site-footer {
+  background: var(--bg-footer);
+  color: var(--text-inverse);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.site-footer__inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 52px 24px 36px;
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 0.8fr 1.2fr;
+  gap: 32px;
+}
+
+.footer-brand__row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.footer-brand__mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.footer-brand__desc {
+  margin: 0;
+  max-width: 340px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-inverse-muted);
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-col h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: rgba(255, 255, 255, 0.92);
 }
-.app-title { margin: 8px 0 12px; font-size: 32px; font-weight: 700; letter-spacing: 5px; }
-.app-tabs {
-  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.22);
-}
-.app-tab {
-  padding: 6px 22px; border-radius: 999px; font-size: 14px; color: rgba(255, 255, 255, 0.82);
-  transition: all 0.18s ease; cursor: pointer;
-}
-.app-tab--active { background: #fff; color: var(--violet-700); font-weight: 600; box-shadow: 0 3px 10px rgba(45, 30, 100, 0.18); }
-.app-tab--disabled { opacity: 0.45; cursor: not-allowed; }
-.page-content { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 20px 50px; position: relative; z-index: 1; }
-.app-footer { text-align: center; font-size: 12px; color: #9a92b5; padding: 4px 20px 28px; }
 
-/* 通用卡片：白底 + 紫色卡片头 */
-.ios-card {
-  background: #ffffff; border-radius: 16px; padding: 18px;
-  box-shadow: 0 8px 24px rgba(98, 79, 182, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+.footer-col span,
+.footer-col a {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-inverse-muted);
 }
-.ios-card__header {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin: -18px -18px 14px; padding: 11px 18px;
-  background: var(--purple-card); color: #fff;
-  font-size: 15px; font-weight: 600; border-radius: 16px 16px 0 0;
+
+.footer-col a:hover {
+  color: #ffffff;
+  opacity: 1;
 }
-.ios-card__header .ios-muted { color: rgba(255, 255, 255, 0.78); }
-.ios-label { font-size: 13px; font-weight: 500; color: var(--ios-subtext); display: block; margin-bottom: 6px; }
-.ios-input, .ios-select, .ios-textarea {
-  width: 100%; padding: 8px 12px; border: 1px solid rgba(107, 87, 214, 0.16); border-radius: 10px;
-  background: #faf9ff; font-size: 15px; color: var(--ios-text); outline: none; font-family: inherit;
+
+.site-footer__bottom {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.48);
 }
-.ios-input, .ios-select { height: 38px; }
-.ios-input:focus, .ios-select:focus, .ios-textarea:focus { border-color: var(--violet-500); box-shadow: 0 0 0 3px rgba(122, 102, 223, 0.12); }
-.ios-textarea { resize: vertical; }
-.ios-btn {
-  border: none; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 500;
-  cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+
+@media (max-width: 900px) {
+  .site-footer__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-.ios-btn:active { transform: scale(0.97); }
-.ios-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.ios-btn--primary { background: linear-gradient(135deg, #8a77e8, #6e5ad9); color: #fff; box-shadow: 0 4px 12px rgba(110, 90, 217, 0.22); }
-.ios-btn--ghost { background: #f1edff; color: var(--violet-700); }
-.ios-btn--danger { background: #fdeaee; color: var(--ios-red); }
-.ios-btn--sm { padding: 6px 12px; font-size: 13px; }
-.ios-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ios-chip {
-  border: 1px solid #e3dcff; border-radius: 999px; padding: 6px 14px; background: #faf9ff;
-  font-size: 13px; color: #5f5878; cursor: pointer; transition: all 0.15s ease;
-}
-.ios-chip--active { border-color: transparent; background: linear-gradient(135deg, #8a77e8, #6e5ad9); color: #fff; }
-.ios-muted { color: var(--ios-subtext); font-size: 13px; }
-.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f1edff; color: var(--violet-700); }
-.status-pill--success { background: #e6f8ef; color: #1f8a5b; }
-.status-pill--partial { background: #fff3e2; color: #a86816; }
-.status-pill--error { background: #fdecef; color: #b33a51; }
-.error-text { color: var(--ios-red); font-size: 13px; margin: 8px 0 0; }
 
 @media (max-width: 768px) {
-  .app-header { padding: 12px 12px 0; }
-  .app-banner { border-radius: 18px; padding: 14px 14px 16px; }
-  .app-title { font-size: 24px; letter-spacing: 3px; }
-  .app-tab { padding: 5px 16px; font-size: 13px; }
-  .page-content { padding: 14px 12px 36px; }
-}
+  .site-header__inner {
+    padding: 0 16px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
 
-@media print {
-  .app-header, .side-nav, .app-footer, .no-print { display: none !important; }
-  body { background: #fff; }
-  .page-content { max-width: none; padding: 0; }
-  .result-shell { display: block; }
-  .result-grid { display: block; }
-  .ios-card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; margin-bottom: 12px; }
-  .ios-card__header { background: #6e5ad9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .brand__tag,
+  .nav-cta {
+    display: none;
+  }
+
+  .site-nav__link {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .theme-toggle__label {
+    display: none;
+  }
+
+  .theme-toggle {
+    padding: 0 9px;
+  }
+
+  .page-content {
+    padding: 20px 16px 52px;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+    padding: 36px 16px 24px;
+    gap: 24px;
+  }
+
+  .site-footer__bottom {
+    padding: 14px 16px 20px;
+  }
 }
 </style>
-

@@ -5,13 +5,13 @@
     <div v-else-if="days.length" class="weather-list">
       <div v-for="day in days" :key="day.date" class="weather-row">
         <div class="weather-date">
-          <strong>{{ monthDay(day.date) }}</strong>
+          <strong class="tabular-nums">{{ monthDay(day.date) }}</strong>
           <span>{{ weekday(day.date) }}</span>
         </div>
         <div class="weather-cond">{{ day.condition || '未知天气' }}</div>
-        <div class="weather-temp">
+        <div class="weather-temp tabular-nums">
           <strong>{{ formatTemp(day.temp_max) }}°</strong>
-          <span>/ {{ formatTemp(day.temp_min) }}°</span>
+          <span> / {{ formatTemp(day.temp_min) }}°</span>
         </div>
       </div>
     </div>
@@ -67,18 +67,72 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.weather-wrap { display: grid; gap: 8px; }
-.weather-list { display: grid; gap: 8px; }
-.weather-row {
-  display: grid; grid-template-columns: 88px 1fr auto; align-items: center; gap: 10px;
-  padding: 10px 12px; border-radius: 10px; background: #faf9ff; border: 1px solid #f0ecff;
+.weather-wrap {
+  display: grid;
+  gap: 10px;
 }
-.weather-date { display: flex; flex-direction: column; gap: 2px; }
-.weather-date strong { font-size: 14px; color: var(--violet-700); }
-.weather-date span { font-size: 11px; color: var(--ios-subtext); }
-.weather-cond { font-size: 13px; color: #5f5878; }
-.weather-temp { font-size: 13px; color: var(--ios-subtext); white-space: nowrap; }
-.weather-temp strong { font-size: 18px; color: var(--ios-text); }
-.weather-empty { padding: 24px 0; text-align: center; font-size: 13px; color: var(--ios-subtext); }
-.weather-source { margin: 2px 0 0; text-align: right; font-size: 10px; color: #b3accb; }
+
+.weather-list {
+  display: grid;
+  gap: 8px;
+}
+
+.weather-row {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.weather-date {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.weather-date strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.weather-date span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.weather-cond {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.weather-temp {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.weather-temp strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.weather-empty {
+  padding: 28px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.weather-source {
+  margin: 2px 0 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-muted);
+}
 </style>

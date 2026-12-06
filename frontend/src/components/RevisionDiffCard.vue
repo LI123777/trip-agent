@@ -1,8 +1,11 @@
 <template>
   <section v-if="showCard" class="ios-card full">
     <div class="ios-card__header">
-      <span>🔀 多轮版本与变更对比</span>
-      <span class="ios-muted">
+      <div class="card-head__left">
+        <span class="card-head__eyebrow">Version History & Diff</span>
+        <h2 class="card-head__title">多轮版本与变更对比</h2>
+      </div>
+      <span class="ios-muted tabular-nums">
         <template v-if="revisions.length > 1">共 {{ revisions.length }} 个版本</template>
         <template v-else>本次修订对比</template>
       </span>
@@ -15,7 +18,7 @@
         :to="`/result/${item.id}`"
         :class="['version-pill', { 'version-pill--active': item.id === currentTripId }]"
       >
-        <strong>v{{ item.version }}</strong>
+        <strong class="tabular-nums">v{{ item.version }}</strong>
         <span>{{ item.revision_note ? item.revision_note.slice(0, 14) : '初始版本' }}</span>
       </RouterLink>
     </div>
@@ -23,7 +26,7 @@
     <div v-if="diff" class="diff-body">
       <div class="diff-summary-row">
         <p v-if="revisionNote" class="diff-note">修订要求：「{{ revisionNote }}」</p>
-        <span :class="['cost-delta', deltaClass]">
+        <span :class="['cost-delta', deltaClass, 'tabular-nums']">
           费用变化：{{ diff.cost_delta_cny > 0 ? '+' : '' }}¥{{ Math.round(diff.cost_delta_cny) }}
         </span>
       </div>
@@ -31,7 +34,7 @@
 
       <div v-if="diff.days.length" class="diff-days">
         <div v-for="day in diff.days" :key="day.day" class="diff-day">
-          <div class="diff-day__title">第 {{ day.day }} 天</div>
+          <div class="diff-day__title tabular-nums">第 {{ day.day }} 天</div>
           <div class="diff-tags">
             <span v-for="item in day.added" :key="`add-${item.poi_id}`" class="diff-tag diff-tag--add">
               + {{ item.name }}<template v-if="item.start"> ({{ item.start }})</template>
@@ -39,8 +42,8 @@
             <span v-for="item in day.removed" :key="`rm-${item.poi_id}`" class="diff-tag diff-tag--rm">
               - {{ item.name }}
             </span>
-            <span v-for="item in day.time_changed" :key="`tm-${item.poi_id}`" class="diff-tag diff-tag--time">
-              🕒 {{ item.name }} {{ item.before_start }}→{{ item.after_start }}
+            <span v-for="item in day.time_changed" :key="`tm-${item.poi_id}`" class="diff-tag diff-tag--time tabular-nums">
+              {{ item.name }} {{ item.before_start }}→{{ item.after_start }}
             </span>
           </div>
         </div>
@@ -74,101 +77,136 @@ const deltaClass = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
+
 .version-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
-  border: 1px solid #e4ddff;
-  background: #faf9ff;
-  color: #5b5377;
+  border: 1px solid var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
   font-size: 12px;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
+
+.version-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  opacity: 1;
+}
+
 .version-pill--active {
-  background: linear-gradient(135deg, #8a77e8, #6e5ad9);
-  border-color: transparent;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
+
+.version-pill--active:hover {
+  color: var(--color-on-primary);
+}
+
 .diff-body {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
+
 .diff-summary-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
+
 .diff-note {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--violet-900);
+  color: var(--text-primary);
 }
+
 .diff-summary {
   margin: 0;
   font-size: 13px;
-  color: #5f5878;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  line-height: 1.65;
 }
+
 .cost-delta {
   font-size: 12px;
   font-weight: 600;
-  padding: 2px 10px;
+  padding: 3px 11px;
   border-radius: 999px;
-  background: #f1edff;
-  color: var(--violet-700);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
 }
+
 .cost-delta--down {
-  background: #e6f8ef;
-  color: #1f8a5b;
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: var(--status-success-text);
 }
+
 .cost-delta--up {
-  background: #fff3e2;
-  color: #a86816;
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-text);
 }
+
 .diff-days {
   display: grid;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 10px;
+  margin-top: 4px;
 }
+
 .diff-day {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #faf9ff;
-  border: 1px solid #f0ecff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
+
 .diff-day__title {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--violet-700);
-  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
 }
+
 .diff-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
+
 .diff-tag {
   font-size: 12px;
-  padding: 3px 9px;
+  font-weight: 500;
+  padding: 3px 10px;
   border-radius: 999px;
+  border: 1px solid transparent;
 }
+
 .diff-tag--add {
-  background: #e6f8ef;
-  color: #1c7c52;
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: var(--status-success-text);
 }
+
 .diff-tag--rm {
-  background: #fdecef;
-  color: #b33a51;
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: var(--status-danger-text);
 }
+
 .diff-tag--time {
-  background: #eef2ff;
-  color: #4338ca;
+  background: var(--status-info-bg);
+  border-color: var(--status-info-border);
+  color: var(--status-info-text);
 }
 </style>
