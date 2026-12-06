@@ -103,10 +103,22 @@ function Get-NpmCommand {
     throw '未找到 npm，请先安装 Node.js 20+。'
 }
 
+function Test-NativeCommand([string]$FilePath, [string[]]$ArgumentList) {
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $FilePath @ArgumentList 2>$null | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    } catch {
+        return $false
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
 function Detect-Compose {
     if (Get-Command docker -ErrorAction SilentlyContinue) {
-        & docker compose version *> $null
-        if ($LASTEXITCODE -eq 0) {
+        if (Test-NativeCommand 'docker' @('compose', 'version')) {
             $script:ComposeMode = 'plugin'
             return $true
         }
@@ -206,9 +218,8 @@ function Start-Docker {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         throw '未安装 Docker。可安装 Docker Desktop 后重试，或运行 .\start.bat -Mode local 使用本地模式。'
     }
-    & docker info *> $null
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Docker 已安装但 daemon 未运行。请先启动 Docker Desktop。'
+    if (-not (Test-NativeCommand 'docker' @('info'))) {
+        throw 'Docker 已安装但 daemon 未运行。请先启动 Docker Desktop（或改用 .\start.bat -Mode local 本地启动）。'
     }
     if (-not (Detect-Compose)) {
         throw '未找到 docker compose。请升级 Docker Desktop（包含 Compose V2）。'
@@ -239,8 +250,7 @@ try {
     if ($Mode -eq 'auto') {
         $hasDocker = $false
         if (Get-Command docker -ErrorAction SilentlyContinue) {
-            & docker info *> $null
-            $hasDocker = ($LASTEXITCODE -eq 0)
+            $hasDocker = Test-NativeCommand 'docker' @('info')
         }
         $Mode = if ($hasDocker) { 'docker' } else { 'local' }
         Write-Host "检测到运行模式：$Mode" -ForegroundColor DarkGray

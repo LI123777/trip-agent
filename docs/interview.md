@@ -12,7 +12,7 @@
 >
 > **量化结果**：在 60 题全成本评测集（`eval_set_fullcost.jsonl`）的 `test` 集（n=20）上，相比纯 ReAct，**初版 Hybrid v1 先把硬约束从 0% 拉到 80.0%；随后我对剩余 4 题做逐例 Error Analysis，定位并从第一性原理修复了单兴趣美食与 `min_non_food_per_day` 冲突、以及昼夜混排日跨度冲突，复测 Hybrid v2 达到 `20/20 (100.0%)` 硬约束全过、全量 24 项软约束满足率 `87.5%`（全场最高，超过纯求解器 79% 和状态机 G2 的 75%）、平均输出 Token 直降 80%（1,312 → 266）、端到端提速 4.4 倍（201.0s，真 P50 19.4s）**；纯 CP-SAT 引擎 G3 全量 60/60（100%），P95 11ms、零 LLM 成本。
 >
-> **RAG 与工程闭环**：攻略检索上，我做了**去噪分块（391 → 274 块）+ 版本化规则 Query Rewrite + 纯 Python Okapi BM25 + bge-m3 向量 + RRF 融合 + 双级缓存 bge-reranker-v2-m3 精排 + 离线知识库一致性 CI 门禁**，36 题实测将**综合噪声率从 34.4% 压到 4.4%（-30.0pp），所有城市过滤查询跨城污染率严格 0.000，双级 Rerank 缓存将热查询 P50 延迟从 458.59ms 降到 225.88ms（-50.7%）**；过程中还现场捕获并修复了无城市过滤下的 Query Expansion Drift。同时我还做了**负向实验**，证明 3 角色多智能体（M2）与 best-of-3 打平（3.70 vs 3.70）却多花 2–3× Token，果断放弃伪多 Agent。工程上补齐了 **SSE 实时工具流、多轮修订 Diff 血缘、Context 滑动裁剪、MCP 常驻连接池+熔断、Preflight 注入与省级输入拦截、基于 ContextVar 的分阶段 FinOps `/trips/stats` 看板、滑动窗口限流、Docker Compose 与 181 条后端 CI 单测**。”
+> **RAG 与工程闭环**：攻略检索上，我做了**去噪分块（391 → 274 块）+ 版本化规则 Query Rewrite + 纯 Python Okapi BM25 + bge-m3 向量 + RRF 融合 + 双级缓存 bge-reranker-v2-m3 精排 + 离线知识库一致性 CI 门禁**，36 题实测将**综合噪声率从 34.4% 压到 4.4%（-30.0pp），所有城市过滤查询跨城污染率严格 0.000，双级 Rerank 缓存将热查询 P50 延迟从 458.59ms 降到 225.88ms（-50.7%）**；过程中还现场捕获并修复了无城市过滤下的 Query Expansion Drift。同时我还做了**负向实验**，证明 3 角色多智能体（M2）与 best-of-3 打平（3.70 vs 3.70）却多花 2–3× Token，果断放弃伪多 Agent。工程上补齐了 **SSE 实时工具流、多轮修订 Diff 血缘、Context 滑动裁剪、MCP 常驻连接池+熔断、Preflight 注入与省级输入拦截、基于 ContextVar 的分阶段 FinOps `/trips/stats` 看板、滑动窗口限流、Docker Compose 与 176 条后端 CI 单测**。”
 
 ---
 
@@ -101,6 +101,6 @@
 8. **Redis 挂了、LLM 挂了、Embedding 挂了怎么办？**
    全链路优雅降级：Redis 异常自动回退无缓存不 500；Rerank/Embedding 异常自动无感回退 BM25/RRF；MCP 超时自动熔断回退高德/本地估算；无 LLM Key 时 G3 确定性求解引擎仍完整可用。
 9. **测试体系有多扎实？**
-   后端 **`181` 条离线单测**（涵盖 8 类断言变异体、CP-SAT 昼夜混排与无解诊断、Hybrid 纯美食与工具调用/Context 裁剪、MCP 连接池与熔断、Query Rewrite 防漂移/BM25/RRF/双级 Rerank 缓存/知识库一致性门禁、SSE 流与版本 Diff、Preflight 注入与省级拦截、FinOps 分阶段遥测与 `/trips/stats`、IP 限流、Runner 缓存与并发计时），Python 3.12 下 0 Warning，接入 GitHub Actions CI（同时跑前端 `vue-tsc` + `vite build`）。
+   后端 **`176` 条离线单测**（涵盖 8 类断言变异体、CP-SAT 昼夜混排与无解诊断、Hybrid 纯美食与工具调用/Context 裁剪、MCP 连接池与熔断、Query Rewrite 防漂移/BM25/RRF/双级 Rerank 缓存/知识库一致性门禁、SSE 流与版本 Diff、Preflight 注入与省级拦截、FinOps 分阶段遥测与 `/trips/stats`、IP 限流、Runner 缓存与并发计时），Python 3.12 下 0 Warning，接入 GitHub Actions CI（同时跑前端 `vue-tsc` + `vite build`）。
 10. **如果给你继续投入 1 个月，下一步优化什么？**
     ① 把小红书/POI 语料扩充到千级以上并用更强异源模型（如 Claude/DeepSeek-R1/Qwen-Max）做人工对齐的 Judge 校准；② 将内存滑动窗口限流迁移至 Redis Lua 脚本以支持多 Worker 水平扩展，并接入 OpenTelemetry 分布式追踪；③ 按需增加服务端 ReportLab 中文 PDF 导出以进一步增强 C 端交付体验。

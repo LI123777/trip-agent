@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- 2026-12-06 **仓库清理与脚本修复**：清理早期骨架遗留的 5 个空 TODO 脚本与 5 个 `test_placeholder` 占位测试文件（真实后端单测 **`176 passed`**, 0 warning）；修复 `start.ps1` / `stop.ps1` 在 Windows PowerShell 5.1 下因 `$ErrorActionPreference='Stop'` 拦截 `docker info` stderr 导致未能自动降级本地模式的 Bug
 - 2026-11-27 **P1 增强：FinOps 分阶段可观测性看板（`GET /trips/stats`）与省级输入边界校验**
   - FinOps 遥测与看板：新增协程隔离采集器 `app/core/telemetry.py`（`contextvars.ContextVar`），在 `embeddings.py` / `reranker.py` / `query_rewrite.py` / `trip_service.py` 采集 `agent_llm` / `planner_llm` / `rag_embedding` / `rag_rerank` / `query_rewrite` / `cpsat_solver` 分阶段 Token、调用次数、缓存命中与耗时，零迁移落库进 `token_usage.stages`；新增 `GET /trips/stats`（支持 `?engine=` 过滤）聚合成功率、P50/P95 延迟、分阶段账单与 Redis/Rerank 缓存命中率
   - 省级输入护栏与地名规范化：在 `poi_catalog.py` 新增 `province_cities_map` 与 `resolve_destination`，于 `preflight.py` 零 LLM Token 拦截非直辖市省级名称（如“青海/云南省/新疆维吾尔自治区”→ `province_requires_city` 并按本地就绪与省会优先推荐具体城市），同时在 `TripService` 自动规范化带“市”后缀的输入（如“北京市”→“北京”）；全量后端单测升至 **`181 passed`（0 warning）**

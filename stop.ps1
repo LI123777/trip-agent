@@ -14,9 +14,21 @@ function Get-RunMode {
     return ''
 }
 
+function Test-NativeCommand([string]$FilePath, [string[]]$ArgumentList) {
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $FilePath @ArgumentList 2>$null | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    } catch {
+        return $false
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+}
+
 function Stop-ProcessTree([int]$PidValue) {
-    taskkill /PID $PidValue /T /F *> $null
-    if ($LASTEXITCODE -ne 0) {
+    if (-not (Test-NativeCommand 'taskkill' @('/PID', "$PidValue", '/T', '/F'))) {
         Stop-Process -Id $PidValue -Force -ErrorAction SilentlyContinue
     }
 }
@@ -25,8 +37,16 @@ $currentMode = Get-RunMode
 if ($Mode -eq 'auto') {
     if ($currentMode) {
         $Mode = $currentMode
-    } elseif ((Get-Command docker -ErrorAction SilentlyContinue) -and (docker ps --format '{{.Names}}' 2>$null | Select-String 'trip-')) {
-        $Mode = 'docker'
+    } elseif (Get-Command docker -ErrorAction SilentlyContinue) {
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $containers = (& docker ps --format '{{.Names}}' 2>$null)
+        $ErrorActionPreference = $prev
+        if ($LASTEXITCODE -eq 0 -and ($containers | Select-String 'trip-')) {
+            $Mode = 'docker'
+        } else {
+            $Mode = 'local'
+        }
     } else {
         $Mode = 'local'
     }
@@ -39,8 +59,7 @@ if ($Mode -eq 'docker') {
         Write-Host '未找到 docker，无法停止 Docker 模式。' -ForegroundColor Yellow
         exit 1
     }
-    & docker compose version *> $null
-    if ($LASTEXITCODE -eq 0) {
+    if (Test-NativeCommand 'docker' @('compose', 'version')) {
         & docker compose down
     } elseif (Get-Command docker-compose -ErrorAction SilentlyContinue) {
         & docker-compose down

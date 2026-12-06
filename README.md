@@ -18,7 +18,7 @@
 | **CP-SAT 确定性引擎（G3）** | 60 题全成本评测集 **`60/60 (100.0%)`**，P50 **`7ms`** / P95 **`11ms`**，零 LLM 成本；本地 58 城覆盖自检 **`58/58`** | [`summary_fullcost.md`](backend/results/summary_fullcost.md) |
 | **工业级 RAG 治理与缓存消融** | 36 题评测集实测：去噪分块 + 规则改写 + BM25 + RRF + 双级缓存 Rerank，综合噪声 **`34.4% → 4.4%`（-30.0pp）**，城市过滤跨城污染 **`0.000`**，Rerank 热缓存 **P50 `-50.7%`（458.6→225.9ms）** | [`rag_eval.md`](backend/results/rag_eval.md) |
 | **反直觉负向实验** | 实证 **M2 多智能体（3 角色+仲裁）与 best-of-3 打平（3.70 vs 3.70）** 且多花 2–3× Token，果断淘汰伪多智能体；披露 Judge 位置偏置并补齐异源校准 | [`docs/multi_agent.md`](docs/multi_agent.md) |
-| **生产级全栈与工程闭环** | SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + MCP 常驻连接池/熔断 + Preflight 注入/省级拦截 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`181` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| **生产级全栈与工程闭环** | SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + MCP 常驻连接池/熔断 + Preflight 注入/省级拦截 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`176` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
