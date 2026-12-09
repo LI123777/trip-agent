@@ -97,11 +97,15 @@ flowchart LR
 
 ## 界面预览
 
-| 首页规划（372 城两级选择 / 酒店 / 截图填表） | 结果页（预算明细 / 天气 / 攻略 / 地图） |
+| 首页规划（浅色极简画廊风 · 372 城 / 酒店 / 截图填表） | 首页规划（深空暗黑主题 · 衬线标题与暮蓝画框） |
 | :---: | :---: |
-| ![首页](backend/results/ui_home.png) | ![结果页](backend/results/ui_result.png) |
+| ![浅色首页](backend/results/ui_home.png) | ![深空暗黑首页](backend/results/ui_home_dark.png) |
 
-| Agent 推理与工具调用过程 | 历史记录与批量管理 |
+| 结果页总览（预算 / G28 实时铁路 MCP / 路线地图 / 天气） | 每日行程（MCP 高德实时地铁换乘路线与票价） |
+| :---: | :---: |
+| ![结果页总览](backend/results/ui_result.png) | ![每日实时地铁换乘](backend/results/ui_result_transit.png) |
+
+| Agent 规划过程与工具调用轨迹（CP-SAT 硬校验 8/8） | 历史行程管理与批量操作 |
 | :---: | :---: |
 | ![Agent 轨迹](backend/results/ui_result_agent.png) | ![历史页](backend/results/ui_history.png) |
 
