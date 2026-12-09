@@ -45,7 +45,28 @@
       </div>
       <div class="info-row">
         <span class="info-label">交通信息</span>
-        <div class="info-value tabular-nums">市内交通约 ¥{{ localTransportPerDay }}/天</div>
+        <div class="info-value">
+          <div v-if="transitLegs && transitLegs.length" class="transit-list">
+            <div v-for="(leg, idx) in transitLegs" :key="`${leg.from_name}-${leg.to_name}-${idx}`" class="transit-leg">
+              <div class="transit-leg__head">
+                <span class="transit-leg__route">{{ leg.from_name }} → {{ leg.to_name }}</span>
+                <div class="transit-leg__badges tabular-nums">
+                  <span class="transit-mode">{{ leg.mode }}</span>
+                  <strong class="transit-fare">¥{{ leg.fare_cny }}</strong>
+                </div>
+              </div>
+              <div class="transit-leg__detail tabular-nums">
+                <span>{{ leg.lines.length ? leg.lines.join(' → ') : leg.summary }}</span>
+                <span v-if="leg.duration_min" class="transit-meta">· 约 {{ leg.duration_min }} 分钟</span>
+                <span v-if="leg.taxi_fee_cny" class="transit-meta">· 打车参考 ¥{{ Math.round(leg.taxi_fee_cny) }}</span>
+              </div>
+            </div>
+            <div class="transit-foot tabular-nums">
+              当日市内交通约 ¥{{ localTransportPerDay }}（{{ transitSourceLabel || 'MCP 高德实时公交/地铁' }}）
+            </div>
+          </div>
+          <div v-else class="tabular-nums">市内交通约 ¥{{ localTransportPerDay }}/天</div>
+        </div>
       </div>
       <div class="info-row">
         <span class="info-label">备注</span>
@@ -57,7 +78,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DayPlan } from '../types'
+import type { DayPlan, LocalTransitLeg } from '../types'
 
 const props = defineProps<{
   day: DayPlan
@@ -65,6 +86,8 @@ const props = defineProps<{
   hotelLevel?: string
   localTransportPerDay?: number
   totalDays?: number
+  transitLegs?: LocalTransitLeg[]
+  transitSourceLabel?: string
 }>()
 
 const ticketTotal = computed(() => props.day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))
@@ -262,6 +285,70 @@ function hideThumb(event: Event) {
 .food-address {
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.transit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.transit-leg {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.transit-leg__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.transit-leg__route {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.transit-leg__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transit-mode {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--status-info-text);
+  background: var(--status-info-bg);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.transit-fare {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.transit-leg__detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.transit-meta,
+.transit-foot {
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 @media (max-width: 640px) {

@@ -87,13 +87,22 @@ class Settings:
     ctrip_hotel_api_url: str = field(default_factory=lambda: os.getenv("CTRIP_HOTEL_API_URL", ""))
     ctrip_hotel_api_key: str = field(default_factory=lambda: os.getenv("CTRIP_HOTEL_API_KEY", ""))
     travel_mcp_cmd: str = field(default_factory=lambda: os.getenv("TRAVEL_MCP_CMD", ""))
+    railway_mcp_cmd: str = field(default_factory=lambda: os.getenv("RAILWAY_MCP_CMD", ""))
     hotel_mcp_cmd: str = field(default_factory=lambda: os.getenv("HOTEL_MCP_CMD") or os.getenv("CTRIP_MCP_CMD", ""))
+    ticket_mcp_cmd: str = field(default_factory=lambda: os.getenv("TICKET_MCP_CMD", ""))
     travel_mcp_tool: str = field(default_factory=lambda: os.getenv("TRAVEL_MCP_TOOL", "travel_cost"))
     hotel_mcp_tool: str = field(default_factory=lambda: os.getenv("HOTEL_MCP_TOOL", "search_hotels"))
-    mcp_timeout_sec: float = field(default_factory=lambda: float(os.getenv("MCP_TIMEOUT_SEC", "6")))
+    ticket_mcp_tool: str = field(default_factory=lambda: os.getenv("TICKET_MCP_TOOL", "query_spot_tickets"))
+    use_live_travel_mcp: bool = field(
+        default_factory=lambda: os.getenv("USE_LIVE_TRAVEL_MCP", "1").lower() not in ("0", "false", "no", "off")
+    )
+    mcp_timeout_sec: float = field(default_factory=lambda: float(os.getenv("MCP_TIMEOUT_SEC", "10")))
     agent_mcp_servers: str = field(default_factory=lambda: os.getenv("AGENT_MCP_SERVERS", ""))
     agent_enable_demo_mcp: bool = field(
         default_factory=lambda: os.getenv("AGENT_ENABLE_DEMO_MCP", "0").lower() in ("1", "true", "yes", "on")
+    )
+    agent_enable_live_mcp: bool = field(
+        default_factory=lambda: os.getenv("AGENT_ENABLE_LIVE_MCP", "0").lower() in ("1", "true", "yes", "on")
     )
     rate_limit_rpm: int = field(default_factory=lambda: max(0, int(os.getenv("RATE_LIMIT_RPM", "0"))))
 

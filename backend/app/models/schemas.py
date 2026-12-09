@@ -34,6 +34,8 @@ class Spot(BaseModel):
     ticket_cny: float = 0
     duration_min: int = 0
     address: str = ""
+    lat: float | None = None
+    lon: float | None = None
     category: str = ""
     rating: float | None = None
     tags: list[str] = Field(default_factory=list)

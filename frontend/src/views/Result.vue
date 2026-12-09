@@ -300,6 +300,8 @@
               :hotel-level="hotelLevel"
               :local-transport-per-day="localTransportPerDay"
               :total-days="trip.itinerary.days.length"
+              :transit-legs="transitLegsForDay(day.day)"
+              :transit-source-label="breakdown?.local_transport_source_label"
             />
           </section>
         </div>
@@ -324,7 +326,7 @@ import RevisionDiffCard from '../components/RevisionDiffCard.vue'
 import SideNav from '../components/SideNav.vue'
 import ViolationBanner from '../components/ViolationBanner.vue'
 import WeatherPanel from '../components/WeatherPanel.vue'
-import type { AgentTraceStep, DayPlan, GuideHit, Spot, TripDetail } from '../types'
+import type { AgentTraceStep, DayPlan, GuideHit, LocalTransitLeg, Spot, TripDetail } from '../types'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -387,16 +389,57 @@ const tips = computed(() => {
   if (constraints.length) result.push(`已记录偏好：${constraints.slice(0, 3).join('、')}`)
   result.push(`预算 ¥${trip.value.request.budget_cny ?? '未设置'}，当前估算总费用 ¥${totalCost.value}。`)
   if (hotelName.value) result.push(`住宿：${hotelName.value}（${hotelLevel.value}${breakdown.value?.hotel_rating ? `，★${breakdown.value.hotel_rating}` : ''}）`)
+  const train = breakdown.value?.intercity_recommended_train
+  if (train?.trip) {
+    result.push(`城际交通参考：${train.trip}（${train.departure_station || ''}${train.departure_time ? ` ${train.departure_time}` : ''} → ${train.arrival_station || ''}${train.arrival_time ? ` ${train.arrival_time}` : ''}，单程约 ¥${train.one_way_cny ?? '--'}）`)
+  }
   if (foodCount.value) result.push(`美食推荐 ${foodCount.value} 个，见「餐饮建议」。`)
   result.push('出发前查看天气，热门展馆建议提前预约。')
   return result
 })
+function transitLegsForDay(dayNum: number): LocalTransitLeg[] {
+  return (breakdown.value?.local_transit_legs ?? []).filter((leg) => leg.day === dayNum)
+}
+
+function dayThemeLabel(day: DayPlan): string {
+  const categories = day.spots.filter((spot) => spot.category !== 'food').map((spot) => spot.category)
+  if (categories.includes('museum') || categories.includes('attraction')) return '历史人文'
+  if (categories.includes('park') || categories.includes('nature')) return '自然休闲'
+  if (categories.includes('art')) return '艺术展览'
+  if (categories.includes('night')) return '夜景漫步'
+  return '城市漫游'
+}
+
 const mapPoints = computed<MapPoint[]>(() => {
   const points: MapPoint[] = []
+  const startRaw = trip.value?.request.dates
+  const startBase = startRaw ? new Date(startRaw) : null
+  const validStart = startBase && !Number.isNaN(startBase.getTime()) ? startBase : null
   for (const day of trip.value?.itinerary.days ?? []) {
+    const theme = dayThemeLabel(day)
+    let dateLabel = ''
+    if (validStart) {
+      const d = new Date(validStart.getTime() + (day.day - 1) * 86400000)
+      dateLabel = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    }
     for (const spot of day.spots) {
       if (spot.category === 'food') continue
-      points.push({ key: `${day.day}-${spot.poi_id}`, day: day.day, name: spot.name, lat: spot.lat, lon: spot.lon, rating: spot.rating, photo: spot.photo })
+      points.push({
+        key: `${day.day}-${spot.poi_id}`,
+        day: day.day,
+        date: dateLabel,
+        theme,
+        name: spot.name,
+        address: spot.address || '地址待补充',
+        lat: spot.lat,
+        lon: spot.lon,
+        start: spot.start,
+        end: spot.end,
+        rating: spot.rating,
+        ticket: spot.ticket_cny,
+        photo: spot.photo || spot.photos?.[0] || '',
+        description: spot.tags?.length ? spot.tags.slice(0, 3).join(' · ') : '',
+      })
     }
   }
   return points
@@ -741,7 +784,7 @@ onMounted(load)
 
 .plan-card { grid-column: span 7; }
 .budget-card { grid-column: span 5; }
-.map-card { grid-column: span 7; }
+.map-card { grid-column: span 7; display: flex; flex-direction: column; }
 .weather-card { grid-column: span 5; }
 .full { grid-column: 1 / -1; }
 

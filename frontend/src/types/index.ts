@@ -40,8 +40,42 @@ export interface DayPlan {
   spots: Spot[]
 }
 
+export interface TrainSchedule {
+  trip: string
+  name?: string
+  train_type?: string
+  is_hsr?: boolean
+  departure_station?: string
+  departure_time?: string
+  arrival_station?: string
+  arrival_time?: string
+  duration_min?: number
+  distance_km?: number | null
+  one_way_cny?: number | null
+  spaces?: Array<{ seat: string; price_cny: number }>
+}
+
+export interface LocalTransitLeg {
+  day: number
+  from_name: string
+  to_name: string
+  mode: string
+  lines: string[]
+  duration_min: number
+  walking_m?: number
+  distance_km?: number | null
+  fare_cny: number
+  taxi_fee_cny?: number | null
+  summary: string
+  source?: string
+  source_label?: string
+}
+
 export interface BudgetBreakdown {
   tickets: number
+  ticket_source?: string
+  ticket_source_label?: string
+  ticket_note?: string
   hotel: number
   hotel_level: string
   hotel_nights: number
@@ -71,14 +105,20 @@ export interface BudgetBreakdown {
   hotel_note?: string
   meals: number
   local_transport: number
+  local_transport_source?: string
+  local_transport_source_label?: string
+  local_transit_legs?: LocalTransitLeg[]
   intercity_transport: number
+  intercity_one_way_cny?: number | null
   intercity_mode: string
   intercity_origin?: string | null
   intercity_distance_km?: number | null
+  intercity_recommended_train?: TrainSchedule | null
+  intercity_trains?: TrainSchedule[]
   intercity_note?: string
   intercity_source?: string
   intercity_source_label?: string
-  intercity_reference?: Record<string, number | string>
+  intercity_reference?: Record<string, unknown>
   travelers: number
   total: number
   budget_cny?: number | null

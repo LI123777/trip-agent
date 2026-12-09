@@ -18,7 +18,7 @@
 | **CP-SAT 确定性引擎（G3）** | 60 题全成本评测集 **`60/60 (100.0%)`**，P50 **`7ms`** / P95 **`11ms`**，零 LLM 成本；本地 58 城覆盖自检 **`58/58`** | [`summary_fullcost.md`](backend/results/summary_fullcost.md) |
 | **工业级 RAG 治理与缓存消融** | 36 题评测集实测：去噪分块 + 规则改写 + BM25 + RRF + 双级缓存 Rerank，综合噪声 **`34.4% → 4.4%`（-30.0pp）**，城市过滤跨城污染 **`0.000`**，Rerank 热缓存 **P50 `-50.7%`（458.6→225.9ms）** | [`rag_eval.md`](backend/results/rag_eval.md) |
 | **反直觉负向实验** | 实证 **M2 多智能体（3 角色+仲裁）与 best-of-3 打平（3.70 vs 3.70）** 且多花 2–3× Token，果断淘汰伪多智能体；披露 Judge 位置偏置并补齐异源校准 | [`docs/multi_agent.md`](docs/multi_agent.md) |
-| **生产级全栈与工程闭环** | SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + MCP 常驻连接池/熔断 + Preflight 注入/省级拦截 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`176` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| **生产级全栈与工程闭环** | 浅色极简 × 深空氛围双主题 UI（[`design.md`](design.md)）+ 高德 JS 2.0 实景路线地图 + 实时出行 MCP（铁路车次/公交地铁/12306/OTA）+ SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + Preflight 护栏 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`181` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
@@ -26,7 +26,7 @@
 
 ```mermaid
 flowchart LR
-    UI["Vue 3 + TS 前端<br/>SSE 实时时间线 / 版本 Diff 卡 / 截图填表"] -->|POST SSE / REST| GW["FastAPI 网关<br/>X-Request-ID · 滑动窗口限流 · Preflight 护栏"]
+    UI["Vue 3 + TS 前端<br/>浅色/深空双主题 · 高德 JS 2.0 地图 · 实时车次/地铁 · SSE 时间线 / Diff"] -->|POST SSE / REST| GW["FastAPI 网关<br/>X-Request-ID · 滑动窗口限流 · Preflight 护栏"]
 
     GW -->|"engine=hybrid (推荐)"| HA["Neuro-Symbolic Hybrid Agent<br/>并行 Tool Calling + 上下文压缩裁剪"]
     GW -->|"engine=g3 (0成本)"| CPSAT["OR-Tools CP-SAT 求解器<br/>两阶段精确排程 + 不可行诊断"]
@@ -36,7 +36,9 @@ flowchart LR
     HA --> TOOLS["工具层 (asyncio.gather 并行)"]
     TOOLS --> POI["POI / 酒店名录<br/>全国372城 · 本地58城"]
     TOOLS --> RAG["工业级 RAG 管线<br/>去噪274块 · BM25 + bge-m3 + RRF + Rerank"]
-    TOOLS --> MCP["MCP 常驻连接池<br/>PID复用 · 熔断 · 动态 tools/list"]
+    TOOLS --> MCP["MCP 常驻连接池 + 实时出行 Server<br/>铁路车次 · 市内公交地铁 · 12306/OTA 适配 · 熔断"]
+    GW --> COST["全成本与实时交通模型<br/>cost_model + providers (30m 缓存 + 降级)"]
+    COST --> MCP
     TOOLS --> EXT["和风天气 / 高德路径 / GLM-4V 视觉"]
 
     GW --> DB[("SQLite (WAL)<br/>行程 / session_id 血缘 / Diff")]
@@ -103,7 +105,7 @@ flowchart LR
 | :---: | :---: |
 | ![Agent 轨迹](backend/results/ui_result_agent.png) | ![历史页](backend/results/ui_history.png) |
 
-> 最新版本已升级支持 **SSE 实时工具调用时间线**（[`AgentStreamPanel.vue`](frontend/src/components/AgentStreamPanel.vue)）与 **多轮对话局部修订 Diff 对比卡**（[`RevisionDiffCard.vue`](frontend/src/components/RevisionDiffCard.vue)）。
+> 最新版本已完成 **浅色极简 × 深空氛围双主题 UI 升级**（统一视觉规范见 [`design.md`](design.md)），并集成 **高德 JS API 2.0 实景路线地图**（[`AmapTripMap.vue`](frontend/src/components/AmapTripMap.vue)，含按天切换、智能气泡密度与离线防重叠示意图降级）、**实时城际车次与市内公交/地铁换乘卡片**（[`CostPanel.vue`](frontend/src/components/CostPanel.vue) / [`DayPlanCard.vue`](frontend/src/components/DayPlanCard.vue)）、**SSE 实时工具调用时间线**（[`AgentStreamPanel.vue`](frontend/src/components/AgentStreamPanel.vue)）与 **多轮对话局部修订 Diff 对比卡**（[`RevisionDiffCard.vue`](frontend/src/components/RevisionDiffCard.vue)）。
 
 ---
 
@@ -130,6 +132,10 @@ copy .env.example .env          # 填入 LLM_API_KEY（推荐免费智谱 GLM-4-
 .\start.bat                     # 自动优先 Docker Compose（8080/8000），无 Docker 自动退回本地模式（5173/8000）
 .\stop.bat                      # 一键停止
 ```
+
+可选实时能力配置（均支持在根目录 `.env` 一步配置，缺失自动优雅降级）：
+- **真实铁路车次 & 市内公交/地铁 MCP**：配置 `AMAP_API_KEY` 且保持 `COST_REALTIME=1`、`USE_LIVE_TRAVEL_MCP=1`，即可通过内置 [`mcp_travel_server.py`](backend/app/integrations/mcp_travel_server.py) 获取真实城际铁路车次/席别票价与市内公交地铁换乘方案；还可热插拔 `RAILWAY_MCP_CMD=npx -y 12306-mcp`（12306 实时余票）、`HOTEL_MCP_CMD` / `TICKET_MCP_CMD`（OTA 实时房价与动态门票），或设 `AGENT_ENABLE_LIVE_MCP=1` 供 Agent 动态挂载调用。
+- **高德前端实景路线地图**：配置 `VITE_AMAP_JS_KEY` 与 `VITE_AMAP_SECURITY_CODE`（见 [`frontend/.env.example`](frontend/.env.example)），未配置时自动降级为双主题防重叠交互示意图。
 
 手动分别启动：
 ```powershell
@@ -160,7 +166,7 @@ python backend/scripts/demo.py --config hybrid
 
 ## 诚实边界与已知局限
 
-1. **费用与交通为可解释估算**：酒店来自 58 城高德真实名录（1,339 家），但房价按档位与城市系数估算（携程 API 需合作资质）；交通矩阵采用 haversine × 道路系数（OSRM 抽样 MAE 7.6 分钟），非实时导航。
+1. **实时交通与估算边界**：配置 `AMAP_API_KEY` 后已通过内置实时出行 MCP 接入**真实跨城铁路车次/席别票价**与**市内公交/地铁换乘线路及票价**（并可热插拔 `npx -y 12306-mcp` 查实时余票）；但高德公开接口通常不返回酒店实时房态价与景区动态门票，未接入外部 OTA MCP（`HOTEL_MCP_CMD` / `TICKET_MCP_CMD`）或携程合作 API 时，酒店与门票自动诚实降级为高德实名名录/本地 POI 门票库并显式标注来源；CP-SAT 排程内部仍使用本地交通矩阵（OSRM 抽样 MAE 7.6 分钟）以保证毫秒级确定性求解。
 2. **评测样本规模**：全成本四方对比 `test` 集为 `n=20`（北京/成都两城，`glm-4-flash`），RAG 消融为 36 题，V1 截图评测为 10 张自造截图；本地 58 城完成了 G3 覆盖自检（58/58），全国其余 314 城按需在线拉取高德 POI 并回退通用攻略。
 3. **小红书攻略来源边界**：为遵守反爬与版权规范，10 城攻略基于公开笔记人工摘要 + 原文链接（`backend/data/xhs_notes.json`），链接可能随时间失效。
 4. **单进程限流与缓存边界**：当前滑动窗口限流与 Rerank 内存 LRU 适用于单 Worker 部署；多 Worker 水平扩展时可将限流迁移至 Redis Lua 脚本（Rerank 已支持优先读写 Redis 缓存）。
@@ -171,7 +177,7 @@ python backend/scripts/demo.py --config hybrid
 
 | 类别 | 文档链接 | 内容摘要 |
 |---|---|---|
-| **架构与设计** | [`docs/architecture.md`](docs/architecture.md) · [`docs/decisions.md`](docs/decisions.md) | 端到端架构、Neuro-Symbolic 决策 ADR、SSE/Context/MCP 设计 |
+| **架构与设计** | [`docs/architecture.md`](docs/architecture.md) · [`docs/decisions.md`](docs/decisions.md) · [`design.md`](design.md) | 端到端架构、Neuro-Symbolic 决策 ADR、SSE/Context/MCP 与前端双主题设计规范 |
 | **Agent 与 RAG** | [`docs/agent.md`](docs/agent.md) · [`docs/agent-loop.md`](docs/agent-loop.md) · [`docs/rag.md`](docs/rag.md) | Hybrid/ReAct 工具循环、G2 状态机、BM25+RRF+Rerank 检索管线 |
 | **评测与多模态** | [`docs/evaluation.md`](docs/evaluation.md) · [`docs/multi_agent.md`](docs/multi_agent.md) · [`docs/multimodal.md`](docs/multimodal.md) | 全成本四方对比、RAG 消融、M2 负结果、V1 截图评测与 Judge 校准 |
 | **接口与部署** | [`docs/api.md`](docs/api.md) · [`docs/integrations.md`](docs/integrations.md) · [`docs/docker.md`](docs/docker.md) · [`docs/frontend.md`](docs/frontend.md) | REST/SSE 接口契约、MCP 连接池、Docker Compose 与前端说明 |

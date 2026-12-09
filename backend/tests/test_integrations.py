@@ -197,3 +197,271 @@ def test_mcp_dynamic_discovery_mounts_into_tool_agent() -> None:
         assert mcp_obs and mcp_obs[0]["ok"] is True and mcp_obs[0]["result"]["cost"] > 0
     finally:
         pool.close_all()
+
+
+def test_mcp_travel_server_stdio_tools_list() -> None:
+    live_cmd = [PYTHON, "-m", "app.integrations.mcp_travel_server"]
+    with MCPClient(live_cmd, timeout=15) as client:
+        tools = client.list_tools()
+    names = {tool["name"] for tool in tools}
+    assert names >= {
+        "query_railway_tickets",
+        "travel_cost",
+        "query_local_transit",
+        "search_hotels",
+        "query_spot_tickets",
+    }
+
+
+def test_mcp_travel_server_handlers_with_mocked_amap(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.integrations import mcp_travel_server as srv
+
+    monkeypatch.setenv("AMAP_API_KEY", "test_key")
+
+    def fake_http_get(url: str, params: dict, timeout: float = 6.0) -> dict:
+        if "transit/integrated" in url and params.get("city1") != params.get("city2"):
+            return {
+                "status": "1",
+                "route": {
+                    "transits": [
+                        {
+                            "cost": {"transit_fee": "653.0", "duration": "18360"},
+                            "segments": [
+                                {
+                                    "railway": {
+                                        "trip": "G28",
+                                        "name": "G28",
+                                        "type": "G字头的高铁火车",
+                                        "distance": "1318000",
+                                        "time": "18360",
+                                        "departure_stop": {"name": "上海虹桥", "time": "1755"},
+                                        "arrival_stop": {"name": "北京南", "time": "2301"},
+                                        "spaces": [
+                                            {"code": "商务座", "cost": "2318.0"},
+                                            {"code": "二等座", "cost": "662.0"},
+                                        ],
+                                    }
+                                }
+                            ],
+                        }
+                    ]
+                },
+            }
+        if "transit/integrated" in url and params.get("city1") == params.get("city2"):
+            return {
+                "status": "1",
+                "route": {
+                    "cost": {"taxi_fee": "48.0"},
+                    "transits": [
+                        {
+                            "walking_distance": "620",
+                            "cost": {"transit_fee": "5.0", "duration": "3420"},
+                            "segments": [
+                                {
+                                    "bus": {
+                                        "buslines": [
+                                            {
+                                                "name": "地铁1号线八通线(环球度假区--古城)",
+                                                "type": "地铁线路",
+                                                "departure_stop": {"name": "天安门东"},
+                                                "arrival_stop": {"name": "西单"},
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "bus": {
+                                        "buslines": [
+                                            {
+                                                "name": "地铁4号线大兴线(天宫院--安河桥北)",
+                                                "type": "地铁线路",
+                                                "departure_stop": {"name": "西单"},
+                                                "arrival_stop": {"name": "北宫门"},
+                                            }
+                                        ]
+                                    }
+                                },
+                            ],
+                        }
+                    ],
+                },
+            }
+        if "place/text" in url and params.get("types") == "100100":
+            return {
+                "status": "1",
+                "pois": [
+                    {
+                        "name": "北京测试全季酒店",
+                        "address": "东城区王府井大街1号",
+                        "business": {"rating": "4.8", "cost": "488.0", "tel": "010-12345678"},
+                        "photos": [{"url": "https://example.com/h.jpg"}],
+                    }
+                ],
+            }
+        if "place/text" in url:
+            return {
+                "status": "1",
+                "pois": [
+                    {
+                        "name": params.get("keywords", ""),
+                        "business": {"cost": "60.0", "opentime_today": "08:30-17:00"},
+                    }
+                ],
+            }
+        return {"status": "0"}
+
+    monkeypatch.setattr(srv, "_http_get", fake_http_get)
+
+    rail = srv.query_railway_tickets({"origin": "上海", "destination": "北京", "travelers": 2})
+    assert rail["source"] == "mcp:amap_railway"
+    assert rail["recommended_train"]["trip"] == "G28"
+    assert rail["recommended_train"]["departure_time"] == "17:55"
+    assert rail["one_way_cny"] == 662.0
+    assert rail["cost"] == round(662.0 * 2 * 2)
+
+    transit = srv.query_local_transit(
+        {
+            "city": "北京",
+            "origin_lat": 39.9163,
+            "origin_lon": 116.3972,
+            "dest_lat": 39.9999,
+            "dest_lon": 116.2755,
+            "origin_name": "故宫博物院",
+            "dest_name": "颐和园",
+        }
+    )
+    assert transit["ok"] is True
+    assert transit["source"] == "mcp:amap_transit"
+    assert transit["fare_cny"] == 5.0
+    assert transit["taxi_fee_cny"] == 48.0
+    assert len(transit["lines"]) == 2
+    assert "地铁1号线八通线" in transit["lines"][0]
+
+    hotel = srv.search_hotels({"city": "北京", "nights": 2, "level": "舒适型", "guests": 2})
+    assert hotel["source"] == "mcp:amap_hotel_live"
+    assert hotel["has_realtime_price"] is True
+    assert hotel["price_per_night"] == 488
+    assert hotel["total"] == 976
+
+    tickets = srv.query_spot_tickets({"city": "北京", "spot_names": ["故宫博物院"]})
+    assert tickets["live_hits"] == 1
+    assert tickets["tickets"][0]["ticket_cny"] == 60.0
+    assert tickets["tickets"][0]["price_source"] == "amap_business_cost"
+
+
+def test_12306_station_and_ticket_text_parsing() -> None:
+    from_code, to_code = providers._parse_12306_station_codes(
+        {"上海": {"station_code": "SHH"}, "北京": {"station_code": "BJP"}},
+        "上海",
+        "北京",
+    )
+    assert (from_code, to_code) == ("SHH", "BJP")
+
+    sample_text = (
+        "G28 上海虹桥(17:55) -> 北京南(23:01) 历时5小时06分\n"
+        "商务座:有 2318元 | 一等座:有 1060元 | 二等座:有 662元\n"
+        "Z282 上海(19:10) -> 北京(09:20) 历时14小时10分\n"
+        "硬卧:有 312.5元 | 硬座:有 177.5元\n"
+    )
+    parsed = providers._parse_12306_tickets({"text": sample_text}, "上海", "北京", travelers=2)
+    assert parsed is not None
+    assert parsed["source"] == "mcp_12306"
+    assert parsed["recommended_train"]["trip"] == "G28"
+    assert parsed["one_way_cny"] == 662.0
+    assert parsed["cost"] == 662 * 2 * 2
+    assert len(parsed["trains"]) == 2
+
+
+def test_cost_model_integrates_live_rail_transit_and_tickets(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.utils.cost_model import estimate_cost
+
+    monkeypatch.setattr(
+        providers,
+        "get_travel_cost",
+        lambda req: {
+            "cost": 2648,
+            "one_way_cny": 662.0,
+            "mode": "高铁",
+            "one_way_km": 1318.0,
+            "travelers": 2,
+            "recommended_train": {
+                "trip": "G28",
+                "departure_station": "上海虹桥",
+                "departure_time": "17:55",
+                "arrival_station": "北京南",
+                "arrival_time": "23:01",
+                "duration_min": 306,
+                "one_way_cny": 662.0,
+            },
+            "trains": [{"trip": "G28", "one_way_cny": 662.0}],
+            "source": "mcp:amap_railway",
+            "source_label": "MCP 实时铁路车次",
+            "note": "G28 单程 ¥662",
+            "reference": {},
+        },
+    )
+    monkeypatch.setattr(
+        providers,
+        "get_local_transit",
+        lambda city, a, b: {
+            "ok": True,
+            "mode": "地铁",
+            "lines": ["地铁1号线(天安门东→西单)", "地铁4号线(西单→北宫门)"],
+            "duration_min": 57,
+            "walking_m": 620,
+            "distance_km": 14.0,
+            "fare_cny": 5.0,
+            "taxi_fee_cny": 48.0,
+            "summary": "地铁1号线 → 地铁4号线 · 约57分钟 · ¥5",
+            "source": "mcp:amap_transit",
+            "source_label": "MCP 高德实时公交/地铁",
+        },
+    )
+    monkeypatch.setattr(
+        providers,
+        "get_spot_tickets",
+        lambda city, names: {
+            "city": city,
+            "tickets": [{"name": "故宫博物院", "ticket_cny": 60.0, "price_source": "mcp_ticket"}],
+            "verified_prices": {"故宫博物院": 60.0},
+            "live_hits": 1,
+            "source": "mcp_ticket",
+            "source_label": "MCP 实时门票",
+            "note": "外部门票 MCP",
+        },
+    )
+
+    itinerary = {
+        "city": "北京",
+        "days": [
+            {
+                "day": 1,
+                "spots": [
+                    {"poi_id": "p1", "name": "故宫博物院", "lat": 39.9163, "lon": 116.3972, "ticket_cny": 40},
+                    {"poi_id": "p2", "name": "颐和园", "lat": 39.9999, "lon": 116.2755, "ticket_cny": 30},
+                ],
+            }
+        ],
+    }
+    req = {"city": "北京", "origin_city": "上海", "days": 1, "travelers": 2, "hotel_level": "舒适型", "budget_cny": 5000}
+    bd = estimate_cost(req, itinerary)
+    assert bd["intercity_recommended_train"]["trip"] == "G28"
+    assert bd["local_transport_source"] == "mcp:amap_transit"
+    assert len(bd["local_transit_legs"]) == 1
+    assert bd["local_transport"] == round((5.0 + 6.0) * 2)
+    assert bd["ticket_source"] == "mcp_ticket"
+    assert bd["tickets"] == 90  # 60 (MCP override) + 30
+    assert bd["total"] == bd["tickets"] + bd["hotel"] + bd["meals"] + bd["local_transport"] + bd["intercity_transport"]
+
+
+def test_configured_agent_mcp_servers_live_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.integrations.mcp_pool import configured_agent_mcp_servers
+
+    monkeypatch.setenv("AGENT_MCP_SERVERS", "")
+    monkeypatch.setenv("AGENT_ENABLE_DEMO_MCP", "0")
+    monkeypatch.setenv("AGENT_ENABLE_LIVE_MCP", "1")
+    monkeypatch.setenv("RAILWAY_MCP_CMD", "npx -y 12306-mcp")
+    servers = configured_agent_mcp_servers()
+    assert "travel_live" in servers
+    assert "railway" in servers
+    assert servers["railway"] == ["npx", "-y", "12306-mcp"]

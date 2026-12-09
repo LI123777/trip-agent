@@ -10,6 +10,7 @@ import json
 import os
 import queue
 import shlex
+import shutil
 import subprocess
 import sys
 import threading
@@ -49,8 +50,13 @@ class MCPClient:
         env = dict(os.environ)
         env.setdefault("PYTHONPATH", str(BACKEND_DIR))
         env.setdefault("PYTHONIOENCODING", "utf-8")
+        cmd = list(self.command)
+        if os.name == "nt" and cmd and not os.path.exists(cmd[0]):
+            resolved = shutil.which(cmd[0])
+            if resolved:
+                cmd[0] = resolved
         self._process = subprocess.Popen(
-            self.command,
+            cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

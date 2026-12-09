@@ -3,6 +3,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ARG VITE_AMAP_JS_KEY=""
+ARG VITE_AMAP_SECURITY_CODE=""
+ENV VITE_AMAP_JS_KEY=$VITE_AMAP_JS_KEY
+ENV VITE_AMAP_SECURITY_CODE=$VITE_AMAP_SECURITY_CODE
 RUN npm run build
 
 FROM nginx:1.27-alpine

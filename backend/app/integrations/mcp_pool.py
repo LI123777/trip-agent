@@ -258,6 +258,16 @@ def configured_agent_mcp_servers() -> dict[str, list[str]]:
             if cmd_list:
                 servers["ext_1"] = cmd_list
 
+    enable_live = os.getenv("AGENT_ENABLE_LIVE_MCP", "0").lower() in ("1", "true", "yes", "on")
+    if enable_live and "travel_live" not in servers:
+        servers["travel_live"] = [sys.executable, "-m", "app.integrations.mcp_travel_server"]
+
+    railway_cmd = os.getenv("RAILWAY_MCP_CMD", "").strip()
+    if enable_live and railway_cmd and "railway" not in servers:
+        cmd_list = parse_command(railway_cmd)
+        if cmd_list:
+            servers["railway"] = cmd_list
+
     enable_demo = os.getenv("AGENT_ENABLE_DEMO_MCP", "0").lower() in ("1", "true", "yes", "on")
     if enable_demo and "demo" not in servers:
         servers["demo"] = [sys.executable, "-m", "app.integrations.mcp_demo_server"]

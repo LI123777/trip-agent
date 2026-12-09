@@ -2,9 +2,10 @@
 """费用估算：门票 + 酒店 + 餐饮 + 市内交通 + 城际路费。
 
 设计原则：
-- 只做"可解释的估算"，不是实时报价；所有假设集中在常量里，便于在文档/前端展示；
+- 在实时模式（COST_REALTIME=1）下优先接入 MCP 真实数据（12306/高德铁路车次与票价、高德市内公交/地铁线路与票价、
+  携程/OTA/高德酒店、外部门票 MCP），不可用或离线模式（COST_REALTIME=0）自动降级为可解释的本地估算；
 - 酒店档次由用户选择（经济型 / 舒适型 / 豪华型），按间夜计价；
-- 路费 = 城际往返（有出发地时按距离估算）+ 市内交通（按天数×人数）；
+- 路费 = 城际往返（铁路真实票价或距离估算）+ 市内交通（实测公交/地铁票价或按天数×人数估算）；
 - 预算硬断言用 total ≤ budget，CP-SAT 只用 fixed cost（不含门票）约束选点。
 """
 from __future__ import annotations
@@ -21,6 +22,8 @@ DEFAULT_HOTEL_LEVEL = "舒适型"
 HOTEL_BASE_PER_NIGHT = {"经济型": 220, "舒适型": 450, "豪华型": 900}
 MEAL_PER_DAY = {"经济型": 80, "舒适型": 120, "豪华型": 200}
 LOCAL_TRANSPORT_PER_DAY = {"经济型": 25, "舒适型": 40, "豪华型": 70}
+HOTEL_COMMUTE_BASELINE_PER_DAY = 6.0  # 有实测段间公交/地铁票价时，补充酒店往返首尾景点的单人日均基线
+MAX_LIVE_TRANSIT_LEGS = 6
 
 MUNICIPALITIES = {"北京", "上海", "天津", "重庆"}
 PROVINCIAL_CAPITALS = {
@@ -83,52 +86,164 @@ def city_center(city: str) -> tuple[float, float] | None:
 
 
 def intercity_estimate(request: dict) -> dict:
-    """城际往返路费：优先外部 MCP/高德实时路径，失败降级估算（带 source 标注）。"""
+    """城际往返路费：优先 12306/高德铁路 MCP，失败降级高德路径或距离估算（带 source 标注）。"""
     from app.integrations.providers import get_travel_cost
 
     result = get_travel_cost(request)
+    reference = result.get("reference") or {}
+    trains = result.get("trains") or reference.get("trains") or []
+    recommended_train = result.get("recommended_train") or reference.get("recommended_train") or (trains[0] if trains else None)
     return {
         "cost": int(result.get("cost") or 0),
+        "one_way_cny": result.get("one_way_cny") or reference.get("one_way_cny"),
         "mode": result.get("mode") or "未计算",
         "one_way_km": result.get("one_way_km"),
         "origin": str(request.get("origin_city") or "") or None,
+        "recommended_train": recommended_train,
+        "trains": trains,
         "note": result.get("note", ""),
         "source": result.get("source", "estimate"),
         "source_label": result.get("source_label", "本地估算"),
-        "reference": result.get("reference") or {},
+        "reference": reference,
     }
 
 
-def estimate_cost(request: dict, itinerary: dict | None = None, poi_map: dict | None = None) -> dict:
-    """完整费用估算。返回 breakdown（含 total / budget / within_budget / 数据来源）。"""
-    from app.integrations.providers import get_hotel_price
+def _resolve_spot_geo(spot: dict, poi_map: dict | None) -> dict | None:
+    poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
+    lat = spot.get("lat") if spot.get("lat") is not None else poi.get("lat")
+    lon = spot.get("lon") if spot.get("lon") is not None else poi.get("lon")
+    if lat is None or lon is None:
+        return None
+    return {
+        "name": str(spot.get("name") or poi.get("name") or "景点"),
+        "lat": float(lat),
+        "lon": float(lon),
+    }
 
+
+def _collect_local_transit_legs(city: str, itinerary: dict | None, poi_map: dict | None) -> list[dict]:
+    if not city or not itinerary:
+        return []
+    from app.integrations.providers import get_local_transit
+
+    legs: list[dict] = []
+    for day_obj in itinerary.get("days") or []:
+        day_num = int(day_obj.get("day") or 1)
+        geos = [geo for spot in (day_obj.get("spots") or []) if (geo := _resolve_spot_geo(spot, poi_map)) is not None]
+        for prev_geo, curr_geo in zip(geos, geos[1:]):
+            if len(legs) >= MAX_LIVE_TRANSIT_LEGS:
+                return legs
+            if haversine_km(prev_geo["lat"], prev_geo["lon"], curr_geo["lat"], curr_geo["lon"]) < 0.25:
+                continue
+            leg = get_local_transit(city, prev_geo, curr_geo)
+            if not leg:
+                continue
+            legs.append(
+                {
+                    "day": day_num,
+                    "from_name": prev_geo["name"],
+                    "to_name": curr_geo["name"],
+                    "mode": str(leg.get("mode") or "公交/地铁"),
+                    "lines": list(leg.get("lines") or []),
+                    "duration_min": int(leg.get("duration_min") or 0),
+                    "walking_m": int(leg.get("walking_m") or 0),
+                    "distance_km": leg.get("distance_km"),
+                    "fare_cny": float(leg.get("fare_cny") or 0),
+                    "taxi_fee_cny": leg.get("taxi_fee_cny"),
+                    "summary": str(leg.get("summary") or ""),
+                    "source": str(leg.get("source") or "mcp:amap_transit"),
+                    "source_label": str(leg.get("source_label") or "MCP 高德实时公交/地铁"),
+                }
+            )
+    return legs
+
+
+def estimate_cost(request: dict, itinerary: dict | None = None, poi_map: dict | None = None) -> dict:
+    """完整费用估算。返回 breakdown（含 total / budget / within_budget / 实时车次与公交地铁 / 数据来源）。"""
+    from app.integrations.providers import get_hotel_price, get_spot_tickets
+
+    city = str(request.get("city") or "").strip()
     level = clamp_hotel_level(request.get("hotel_level"))
     days = max(int(request.get("days") or 1), 1)
     travelers = max(int(request.get("travelers") or DEFAULT_TRAVELERS), 1)
-    factor = city_factor(request.get("city"))
+    factor = city_factor(city)
 
     hotel_info = get_hotel_price(request)
     nights = int(hotel_info.get("nights", max(days - 1, 0)))
     rooms = int(hotel_info.get("rooms", math.ceil(travelers / 2)))
     hotel = int(hotel_info.get("total", 0))
     meals = round(days * travelers * MEAL_PER_DAY[level])
-    local_transport = round(days * travelers * LOCAL_TRANSPORT_PER_DAY[level])
     intercity = intercity_estimate(request)
+
+    # 市内交通：优先使用 MCP 实测公交/地铁票价与换乘方案，离线/缺失降级分档估算
+    local_transit_legs = _collect_local_transit_legs(city, itinerary, poi_map)
+    live_legs = [leg for leg in local_transit_legs if leg.get("source") == "mcp:amap_transit"]
+    if live_legs:
+        legs_by_day: dict[int, list[dict]] = {}
+        for leg in live_legs:
+            legs_by_day.setdefault(int(leg["day"]), []).append(leg)
+        per_person_total = 0.0
+        for d in range(1, days + 1):
+            day_legs = legs_by_day.get(d)
+            if day_legs:
+                per_person_total += sum(float(l["fare_cny"]) for l in day_legs) + HOTEL_COMMUTE_BASELINE_PER_DAY
+            else:
+                per_person_total += LOCAL_TRANSPORT_PER_DAY[level]
+        local_transport = round(per_person_total * travelers)
+        local_transport_source = "mcp:amap_transit"
+        local_transport_source_label = "MCP 高德实时公交/地铁"
+        measured_fare = round(sum(float(l["fare_cny"]) for l in live_legs), 1)
+        local_transport_note = (
+            f"MCP 实测 {len(live_legs)} 段公交/地铁（段间单人 ¥{measured_fare} + 酒店往返基线 ¥{int(HOTEL_COMMUTE_BASELINE_PER_DAY)}/天）× {travelers} 人"
+        )
+    else:
+        local_transport = round(days * travelers * LOCAL_TRANSPORT_PER_DAY[level])
+        local_transport_source = "estimate"
+        local_transport_source_label = "本地估算"
+        local_transport_note = f"¥{LOCAL_TRANSPORT_PER_DAY[level]}/人/天 × {travelers} 人 × {days} 天"
+
+    # 景点门票：优先采纳外部门票 MCP 或高德有效 business.cost，缺失保持本地 POI 门票库
+    scenic_names: list[str] = []
+    if itinerary:
+        for day in itinerary.get("days") or []:
+            for spot in day.get("spots") or []:
+                poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
+                category = str(spot.get("category") or poi.get("category") or "")
+                name = str(spot.get("name") or poi.get("name") or "").strip()
+                if name and category != "美食" and name not in scenic_names:
+                    scenic_names.append(name)
+
+    ticket_resp = get_spot_tickets(city, scenic_names) if (itinerary and scenic_names) else None
+    verified_tickets: dict[str, float] = (ticket_resp or {}).get("verified_prices") or {}
 
     tickets = 0.0
     if itinerary:
         for day in itinerary.get("days") or []:
             for spot in day.get("spots") or []:
-                if poi_map is not None:
-                    tickets += float((poi_map.get(spot.get("poi_id"), {}) or {}).get("ticket_cny") or 0)
+                poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
+                name = str(spot.get("name") or poi.get("name") or "").strip()
+                if name in verified_tickets:
+                    tickets += float(verified_tickets[name])
+                elif poi_map is not None:
+                    tickets += float(poi.get("ticket_cny") or 0)
                 else:
                     tickets += float(spot.get("ticket_cny") or 0)
     tickets = round(tickets)
+    ticket_source = (ticket_resp or {}).get("source", "poi_catalog") if verified_tickets else "poi_catalog"
+    ticket_source_label = (ticket_resp or {}).get("source_label", "本地 POI 门票库") if verified_tickets else "本地 POI 门票库"
+    ticket_note = (
+        str((ticket_resp or {}).get("note") or "")
+        if verified_tickets
+        else "本地 POI 景区门票库（配置 TICKET_MCP_CMD 可接入 OTA 实时动态票价）"
+    )
+
     total = tickets + hotel + meals + local_transport + intercity["cost"]
     budget = request.get("budget_cny")
     return {
         "tickets": tickets,
+        "ticket_source": ticket_source,
+        "ticket_source_label": ticket_source_label,
+        "ticket_note": ticket_note,
         "hotel": hotel,
         "hotel_level": level,
         "hotel_nights": nights,
@@ -147,10 +262,16 @@ def estimate_cost(request: dict, itinerary: dict | None = None, poi_map: dict | 
         "city_factor": factor,
         "meals": meals,
         "local_transport": local_transport,
+        "local_transport_source": local_transport_source,
+        "local_transport_source_label": local_transport_source_label,
+        "local_transit_legs": local_transit_legs,
         "intercity_transport": intercity["cost"],
+        "intercity_one_way_cny": intercity.get("one_way_cny"),
         "intercity_mode": intercity["mode"],
         "intercity_origin": intercity.get("origin"),
         "intercity_distance_km": intercity.get("one_way_km"),
+        "intercity_recommended_train": intercity.get("recommended_train"),
+        "intercity_trains": (intercity.get("trains") or [])[:4],
         "intercity_note": intercity.get("note", ""),
         "intercity_source": intercity.get("source", "estimate"),
         "intercity_source_label": intercity.get("source_label", "本地估算"),
@@ -160,9 +281,10 @@ def estimate_cost(request: dict, itinerary: dict | None = None, poi_map: dict | 
         "budget_cny": budget,
         "within_budget": (total <= int(budget)) if budget is not None else True,
         "assumptions": {
+            "tickets": ticket_note,
             "hotel": hotel_info.get("note", ""),
             "meals": f"{level} ¥{MEAL_PER_DAY[level]}/人/天 × {travelers} 人 × {days} 天",
-            "local_transport": f"¥{LOCAL_TRANSPORT_PER_DAY[level]}/人/天 × {travelers} 人 × {days} 天",
+            "local_transport": local_transport_note,
             "intercity": intercity.get("note", "未计城际路费"),
         },
     }
