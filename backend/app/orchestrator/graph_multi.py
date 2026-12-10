@@ -186,8 +186,3 @@ async def run_multi_agent(request: dict, pois: dict, chat_fn) -> dict:
 async def run_best_of_3(request: dict, pois: dict, chat_fn) -> dict:
     """对照臂：同一 prompt 采样 3 次 + 同一仲裁器。"""
     return await _run_arm(request, pois, chat_fn, draft_fn=draft_best_of_3, arm="bon3")
-
-
-def build_multi_agent_graph():
-    """说明：本实现用 asyncio 并行替代 LangGraph StateGraph（依赖更少、评测等价）。"""
-    return {"roles": tuple(ROLES), "mode": "asyncio-fanout"}

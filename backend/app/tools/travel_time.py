@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from app.services.travel_service import TravelService
 from app.tools.base import ToolResult
-from app.utils.time_grid import haversine_km, travel_minutes
+from app.utils.time_grid import haversine_km
 
 
 @lru_cache(maxsize=1)

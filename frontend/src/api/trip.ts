@@ -1,5 +1,5 @@
 import { client } from './client'
-import type { AgentTraceStep, GenerateResponse, TravelRequest, TripDetail, TripRevisionItem } from '../types'
+import type { AgentTraceStep, GenerateResponse, TravelRequest, TripDetail } from '../types'
 
 export type Engine = 'g3' | 'g2' | 'g2c' | 'agent' | 'hybrid'
 
@@ -16,21 +16,6 @@ export async function generateTrip(request: TravelRequest, engine: Engine = 'g3'
 
 export async function getTrip(id: number | string): Promise<TripDetail> {
   const { data } = await client.get<TripDetail>('/trip/' + id)
-  return data
-}
-
-export async function getTripRevisions(id: number | string): Promise<TripRevisionItem[]> {
-  const { data } = await client.get<TripRevisionItem[]>(`/trip/${id}/revisions`)
-  return data
-}
-
-export async function reviseTrip(
-  id: number | string,
-  instruction: string,
-  scope = '',
-  engine: 'hybrid' | 'agent' = 'hybrid',
-): Promise<GenerateResponse> {
-  const { data } = await client.post<GenerateResponse>(`/trip/${id}/revise`, { instruction, scope, engine })
   return data
 }
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 
 from app.checks.itinerary import run_all as run_hard_checks
-from app.orchestrator.planner import compose
+from app.tools.budget_check import total_ticket
 
 FIX_HINTS = {
     "poi_exists": "poi_id 必须来自候选 POI 列表；把不存在的点替换成候选里的点",
@@ -55,30 +55,6 @@ def signature(hard_violations: list[dict], soft_violations: list[dict] | None = 
     hard_types = sorted({(v.get("error_type") or v.get("check") or "unknown") for v in hard_violations or []})
     soft_types = sorted({(v.get("type") or "soft") for v in soft_violations or []})
     return tuple(hard_types + [f"soft:{item}" for item in soft_types])
-
-
-async def repair(
-    request: dict,
-    candidates: list[dict],
-    hard_violations: list[dict],
-    soft_violations: list[dict] | None,
-    *,
-    chat_fn,
-) -> tuple[dict | None, str, dict]:
-    feedback = build_feedback(hard_violations, soft_violations)
-    return await compose(request, candidates, chat_fn=chat_fn, feedback=feedback)
-
-
-def _total_ticket(itinerary: dict, poi_map: dict) -> float:
-    return sum(
-        float(poi_map.get(spot.get("poi_id"), {}).get("ticket_cny", 0))
-        for day in itinerary.get("days") or []
-        for spot in day.get("spots") or []
-    )
-
-
-def _failure_count(checks: list[dict]) -> int:
-    return sum(1 for item in checks if not item["ok"])
 
 
 def apply_rule_repair(
@@ -134,7 +110,7 @@ def apply_rule_repair(
         from app.utils.cost_model import fixed_cost
 
         allowed_tickets = int(budget) - fixed_cost(request)
-        while allowed_tickets >= 0 and _total_ticket(working, poi_map) > allowed_tickets:
+        while allowed_tickets >= 0 and total_ticket(working, poi_map) > allowed_tickets:
             paid_spots = [
                 spot
                 for day in days

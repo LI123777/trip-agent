@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import math
 from functools import lru_cache
-from pathlib import Path
 
 from app.config import DATA_DIR
 from app.poi_catalog import city_adcode_map
@@ -134,7 +133,3 @@ def list_hotels(
         "source_label": "高德酒店名录（估算价）",
         "note": "酒店名称为高德 POI 真实数据；房价按档次/城市系数估算，配置携程 API 后可换实时价",
     }
-
-
-def city_hotel_count(city: str) -> int:
-    return len(load_city_hotels(city))

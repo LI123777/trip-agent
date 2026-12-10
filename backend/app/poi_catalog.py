@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from functools import lru_cache
-from pathlib import Path
 
 from app.config import DATA_DIR
 
@@ -45,10 +44,6 @@ def city_coord_map() -> dict[str, tuple[float, float]]:
         except (TypeError, ValueError):
             continue
     return coords
-
-
-def city_names() -> list[str]:
-    return [entry["city"] for entry in load_city_catalog()]
 
 
 def adcode_to_city() -> dict[str, str]:

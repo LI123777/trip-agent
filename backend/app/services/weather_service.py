@@ -1,7 +1,6 @@
 """天气服务：和风天气 QWeather + Redis 缓存。"""
 from __future__ import annotations
 
-from app.services.stats_service import cache_service
 from app.tools.weather import get_weather as fetch_weather
 
 

@@ -1,7 +1,7 @@
 """8 类硬断言（核心评测资产）。全部返回 {ok, error_type, detail}。"""
 from __future__ import annotations
 
-from app.utils.time_grid import CITY_SPEED_KMH, haversine_km, to_min, travel_minutes
+from app.utils.time_grid import haversine_km, to_min, travel_minutes
 
 DAY_LIMIT_MIN = 600  # 10 小时
 

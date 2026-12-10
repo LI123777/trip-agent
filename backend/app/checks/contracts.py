@@ -50,15 +50,6 @@ def evaluate(response: dict, contract: dict) -> dict:
     }
 
 
-def evaluate_many(responses: dict[str, dict], contracts: list[dict]) -> list[dict]:
-    """responses: contract_id -> response record."""
-    results = []
-    for contract in contracts:
-        response = responses.get(str(contract.get("id")), {})
-        results.append(evaluate(response, contract))
-    return results
-
-
 def summarize(results: list[dict]) -> dict:
     total = len(results)
     passed = sum(1 for item in results if item["ok"])

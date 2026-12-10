@@ -96,13 +96,7 @@
               </div>
               <span class="ios-muted">{{ trip.request.hotel_level || '舒适型' }}</span>
             </div>
-            <CostPanel
-              :itinerary="trip.itinerary"
-              :request="trip.request"
-              :duration-ms="trip.duration_ms"
-              :cost-cny="trip.cost_cny"
-              :token-usage="trip.token_usage"
-            />
+            <CostPanel :itinerary="trip.itinerary" :request="trip.request" />
           </section>
 
           <!-- 多轮版本链与本次修订 Diff -->

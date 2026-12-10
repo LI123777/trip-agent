@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import re
 
 
 def parse_json_loose(text: str) -> dict | list:
@@ -21,7 +20,3 @@ def parse_json_loose(text: str) -> dict | list:
             except json.JSONDecodeError:
                 continue
     raise ValueError("无法解析 JSON 输出")
-
-
-def strip_code_fence(text: str) -> str:
-    return re.sub(r"^\s*```(?:json)?|\s*```\s*$", "", text.strip())

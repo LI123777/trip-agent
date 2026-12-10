@@ -85,9 +85,6 @@ import type { BudgetBreakdown, Itinerary, TrainSchedule, TravelRequest } from '.
 const props = defineProps<{
   itinerary: Itinerary
   request: TravelRequest
-  durationMs?: number
-  costCny?: number
-  tokenUsage?: { total_tokens: number }
 }>()
 
 const fallback: BudgetBreakdown = {

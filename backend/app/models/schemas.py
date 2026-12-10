@@ -137,13 +137,6 @@ class RunSummary(BaseModel):
     created_at: str
 
 
-class CacheStats(BaseModel):
-    hits: int = 0
-    misses: int = 0
-    hit_rate: float = 0.0
-    redis_available: bool = False
-
-
 class TripStatsResponse(BaseModel):
     engine_filter: str | None = None
     total_trips: int = 0

@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 import re
 import threading
@@ -20,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.config import DATA_DIR, settings
+from app.utils.time_grid import haversine_km
 
 try:
     from app.poi_catalog import city_adcode_map, load_city_catalog
@@ -90,15 +90,6 @@ def _api_get(params: dict) -> dict | None:
     if body.get("status") != "1":
         return None
     return body
-
-
-def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    radius = 6371.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    d_phi = math.radians(lat2 - lat1)
-    d_lambda = math.radians(lon2 - lon1)
-    a = math.sin(d_phi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(d_lambda / 2) ** 2
-    return 2 * radius * math.asin(math.sqrt(a))
 
 
 def _parse_location(location: str) -> tuple[float, float] | None:
@@ -221,7 +212,7 @@ def fetch_city_pois(city: str, adcode: str) -> list[dict]:
         lons = sorted(item["lon"] for item in seen.values())
         center = (lats[len(lats) // 2], lons[len(lons) // 2])
         seen = {key: item for key, item in seen.items()
-                if _haversine(center[0], center[1], item["lat"], item["lon"]) <= MAX_BOX_KM}
+                if haversine_km(center[0], center[1], item["lat"], item["lon"]) <= MAX_BOX_KM}
     # 按类别配额选点，保证兴趣覆盖
     by_category: dict[str, list[dict]] = {}
     for item in seen.values():
@@ -343,8 +334,3 @@ def ensure_city_hotels(city: str) -> list[dict]:
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))
         return fetch_city_hotels(city, adcode)
-
-
-def ensure_city_data(city: str) -> dict:
-    """供 API/CLI 预热：抓 POI + 酒店。"""
-    return {"city": city, "pois": len(ensure_city_pois(city)), "hotels": len(ensure_city_hotels(city))}

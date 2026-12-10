@@ -13,7 +13,7 @@ import time
 from ortools.sat.python import cp_model
 
 from app.utils.cost_model import fixed_cost
-from app.utils.time_grid import haversine_km, to_min, travel_minutes
+from app.utils.time_grid import from_min, haversine_km, to_min, travel_minutes
 
 START_MIN = 9 * 60
 DAY_LIMIT_MIN = 600  # 与 checks.time_feasible 一致：9:00 起最多 10 小时
@@ -141,8 +141,8 @@ def _simulate_permutation(permutation: tuple[str, ...], pois: dict, start_min: i
             {
                 "poi_id": poi_id,
                 "name": poi["name"],
-                "start": _to_hhmm(clock),
-                "end": _to_hhmm(clock + duration),
+                "start": from_min(clock),
+                "end": from_min(clock + duration),
             }
         )
         clock += duration
@@ -179,10 +179,6 @@ def order_day(poi_ids: list[str], pois: dict, start_min: int = START_MIN) -> dic
             best_travel = travel_total
             best = {"spots": spots, "travel_min": travel_total}
     return best
-
-
-def _to_hhmm(minutes: int) -> str:
-    return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
 def _fallback(request: dict, candidates: list[dict], pois: dict) -> dict | None:
@@ -316,7 +312,7 @@ def _diagnose_infeasibility(
     if closed_conflicts:
         return {
             "reason_code": "time_window_conflict",
-            "message": f"出发时间 {_to_hhmm(earliest_start_min)} 与必去点营业时间冲突：{closed_conflicts[:4]}",
+            "message": f"出发时间 {from_min(earliest_start_min)} 与必去点营业时间冲突：{closed_conflicts[:4]}",
             "relaxation_hints": ["提早 earliest_start（如改为 09:00 或 09:30）", "调整必去点列表"],
         }
     return {

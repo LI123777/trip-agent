@@ -67,7 +67,3 @@ class TravelService:
 
     def minutes(self, from_id: str, to_id: str) -> int:
         return self.lookup(from_id, to_id)[0]
-
-
-def get_travel_service() -> TravelService:
-    return TravelService()

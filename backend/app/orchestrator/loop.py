@@ -209,8 +209,3 @@ async def run_agent(
         "candidates": len(candidates),
         "guide_hits": len(guide_hits),
     }
-
-
-async def run_once(request: dict, pois: list[dict], *, chat_fn=None) -> dict:
-    """单次生成（无修复循环），用于对比/降级。"""
-    return await run_agent(request, pois, config="g2", max_repairs=0, chat_fn=chat_fn)

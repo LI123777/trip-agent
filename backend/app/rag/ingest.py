@@ -13,7 +13,6 @@ CHUNK_SIZE = 320
 CHUNK_OVERLAP = 40
 GUIDES_DIR = DATA_DIR / "guides"
 CITY_BY_STEM = {"beijing": "北京", "chengdu": "成都", "general": "通用"}
-META_PATH = GUIDES_DIR / "_meta.json"
 _CHUNKS_CACHE: dict[str, tuple[tuple, list[dict]]] = {}
 
 
@@ -79,15 +78,6 @@ def chunk_markdown(
         }
         for index, (chunk_text, section_title) in enumerate(chunks)
     ]
-
-
-def load_meta() -> dict:
-    if not META_PATH.exists():
-        return {}
-    try:
-        return json.loads(META_PATH.read_text(encoding="utf-8"))
-    except ValueError:
-        return {}
 
 
 def city_of_stem(stem: str) -> str:

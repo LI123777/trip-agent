@@ -69,14 +69,3 @@ async def poi_search(city: str, category: str | None = None, limit: int = 10) ->
     if not pois:
         return error("empty", f"no candidate for {city}/{category}")
     return ToolResult(ok=True, data=pois[:limit])
-
-
-async def poi_search_for_request(request: dict, limit: int = 15) -> ToolResult:
-    """按用户请求（城市 + 兴趣）返回候选 POI，供工具层/评测使用。"""
-    city = request.get("city")
-    if not city:
-        return error("bad_data", "missing city")
-    pois = load_city_pois(city)
-    if not pois:
-        return error("not_found", f"no POI data for {city}")
-    return ToolResult(ok=True, data=select_candidates(pois, request, limit=limit))

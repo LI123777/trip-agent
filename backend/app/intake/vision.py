@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import base64
-import json
 from pathlib import Path
 
 from app.llm.client import LLMClient, load_prompt
@@ -143,10 +142,3 @@ async def extract_from_images(image_paths: list[str | Path], *, vision_chat=None
         "extraction": extraction,
         "raw": content[:2000],
     }
-
-
-async def extract_request(image_paths: list[str]) -> tuple[TravelRequest | None, dict, dict]:
-    """兼容旧接口：返回 (request, evidence, meta)。"""
-    payload = await extract_from_images(image_paths)
-    request = TravelRequest(**payload["request"]) if payload.get("request") else None
-    return request, payload["evidence"], payload["meta"]

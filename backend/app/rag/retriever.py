@@ -148,11 +148,6 @@ def legacy_lexical_search(query: str, city: str | None = None, top_k: int = 8) -
     return scored[:top_k]
 
 
-def lexical_search(query: str, city: str | None = None, top_k: int = 8) -> list[dict]:
-    """兼容旧接口名，默认走升级后的 Okapi BM25。"""
-    return bm25_search(query=query, city=city, top_k=top_k)
-
-
 def rrf_fuse(
     ranked_lists: list[tuple[str, list[dict], float]],
     *,
