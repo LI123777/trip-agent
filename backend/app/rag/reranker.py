@@ -94,6 +94,44 @@ def _apply_cached_scores(
     return out[:top_k]
 
 
+def _build_rerank_request(base_url: str, model: str, query: str, documents: list[str]) -> tuple[str, dict]:
+    """按服务商构造 Rerank URL 与请求体（兼容百炼 qwen3-rerank / gte-rerank 与 SiliconFlow /rerank）。"""
+    clean_base = base_url.rstrip("/")
+    lower = clean_base.lower()
+    if "dashscope" in lower or "aliyuncs.com" in lower:
+        if model.lower().startswith("gte-rerank"):
+            root = clean_base.split("/compatible-")[0].split("/api/")[0]
+            url = f"{root}/api/v1/services/rerank/text-rerank/text-rerank"
+            payload = {
+                "model": model,
+                "input": {"query": query, "documents": documents},
+                "parameters": {"top_n": len(documents), "return_documents": False},
+            }
+            return url, payload
+        if clean_base.endswith("/reranks"):
+            url = clean_base
+        elif "/compatible-mode/v1" in lower:
+            url = clean_base[: lower.index("/compatible-mode/v1")] + "/compatible-api/v1/reranks"
+        elif "/compatible-api/v1" in lower:
+            url = f"{clean_base}/reranks"
+        else:
+            url = f"{clean_base}/compatible-api/v1/reranks"
+        payload = {
+            "model": model,
+            "query": query,
+            "documents": documents,
+            "top_n": len(documents),
+            "return_documents": False,
+        }
+        return url, payload
+    return f"{clean_base}/rerank", {
+        "model": model,
+        "query": query,
+        "documents": documents,
+        "top_n": len(documents),
+    }
+
+
 def _extract_official_rerank_tokens(body: dict) -> tuple[int, int]:
     """仅提取接口官方返回的 usage token，无字段则返回 (0, 0) 不估算。"""
     usage = body.get("usage") or (body.get("meta") or {}).get("tokens") or {}
@@ -157,13 +195,8 @@ async def rerank_hits(
                 return restored
         _CACHE_STATS["misses"] += 1
 
-    url = f"{base_url}/rerank"
-    payload = {
-        "model": model,
-        "query": query,
-        "documents": [str(item.get("text") or "")[:1000] for item in hits],
-        "top_n": len(hits),  # 缓存全部候选分数，方便不同 top_k 复用
-    }
+    docs = [str(item.get("text") or "")[:1000] for item in hits]
+    url, payload = _build_rerank_request(base_url, model, query, docs)
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
@@ -187,7 +220,7 @@ async def rerank_hits(
         latency_ms=int((time.perf_counter() - started) * 1000),
     )
 
-    raw_results = body.get("results") or body.get("data") or []
+    raw_results = body.get("results") or (body.get("output") or {}).get("results") or body.get("data") or []
     if not isinstance(raw_results, list) or not raw_results:
         return [{**item, "reranked": False, "rerank_cached": False} for item in hits[:top_k]]
 

@@ -1,6 +1,6 @@
-"""Embedding 客户端：SiliconFlow bge-m3（OpenAI 兼容）或智谱 embedding-3。
+"""Embedding 客户端：默认阿里云百炼千问 text-embedding-v4（OpenAI 兼容，单批上限 10 条），兼容 SiliconFlow bge-m3。
 
-注意：DeepSeek 没有 embedding 接口，Chroma 必须另配 embedding 服务商。
+注意：DeepSeek 没有 embedding 接口，Chroma 需配置支持 embedding 的服务商（如阿里云百炼 / SiliconFlow）。
 """
 from __future__ import annotations
 
@@ -11,18 +11,29 @@ from openai import AsyncOpenAI
 from app.config import settings
 from app.core.telemetry import record_stage_usage
 
+DASHSCOPE_MAX_BATCH_SIZE = 10
+
 
 class EmbeddingClient:
     def __init__(self) -> None:
         if not settings.embedding_api_key:
             raise RuntimeError("EMBEDDING_API_KEY 未配置（DeepSeek 无 embedding 接口）")
         self.model = settings.embedding_model
-        self.client = AsyncOpenAI(api_key=settings.embedding_api_key, base_url=settings.embedding_base_url)
+        self.base_url = settings.embedding_base_url
+        self.client = AsyncOpenAI(api_key=settings.embedding_api_key, base_url=self.base_url)
+
+    def _effective_batch_size(self, requested: int) -> int:
+        base = (self.base_url or "").lower()
+        model = (self.model or "").lower()
+        if "dashscope" in base or "aliyuncs.com" in base or model.startswith("text-embedding-v"):
+            return max(1, min(requested, DASHSCOPE_MAX_BATCH_SIZE))
+        return max(1, requested)
 
     async def embed(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:
         vectors: list[list[float]] = []
-        for start in range(0, len(texts), batch_size):
-            batch = texts[start : start + batch_size]
+        step = self._effective_batch_size(batch_size)
+        for start in range(0, len(texts), step):
+            batch = texts[start : start + step]
             t0 = time.perf_counter()
             response = await self.client.embeddings.create(model=self.model, input=batch)
             elapsed_ms = int((time.perf_counter() - t0) * 1000)

@@ -335,3 +335,47 @@ async def test_usage_tracker_captures_rag_rewrite_and_rerank_stages(monkeypatch:
     assert stages["rag_rerank"]["cache_hits"] == 1
     assert stages["rag_rerank"]["prompt_tokens"] == 55
     assert tracker.totals() == (55, 0, 55)
+
+
+def test_dashscope_embedding_batch_cap_and_rerank_endpoints(monkeypatch) -> None:
+    from app.config import Settings
+    from app.rag import embeddings as emb_mod
+    from app.rag import reranker
+
+    bailian = Settings(
+        embedding_api_key="test-key",
+        embedding_base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        embedding_model="text-embedding-v4",
+    )
+    monkeypatch.setattr(emb_mod, "settings", bailian)
+    cli = emb_mod.EmbeddingClient()
+    assert cli._effective_batch_size(32) == 10
+    assert cli._effective_batch_size(5) == 5
+
+    url_qwen, payload_qwen = reranker._build_rerank_request(
+        "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "qwen3-rerank",
+        "故宫预约",
+        ["doc1", "doc2"],
+    )
+    assert url_qwen == "https://dashscope.aliyuncs.com/compatible-api/v1/reranks"
+    assert payload_qwen["model"] == "qwen3-rerank"
+    assert payload_qwen["documents"] == ["doc1", "doc2"]
+
+    url_gte, payload_gte = reranker._build_rerank_request(
+        "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "gte-rerank-v2",
+        "故宫预约",
+        ["doc1"],
+    )
+    assert url_gte == "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank"
+    assert payload_gte["input"]["query"] == "故宫预约"
+
+    url_sf, payload_sf = reranker._build_rerank_request(
+        "https://api.siliconflow.cn/v1",
+        "BAAI/bge-reranker-v2-m3",
+        "故宫预约",
+        ["doc1"],
+    )
+    assert url_sf == "https://api.siliconflow.cn/v1/rerank"
+    assert payload_sf["top_n"] == 1

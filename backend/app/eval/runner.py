@@ -63,9 +63,9 @@ MAX_G1_CANDIDATES = 15
 def prices_for(model: str) -> tuple[float, float]:
     """按模型返回 (输入元/百万 tokens, 输出元/百万 tokens) 的粗略价格。
 
+    - DeepSeek-V4.1-Flash-1017 / deepseek-flash：空闲时段约 1 / 4 元（高峰约 2 倍）
     - GLM-4-Flash：免费（智谱官方定价）
     - 其它 GLM：按 0.5 / 1.0 粗估
-    - DeepSeek Flash：空闲时段 1 / 4（高峰约 2 倍）
     """
     name = (model or "").lower()
     if "glm-4-flash" in name:
@@ -194,7 +194,7 @@ class _CachedToolChat:
         if path.exists():
             cached = json.loads(path.read_text(encoding="utf-8"))
             self.cache_hits += 1
-            return {
+            hit = {
                 "content": cached.get("content", ""),
                 "tool_calls": cached.get("tool_calls") or [],
                 "prompt_tokens": cached.get("prompt_tokens", 0),
@@ -202,24 +202,27 @@ class _CachedToolChat:
                 "latency_ms": int(cached.get("latency_ms", 0)),
                 "cache_hit": True,
             }
-        result = await self.llm.chat_tools(messages=messages, tools=tools, temperature=self.temperature)
+            if cached.get("reasoning_content") is not None:
+                hit["reasoning_content"] = cached["reasoning_content"]
+            return hit
+        call_kwargs: dict = {"messages": messages, "tools": tools, "temperature": self.temperature}
+        if isinstance(self.llm, LLMClient):
+            call_kwargs["thinking"] = THINKING
+        result = await self.llm.chat_tools(**call_kwargs)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(
-                {
-                    "content": result.get("content", ""),
-                    "tool_calls": result.get("tool_calls") or [],
-                    "prompt_tokens": result.get("prompt_tokens", 0),
-                    "completion_tokens": result.get("completion_tokens", 0),
-                    "latency_ms": result.get("latency_ms", 0),
-                    "model": self.llm.model,
-                    "prompt_version": self.prompt_version,
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                },
-                ensure_ascii=False,
-            ),
-            encoding="utf-8",
-        )
+        record = {
+            "content": result.get("content", ""),
+            "tool_calls": result.get("tool_calls") or [],
+            "prompt_tokens": result.get("prompt_tokens", 0),
+            "completion_tokens": result.get("completion_tokens", 0),
+            "latency_ms": result.get("latency_ms", 0),
+            "model": self.llm.model,
+            "prompt_version": self.prompt_version,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        if result.get("reasoning_content") is not None:
+            record["reasoning_content"] = result["reasoning_content"]
+        path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
         return {**result, "cache_hit": False}
 
 

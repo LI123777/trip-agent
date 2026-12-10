@@ -37,6 +37,11 @@ def build_judge_chat_fn(model: str | None = None, temperature: float = 0.0):
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
+        judge_base = (settings.judge_base_url or "").lower()
+        if "dashscope" in judge_base or "aliyuncs.com" in judge_base:
+            payload["extra_body"] = {"enable_thinking": False}
+        elif "deepseek" in judge_base:
+            payload["extra_body"] = {"thinking": {"type": "disabled"}}
         response = await client.chat.completions.create(**payload)
         usage = response.usage
         return {

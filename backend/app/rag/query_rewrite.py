@@ -150,21 +150,19 @@ async def rewrite_query(
         )
         user_prompt = f"城市：{city or '未指定'}\n需求：{rule_result['original']}"
         resp = await client.chat(
-            [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            system=system_prompt,
+            user=user_prompt,
             temperature=0.0,
-            max_tokens=64,
+            thinking="disabled",
         )
         record_stage_usage(
             "query_rewrite",
-            prompt_tokens=int(resp.get("prompt_tokens", 0) or 0),
-            completion_tokens=int(resp.get("completion_tokens", 0) or 0),
+            prompt_tokens=int(resp.prompt_tokens or 0),
+            completion_tokens=int(resp.completion_tokens or 0),
             calls=1,
             latency_ms=int((time.perf_counter() - started) * 1000),
         )
-        text = " ".join(str(resp.get("content") or "").strip().split())
+        text = " ".join(str(resp.content or "").strip().split())
         if text and len(text) <= 120:
             return {
                 "original": rule_result["original"],

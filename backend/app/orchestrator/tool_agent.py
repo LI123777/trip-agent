@@ -795,8 +795,15 @@ async def run_tool_agent(
             )
             parsed_calls.append((call_id, str(call.get("name") or ""), parsed_args))
 
-        # OpenAI 协议要求 assistant(tool_calls) 在 tool 结果之前
-        messages.append({"role": "assistant", "content": response.get("content") or "", "tool_calls": tool_calls_payload})
+        # OpenAI 协议要求 assistant(tool_calls) 在 tool 结果之前；DeepSeek thinking 模式还要求回传 reasoning_content
+        assistant_msg: dict[str, Any] = {
+            "role": "assistant",
+            "content": response.get("content") or "",
+            "tool_calls": tool_calls_payload,
+        }
+        if response.get("reasoning_content") is not None:
+            assistant_msg["reasoning_content"] = response["reasoning_content"]
+        messages.append(assistant_msg)
 
         async def _run_one(name: str, args: dict) -> tuple[dict, int]:
             started = time.time()

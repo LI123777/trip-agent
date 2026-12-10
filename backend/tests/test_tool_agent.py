@@ -319,3 +319,91 @@ def test_hybrid_agent_food_only_request_passes_all_hard_checks() -> None:
     result = asyncio.run(run_tool_agent(food_req, pois, mode="hybrid", chat_fn=fake_chat, mcp_servers={}))
     assert result["status"] == "success", result
     assert all(item["ok"] for item in result["checks"]), result["checks"]
+
+
+def test_tool_agent_preserves_deepseek_reasoning_content_across_turns() -> None:
+    pois, _ = _valid_itinerary()
+    seen_assistant_msgs: list[dict] = []
+    responses = [
+        {
+            "content": "",
+            "reasoning_content": "先调用求解器排程再提交",
+            "tool_calls": [
+                {"id": "ds1", "name": "optimize_schedule", "arguments": json.dumps({"earliest_start": "09:30"})}
+            ],
+            "prompt_tokens": 12,
+            "completion_tokens": 15,
+            "latency_ms": 1,
+        },
+        {
+            "content": "",
+            "reasoning_content": "已通过 8 类硬校验，直接提交",
+            "tool_calls": [{"id": "ds2", "name": "submit_itinerary", "arguments": json.dumps({"use_solved": True})}],
+            "prompt_tokens": 14,
+            "completion_tokens": 10,
+            "latency_ms": 1,
+        },
+    ]
+
+    async def fake_chat(messages, tools):
+        for msg in messages:
+            if msg.get("role") == "assistant" and msg.get("tool_calls"):
+                seen_assistant_msgs.append(dict(msg))
+        return responses.pop(0)
+
+    req = {
+        "city": "北京",
+        "days": 2,
+        "budget_cny": 4000,
+        "hotel_level": "舒适型",
+        "travelers": 1,
+        "interests": ["历史", "美食"],
+        "constraints": [],
+    }
+    result = asyncio.run(run_tool_agent(req, pois, mode="hybrid", chat_fn=fake_chat, mcp_servers={}))
+    assert result["status"] == "success", result
+    assert seen_assistant_msgs
+    assert seen_assistant_msgs[0].get("reasoning_content") == "先调用求解器排程再提交"
+
+
+def test_deepseek_v4_flash_native_vision_and_thinking_extra_body(monkeypatch) -> None:
+    from app.config import Settings
+    from app.llm import client as llm_client_mod
+
+    fake_settings = Settings(
+        model_name="deepseek-v4.1-flash-1017",
+        llm_api_key="test-key",
+        llm_base_url="https://api.deepseek.com",
+        vision_model="",
+        thinking_mode="disabled",
+    )
+    monkeypatch.setattr(llm_client_mod, "settings", fake_settings)
+    cli = llm_client_mod.LLMClient()
+    assert cli.image_client_ready() is True
+    assert cli._thinking_extra_body() == {"thinking": {"type": "disabled"}}
+    assert cli._thinking_extra_body("enabled") == {"thinking": {"type": "enabled"}}
+
+    bailian_settings = Settings(
+        model_name="deepseek-v4.1-flash-1017",
+        llm_api_key="test-key",
+        llm_base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+        vision_model="deepseek-v4.1-flash-1017",
+        thinking_mode="disabled",
+    )
+    monkeypatch.setattr(llm_client_mod, "settings", bailian_settings)
+    bailian_cli = llm_client_mod.LLMClient()
+    assert bailian_cli.image_client_ready() is True
+    assert bailian_cli._thinking_extra_body() == {"enable_thinking": False}
+    assert bailian_cli._thinking_extra_body("enabled") == {"enable_thinking": True}
+
+    glm_settings = Settings(
+        model_name="glm-4-flash",
+        llm_api_key="test-key",
+        llm_base_url="https://open.bigmodel.cn/api/paas/v4",
+        vision_model="",
+        thinking_mode="disabled",
+    )
+    monkeypatch.setattr(llm_client_mod, "settings", glm_settings)
+    glm_cli = llm_client_mod.LLMClient()
+    assert glm_cli.image_client_ready() is False
+    assert glm_cli._thinking_extra_body() is None

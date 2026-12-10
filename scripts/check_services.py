@@ -64,14 +64,19 @@ async def check_llm_json() -> None:
 
 
 async def check_llm_vision() -> None:
-    vision_model = os.getenv("VISION_MODEL", "")
-    if not vision_model:
-        skip("llm_vision", "VISION_MODEL 未配置（截图 intake 阶段再启用）")
+    from app.llm.client import LLMClient
+
+    try:
+        llm = LLMClient()
+    except Exception as exc:  # noqa: BLE001
+        report("llm_vision", False, f"{type(exc).__name__}: {exc}")
+        return
+    if not llm.image_client_ready():
+        skip("llm_vision", "VISION_MODEL 未配置且主模型非原生视觉")
         return
     started = time.time()
     try:
         from PIL import Image, ImageDraw
-        from openai import AsyncOpenAI
 
         image = Image.new("RGB", (720, 260), "white")
         draw = ImageDraw.Draw(image)
@@ -82,27 +87,15 @@ async def check_llm_vision() -> None:
         image.save(buffer, format="PNG")
         data_url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
-        client = AsyncOpenAI(
-            api_key=os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY", ""),
-            base_url=os.getenv("LLM_BASE_URL") or os.getenv("DEEPSEEK_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
-        )
-        response = await client.chat.completions.create(
-            model=vision_model,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": '读取图片里的旅行需求，只输出 JSON：{"city": "...", "days": 3, "budget_cny": 2500, "constraint": "..."}',
-                        },
-                        {"type": "image_url", "image_url": {"url": data_url}},
-                    ],
-                }
-            ],
+        result = await llm.chat_with_images(
+            system="你是多模态视觉测试助手，只输出 JSON。",
+            text='读取图片里的旅行需求，只输出 JSON：{"city": "...", "days": 3, "budget_cny": 2500, "constraint": "..."}',
+            image_data_urls=[data_url],
+            json_mode=True,
             temperature=0.2,
+            thinking="disabled",
         )
-        content = (response.choices[0].message.content or "").replace("\n", " ")
+        content = (result.content or "").replace("\n", " ")
         ok = ("Beijing" in content or "北京" in content) and "2500" in content and "3" in content
         report("llm_vision", ok, f"{time.time() - started:.2f}s | {content[:180]}")
     except Exception as exc:  # noqa: BLE001
@@ -155,18 +148,13 @@ async def check_qweather() -> None:
 
 async def check_embedding() -> None:
     try:
-        from openai import AsyncOpenAI
+        from app.rag.embeddings import EmbeddingClient
 
         started = time.time()
-        client = AsyncOpenAI(
-            api_key=os.getenv("EMBEDDING_API_KEY", ""),
-            base_url=os.getenv("EMBEDDING_BASE_URL", "https://api.siliconflow.cn/v1"),
-        )
-        response = await client.embeddings.create(
-            model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3"),
-            input=["北京三日游，预算 2500"],
-        )
-        report("embedding", len(response.data[0].embedding) > 0, f"dim={len(response.data[0].embedding)} {time.time() - started:.2f}s")
+        client = EmbeddingClient()
+        vectors = await client.embed(["北京三日游，预算 2500"])
+        dim = len(vectors[0]) if vectors else 0
+        report("embedding", dim > 0, f"model={client.model} dim={dim} {time.time() - started:.2f}s")
     except Exception as exc:  # noqa: BLE001
         report("embedding", False, f"{type(exc).__name__}: {exc}")
 
