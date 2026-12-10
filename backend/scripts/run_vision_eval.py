@@ -25,6 +25,7 @@ except Exception:  # noqa: BLE001
     pass
 
 from app.checks.itinerary import run_all  # noqa: E402
+from app.config import settings  # noqa: E402
 from app.intake.vision import extract_from_images  # noqa: E402
 from app.intake.vision_eval import (  # noqa: E402
     canonical_request,
@@ -131,6 +132,7 @@ async def main() -> int:
 
     valid = [record for record in records if "error" not in record]
     n = len(valid)
+    active_model = settings.vision_model or settings.model_name
     summary = {
         "n": n,
         "macro_field_accuracy": round(sum(record["macro_field_accuracy"] for record in valid) / n, 4) if n else 0.0,
@@ -149,14 +151,14 @@ async def main() -> int:
         "e2e_available": sum(1 for record in valid if record["e2e"].get("reason") != "no_poi_data"),
         "text_baseline_pass": sum(1 for record in valid if record["text_baseline"].get("ok")),
         "text_baseline_available": sum(1 for record in valid if record["text_baseline"].get("reason") != "no_poi_data"),
-        "model": "glm-4v-flash",
+        "model": active_model,
     }
 
     (RESULTS_DIR / "vision_eval.jsonl").write_text(
         "\n".join(json.dumps(record, ensure_ascii=False) for record in records) + "\n", encoding="utf-8"
     )
     lines = [
-        "# V1 截图评测（10 张自造截图，GLM-4V-Flash）",
+        f"# V1 截图评测（10 张自造截图，{active_model}）",
         "",
         f"- n = {summary['n']}",
         f"- 字段 macro accuracy：{summary['macro_field_accuracy']:.3f}（city/days/budget/dates 平均）",

@@ -1,39 +1,48 @@
-"""Chroma 持久化向量库。"""
+"""Chroma 持久化向量库（线程安全按路径复用 PersistentClient，避免并发初始化 Rust 绑定竞争）。"""
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 from app.config import settings
 
 COLLECTION = "guides"
 
+_CLIENT_LOCK = threading.Lock()
+_CLIENTS: dict[str, object] = {}
+
 
 class ChromaStore:
     def __init__(self, path: str | Path | None = None) -> None:
-        self.path = str(path or settings.chroma_dir)
-        self._client = None
+        self.path = str(Path(path or settings.chroma_dir).resolve())
         self._collection = None
 
     def _ensure(self):
-        if self._client is None:
-            import chromadb
+        if self._collection is not None:
+            return self._collection
+        with _CLIENT_LOCK:
+            client = _CLIENTS.get(self.path)
+            if client is None:
+                import chromadb
 
-            self._client = chromadb.PersistentClient(path=self.path)
-            self._collection = self._client.get_or_create_collection(COLLECTION, metadata={"hnsw:space": "cosine"})
+                client = chromadb.PersistentClient(path=self.path)
+                _CLIENTS[self.path] = client
+            self._collection = client.get_or_create_collection(COLLECTION, metadata={"hnsw:space": "cosine"})
         return self._collection
 
     def reset(self) -> None:
         """删除整个 collection（重建索引用；避免直接删目录在 Windows 上被进程锁住）。"""
-        try:
-            import chromadb
+        with _CLIENT_LOCK:
+            client = _CLIENTS.get(self.path)
+            if client is None:
+                import chromadb
 
-            client = chromadb.PersistentClient(path=self.path)
+                client = chromadb.PersistentClient(path=self.path)
+                _CLIENTS[self.path] = client
             try:
                 client.delete_collection(COLLECTION)
             except Exception:  # noqa: BLE001  集合不存在时忽略
                 pass
-        finally:
-            self._client = None
             self._collection = None
 
     def upsert(self, ids: list[str], embeddings: list[list[float]], documents: list[str], metadatas: list[dict]) -> None:
