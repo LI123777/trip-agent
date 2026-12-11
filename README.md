@@ -4,6 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async%20%2B%20SSE-009688?logo=fastapi&logoColor=white)](backend/app/main.py)
 [![OR-Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-4285F4)](backend/app/optimizer/cpsat_scheduler.py)
+[![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-1C3C3C)](backend/app/orchestrator/langgraph_agent.py)
 [![Vue 3](https://img.shields.io/badge/Vue%203-TypeScript%20%2B%20Vite-4FC08D?logo=vuedotjs&logoColor=white)](frontend/)
 
 > **核心理念**：面向复杂时空与预算硬约束的旅行规划场景，采用 **Neuro-Symbolic Hybrid（神经符号协同）架构**——让 LLM 负责自然语言意图理解、软约束翻译、攻略引用与多轮对话修订，把时间窗/去重/全费用预算/地理顺序等硬约束交给 **OR-Tools CP-SAT 求解器工具**毫秒级精确求解，并通过完整离线/在线消融评测验证每一层架构的真实收益与边界。
@@ -20,7 +21,7 @@
 | **工业级 RAG 治理与缓存消融（千问 `text-embedding-v4` + `qwen3-rerank`）** | 36 题实测：去噪分块压降噪声 **`34.4% → 4.4%`（-30.0pp）**；`qwen3-rerank` 将 Top-1 从纯向量/RRF 的 `0.972` 拉升至 **`1.000`**（MRR@5 `0.986 → 1.000`）；热缓存将 P50 **`-51.1%`（466.09 → 227.82ms）** | [`rag_eval.md`](backend/results/rag_eval.md) |
 | **多模态原生视觉（`deepseek-v4.1-flash-1017`）** | V1 10 张评测截图：**证据定位率 `1.000`（+6.7pp）**、兴趣 F1 **`0.900`（+6.7pp）**、约束 F1 **`0.900`**、幻觉率 **`0.000`**、澄清判定 **`1.000`**、端到端 G3 **`9/10`**（与文本基线持平） | [`vision_eval.md`](backend/results/vision_eval.md) |
 | **反直觉负向实验** | 实证 **M2 多智能体（3 角色+仲裁）与 best-of-3 打平（3.70 vs 3.70）** 且多花 2–3× Token，果断淘汰伪多智能体；披露 Judge 位置偏置并补齐异源校准 | [`docs/multi_agent.md`](docs/multi_agent.md) |
-| **生产级全栈与工程闭环** | 浅色极简 × 深空氛围双主题 UI（[`design.md`](design.md)）+ 高德 JS 2.0 实景路线地图 + 实时出行 MCP（铁路车次/公交地铁/12306/OTA）+ SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + Preflight 护栏 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`184` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
+| **生产级全栈与工程闭环** | 浅色极简 × 深空氛围双主题 UI（[`design.md`](design.md)）+ 高德 JS 2.0 实景路线地图 + 实时出行 MCP（铁路车次/公交地铁/12306/OTA）+ **双引擎可切换编排（原生 `hybrid` / `LangGraph StateGraph` + Checkpointer）** + SSE 流式工具时间线 + 多轮版本 Diff 血缘 + Context 裁剪 + Preflight 护栏 + FinOps `/trips/stats` 看板 + 滑动窗口限流 + 离线知识库门禁 + **`190` 后端单测 & CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
@@ -30,7 +31,7 @@
 flowchart LR
     UI["Vue 3 + TS 前端<br/>浅色/深空双主题 · 高德 JS 2.0 地图 · 实时车次/地铁 · SSE 时间线 / Diff"] -->|POST SSE / REST| GW["FastAPI 网关<br/>X-Request-ID · 滑动窗口限流 · Preflight 护栏"]
 
-    GW -->|"engine=hybrid (推荐)"| HA["Neuro-Symbolic Hybrid Agent<br/>并行 Tool Calling + 上下文压缩裁剪"]
+    GW -->|"engine=hybrid / langgraph"| HA["Neuro-Symbolic Hybrid Agent<br/>原生循环 / LangGraph StateGraph + Checkpointer"]
     GW -->|"engine=g3 (0成本)"| CPSAT["OR-Tools CP-SAT 求解器<br/>两阶段精确排程 + 不可行诊断"]
     GW -->|"engine=g2 / agent"| LEG["状态机修复 (G2) / 纯 ReAct (Agent)"]
 

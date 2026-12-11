@@ -193,6 +193,7 @@
                 <label class="ios-label">修订引擎</label>
                 <select v-model="adjustEngine" class="ios-select">
                   <option value="hybrid">智能协同（Agent + CP-SAT）</option>
+                  <option value="langgraph">LangGraph 状态图（StateGraph + CP-SAT）</option>
                   <option value="agent">纯 Agent（ReAct）</option>
                 </select>
               </div>
@@ -330,7 +331,7 @@ const loading = ref(true)
 const error = ref('')
 const revising = ref(false)
 const reviseSteps = ref<AgentTraceStep[]>([])
-const adjustEngine = ref<'hybrid' | 'agent'>('hybrid')
+const adjustEngine = ref<'hybrid' | 'agent' | 'langgraph'>('hybrid')
 let reviseController: AbortController | null = null
 const savedMessage = ref('')
 const adjustScope = ref('全部行程')

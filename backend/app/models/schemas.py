@@ -124,7 +124,7 @@ class TripBatchDeleteRequest(BaseModel):
 class TripReviseRequest(BaseModel):
     instruction: str = Field(min_length=1, max_length=500)
     scope: str = ""
-    engine: Literal["hybrid", "agent"] = "hybrid"
+    engine: Literal["hybrid", "agent", "langgraph"] = "hybrid"
 
 
 class RunSummary(BaseModel):

@@ -65,17 +65,17 @@ def _stream_runner(coro_factory) -> StreamingResponse:
 @router.post("/trip/generate", response_model=GenerateResponse)
 async def generate_trip(
     request: TravelRequest,
-    engine: str = Query("g3", pattern="^(g3|g2|g2c|agent|hybrid)$"),
+    engine: str = Query("g3", pattern="^(g3|g2|g2c|agent|hybrid|langgraph)$"),
     service: TripService = Depends(get_trip_service),
 ) -> GenerateResponse:
-    """engine=hybrid：Agent+CP-SAT 协同；agent：纯 ReAct；g3：纯 CP-SAT；g2/g2c：旧状态机。"""
+    """engine=hybrid：原生协同；langgraph：LangGraph StateGraph 协同；agent：纯 ReAct；g3：纯 CP-SAT；g2/g2c：旧状态机。"""
     return await service.generate(request, engine=engine)
 
 
 @router.post("/trip/generate/stream")
 async def generate_trip_stream(
     request: TravelRequest,
-    engine: str = Query("hybrid", pattern="^(g3|g2|g2c|agent|hybrid)$"),
+    engine: str = Query("hybrid", pattern="^(g3|g2|g2c|agent|hybrid|langgraph)$"),
     service: TripService = Depends(get_trip_service),
 ) -> StreamingResponse:
     """SSE 流式生成：实时推送预检、思考、并发工具调用、CP-SAT 求解与最终结果。"""

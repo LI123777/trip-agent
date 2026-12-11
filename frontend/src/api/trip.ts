@@ -1,7 +1,7 @@
 import { client } from './client'
 import type { AgentTraceStep, GenerateResponse, TravelRequest, TripDetail } from '../types'
 
-export type Engine = 'g3' | 'g2' | 'g2c' | 'agent' | 'hybrid'
+export type Engine = 'g3' | 'g2' | 'g2c' | 'agent' | 'hybrid' | 'langgraph'
 
 export interface StreamCallbacks {
   onStart?: (meta: Record<string, unknown>) => void
@@ -96,7 +96,7 @@ export async function reviseTripStream(
   id: number | string,
   instruction: string,
   scope = '',
-  engine: 'hybrid' | 'agent' = 'hybrid',
+  engine: 'hybrid' | 'agent' | 'langgraph' = 'hybrid',
   callbacks: StreamCallbacks = {},
 ): Promise<GenerateResponse> {
   return consumeSse(`/api/trip/${id}/revise/stream`, { instruction, scope, engine }, callbacks)

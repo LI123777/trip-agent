@@ -99,6 +99,7 @@
             <select v-model="engine" class="ios-select">
               <option value="g3">快速规划（CP-SAT，免费）</option>
               <option value="hybrid">智能协同（Agent + CP-SAT，推荐）</option>
+              <option value="langgraph">LangGraph 状态图（StateGraph + CP-SAT）</option>
               <option value="agent">Agent 模式（纯 ReAct 工具调用）</option>
               <option value="g2">精细规划（状态机）</option>
             </select>
@@ -261,7 +262,7 @@
     <div v-if="loading" class="loading-mask">
       <div v-if="isStreamEngine" class="stream-modal">
         <AgentStreamPanel
-          :title="engine === 'hybrid' ? '智能协同规划中（Agent + CP-SAT）…' : 'Agent 自主规划中…'"
+          :title="engine === 'langgraph' ? 'LangGraph 状态图协同规划中（StateGraph + CP-SAT）…' : engine === 'hybrid' ? '智能协同规划中（Agent + CP-SAT）…' : 'Agent 自主规划中…'"
           :steps="streamSteps"
           cancelable
           @cancel="cancelStream"
@@ -316,7 +317,7 @@ const constraints = ref<string[]>(['不早起'])
 const notes = ref('')
 const loading = ref(false)
 const streamSteps = ref<AgentTraceStep[]>([])
-const isStreamEngine = computed(() => engine.value === 'agent' || engine.value === 'hybrid')
+const isStreamEngine = computed(() => engine.value === 'agent' || engine.value === 'hybrid' || engine.value === 'langgraph')
 let streamController: AbortController | null = null
 const visionLoading = ref(false)
 const visionMessage = ref('')
@@ -326,6 +327,7 @@ const engineShortLabel = computed(() => {
   const map: Partial<Record<Engine, string>> = {
     g3: 'CP-SAT 快速规划',
     hybrid: 'Agent + CP-SAT 智能协同',
+    langgraph: 'LangGraph StateGraph 协同',
     agent: '纯 ReAct Agent',
     g2: '状态机精细规划',
     g2c: '状态机 + CP-SAT',

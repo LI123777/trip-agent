@@ -28,6 +28,7 @@ from app.checks.itinerary import run_all as run_checks
 from app.checks.soft_constraints import evaluate_soft_constraints
 from app.config import FIXTURES_DIR, RESULTS_DIR, settings
 from app.llm.client import LLMClient
+from app.orchestrator.langgraph_agent import run_langgraph_agent
 from app.orchestrator.loop import run_agent as run_agent_loop
 from app.orchestrator.tool_agent import run_tool_agent
 from app.optimizer.cpsat_scheduler import schedule as cpsat_schedule
@@ -52,8 +53,9 @@ CONFIG_PROMPT_VERSION = {
     "g3": "g3-cpsat-v2",
     "agent": "agent-v1",
     "hybrid": "hybrid-v1",
+    "langgraph": "langgraph-v1",
 }
-ALL_CONFIGS = ("g0", "g0plus", "g1", "g2", "g2_norag", "g2c", "g3", "agent", "hybrid")
+ALL_CONFIGS = ("g0", "g0plus", "g1", "g2", "g2_norag", "g2c", "g3", "agent", "hybrid", "langgraph")
 THINKING = "disabled"
 TEMPERATURE = 0.1
 MAX_CANDIDATES = 15
@@ -330,7 +332,7 @@ async def run_one(
         return await _run_loop_one(llm, config, item, pois, cache_dir, semaphore)
     if config == "g3":
         return _run_g3_one(item, pois)
-    if config in ("agent", "hybrid"):
+    if config in ("agent", "hybrid", "langgraph"):
         return await _run_tool_agent_one(llm, config, item, pois, cache_dir, semaphore)
 
     context: dict | None = None
@@ -538,20 +540,30 @@ async def _run_tool_agent_one(
     cache_dir: Path,
     semaphore: asyncio.Semaphore,
 ) -> dict:
-    """agent（纯 ReAct）与 hybrid（Agent + CP-SAT Tool）统一口径评测。"""
+    """agent（纯 ReAct）、hybrid（原生神经符号）与 langgraph（LangGraph StateGraph 神经符号）统一口径评测。"""
     request = item["request"]
     poi_map = {poi["id"]: poi for poi in pois}
     prompt_version = CONFIG_PROMPT_VERSION[config]
     cached_chat = _CachedToolChat(llm, cache_dir, prompt_version=prompt_version)
     async with semaphore:
         started = time.time()
-        result = await run_tool_agent(
-            request,
-            pois,
-            mode=config,
-            chat_fn=cached_chat,
-            mcp_servers={},
-        )
+        if config == "langgraph":
+            result = await run_langgraph_agent(
+                request,
+                pois,
+                mode="hybrid",
+                chat_fn=cached_chat,
+                mcp_servers={},
+                thread_id=f"eval-{item['id']}",
+            )
+        else:
+            result = await run_tool_agent(
+                request,
+                pois,
+                mode=config,
+                chat_fn=cached_chat,
+                mcp_servers={},
+            )
         wall_ms = int((time.time() - started) * 1000)
     latency_ms = max(wall_ms, int((result.get("usage") or {}).get("latency_ms", 0)))
     usage = result.get("usage") or {}

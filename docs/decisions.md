@@ -18,5 +18,4 @@
    升级全费用口径（门票+酒店+餐饮+交通）后，这两条因固定费用超预算已自然成为真实不可行用例，并由在线 `preflight` 零成本拦截。
 9. **“100% 硬断言”不是产品可用**：8 类断言只覆盖结构约束；偏好质量、真实门票/交通、软约束仍需人工/judge，
    judge 当前也受位置偏置与区分度限制。
-10. **为什么移除未使用的 LangGraph / LangChain 依赖**：核心编排采用原生 OpenAI function calling（`tool_agent.py`）与轻量异步状态机，
-    逻辑透明、无框架黑盒与版本升级负担；清理 `requirements.txt` 中未导入依赖可显著缩小容器体积并保持文档与代码一致。
+10. **原生编排 vs LangGraph 双引擎并存策略**：生产提供两套契约完全等价的神经符号协同引擎——默认 `hybrid`（`tool_agent.py`）采用原生 OpenAI function calling + `asyncio` 轻量循环以最小化框架抽象与调试成本；同时提供可切换引擎 `langgraph`（`langgraph_agent.py`），使用 `LangGraph StateGraph`（6 节点 + 2 条件边 + `operator.add` trace reducer）与 `MemorySaver` Checkpointer（以 `session_id` 作为 `thread_id` 保存跨轮快照）实现同等能力，支持在线 API、SSE 流式推送、多轮修订与评测 Runner 一键切换对照。

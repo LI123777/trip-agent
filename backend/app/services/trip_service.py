@@ -158,7 +158,7 @@ class TripService:
         *,
         on_event: EventCallback | None = None,
     ) -> GenerateResponse:
-        """engine=g3：CP-SAT 快速构造；g2/g2c：状态机；agent：纯 ReAct；hybrid：Agent + CP-SAT 协同。"""
+        """engine=g3：CP-SAT 快速构造；g2/g2c：状态机；agent：纯 ReAct；hybrid：原生协同；langgraph：LangGraph StateGraph 协同。"""
         started = time.time()
         resolved_dest = resolve_destination(request.city)
         if resolved_dest["kind"] == "city" and resolved_dest["city"] != request.city:
@@ -171,7 +171,7 @@ class TripService:
         if preflight is not None:
             return await self._preflight_fail(request, preflight, started, engine=engine, session_id=session_id, on_event=on_event)
 
-        if engine in ("g2", "g2c", "agent", "hybrid"):
+        if engine in ("g2", "g2c", "agent", "hybrid", "langgraph"):
             conflict = await check_hard_conflict(request_dict)
             if conflict is not None:
                 return await self._preflight_fail(request, conflict, started, engine=engine, session_id=session_id, on_event=on_event)
@@ -212,12 +212,24 @@ class TripService:
                     "tokens": {},
                 }
                 await _emit(on_event, {"event": "step", "data": g3_step})
-            elif engine in ("agent", "hybrid"):
+            elif engine in ("agent", "hybrid", "langgraph"):
                 from app.core.errors import AppError
-                from app.orchestrator.tool_agent import run_tool_agent
 
                 try:
-                    agent = await run_tool_agent(request_dict, pois, mode=engine, on_event=on_event)
+                    if engine == "langgraph":
+                        from app.orchestrator.langgraph_agent import run_langgraph_agent
+
+                        agent = await run_langgraph_agent(
+                            request_dict,
+                            pois,
+                            mode="hybrid",
+                            thread_id=session_id,
+                            on_event=on_event,
+                        )
+                    else:
+                        from app.orchestrator.tool_agent import run_tool_agent
+
+                        agent = await run_tool_agent(request_dict, pois, mode=engine, on_event=on_event)
                 except Exception as exc:  # noqa: BLE001  配置缺失/初始化失败给用户可读错误
                     raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 模式暂不可用：{exc}") from exc
                 itinerary = agent.get("itinerary")
@@ -386,19 +398,34 @@ class TripService:
             raise AppError(404, "NO_POI_DATA", f"缺少 {request.city} 的 POI 数据")
         poi_map = {poi["id"]: poi for poi in pois}
         full_instruction = f"只调整{scope}：{instruction}" if scope and scope != "全部行程" else instruction
-        locked_days = locked_days_from_scope(current_itinerary, scope, request.days) if engine == "hybrid" else {}
+        locked_days = locked_days_from_scope(current_itinerary, scope, request.days) if engine in ("hybrid", "langgraph") else {}
         with track_usage() as tracker:
             try:
-                agent = await run_tool_agent(
-                    request_dict,
-                    pois,
-                    mode=engine,
-                    current_itinerary=current_itinerary,
-                    instruction=full_instruction,
-                    revision_history=revisions,
-                    locked_days=locked_days,
-                    on_event=on_event,
-                )
+                if engine == "langgraph":
+                    from app.orchestrator.langgraph_agent import run_langgraph_agent
+
+                    agent = await run_langgraph_agent(
+                        request_dict,
+                        pois,
+                        mode="hybrid",
+                        current_itinerary=current_itinerary,
+                        instruction=full_instruction,
+                        revision_history=revisions,
+                        locked_days=locked_days,
+                        thread_id=session_id,
+                        on_event=on_event,
+                    )
+                else:
+                    agent = await run_tool_agent(
+                        request_dict,
+                        pois,
+                        mode=engine,
+                        current_itinerary=current_itinerary,
+                        instruction=full_instruction,
+                        revision_history=revisions,
+                        locked_days=locked_days,
+                        on_event=on_event,
+                    )
             except Exception as exc:  # noqa: BLE001
                 raise AppError(503, "AGENT_UNAVAILABLE", f"Agent 调整暂不可用：{exc}") from exc
             usage = agent.get("usage") or {}
