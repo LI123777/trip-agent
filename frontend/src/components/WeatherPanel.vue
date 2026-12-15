@@ -16,7 +16,6 @@
       </div>
     </div>
     <div v-else class="weather-empty">暂无天气信息</div>
-    <p class="weather-source">数据来源：和风天气 QWeather</p>
   </div>
 </template>
 
@@ -126,13 +125,6 @@ onMounted(async () => {
   padding: 28px 0;
   text-align: center;
   font-size: 13px;
-  color: var(--text-muted);
-}
-
-.weather-source {
-  margin: 2px 0 0;
-  text-align: right;
-  font-size: 11px;
   color: var(--text-muted);
 }
 </style>

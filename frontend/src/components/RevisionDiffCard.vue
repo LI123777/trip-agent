@@ -2,8 +2,8 @@
   <section v-if="showCard" class="ios-card full">
     <div class="ios-card__header">
       <div class="card-head__left">
-        <span class="card-head__eyebrow">Version History & Diff</span>
-        <h2 class="card-head__title">多轮版本与变更对比</h2>
+        <span class="card-head__eyebrow">Version History</span>
+        <h2 class="card-head__title">调整记录与变化</h2>
       </div>
       <span class="ios-muted tabular-nums">
         <template v-if="revisions.length > 1">共 {{ revisions.length }} 个版本</template>

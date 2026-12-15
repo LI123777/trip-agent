@@ -62,7 +62,7 @@
               </div>
             </div>
             <div class="transit-foot tabular-nums">
-              当日市内交通约 ¥{{ localTransportPerDay }}（{{ transitSourceLabel || 'MCP 高德实时公交/地铁' }}）
+              当日市内交通约 ¥{{ localTransportPerDay }}
             </div>
           </div>
           <div v-else class="tabular-nums">市内交通约 ¥{{ localTransportPerDay }}/天</div>
@@ -87,7 +87,6 @@ const props = defineProps<{
   localTransportPerDay?: number
   totalDays?: number
   transitLegs?: LocalTransitLeg[]
-  transitSourceLabel?: string
 }>()
 
 const ticketTotal = computed(() => props.day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))

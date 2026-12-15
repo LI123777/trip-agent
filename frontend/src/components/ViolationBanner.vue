@@ -1,9 +1,9 @@
 <template>
   <div v-if="violations.length" class="banner">
-    <strong>存在 {{ violations.length }} 条违规 / 降级提示</strong>
+    <strong>行程提醒</strong>
     <ul>
       <li v-for="(item, index) in violations" :key="index">
-        [{{ item.type }}] {{ item.detail }} <em v-if="item.evidence">{{ item.evidence }}</em>
+        {{ item.detail || '部分行程细节建议留意' }} <em v-if="item.evidence">{{ item.evidence }}</em>
       </li>
     </ul>
   </div>

@@ -26,7 +26,7 @@
         <strong class="tabular-nums">{{ uniqueCityCount }}</strong>
       </div>
       <div class="stat-tile">
-        <span>完全可行方案</span>
+        <span>已就绪方案</span>
         <strong class="tabular-nums">{{ successCount }}</strong>
       </div>
     </div>
@@ -88,7 +88,7 @@
         :class="['ios-card', 'history-card', { 'history-card--selected': isSelected(item.id) }]"
       >
         <div class="history-card__head">
-          <label class="card-check" :title="`选择行程 #${item.id}`">
+          <label class="card-check" title="选择该行程">
             <input type="checkbox" :checked="isSelected(item.id)" @change="toggleSelect(item.id)" />
           </label>
           <span class="history-card__city">{{ item.city }}</span>
@@ -96,9 +96,7 @@
         </div>
 
         <div class="history-card__meta tabular-nums">
-          <span>行程 #{{ item.id }}</span>
-          <span>·</span>
-          <span>{{ item.days }} 天</span>
+          <span>{{ item.days }} 天行程</span>
         </div>
         <div class="history-card__time tabular-nums">{{ formatTime(item.created_at) }}</div>
 
@@ -144,10 +142,10 @@ function statusClass(status: string): string {
 
 function statusLabel(status: string): string {
   const labels: Record<string, string> = {
-    success: '可行',
-    partial: '部分可行',
+    success: '已就绪',
+    partial: '待完善',
     honest_fail: '无法满足',
-    error: '失败',
+    error: '生成失败',
   }
   return labels[status] ?? status
 }

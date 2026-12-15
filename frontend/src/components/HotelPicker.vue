@@ -27,7 +27,7 @@
       <p v-else class="ios-muted picker-hint">未选具体酒店，将自动使用评分最高的推荐酒店。</p>
     </template>
     <p v-else-if="error" class="ios-muted">{{ error }}</p>
-    <p v-else class="ios-muted">该城市暂无酒店名录，将使用档次估算。</p>
+    <p v-else class="ios-muted">将按所选酒店档次为您匹配住宿参考。</p>
   </div>
 </template>
 

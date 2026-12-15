@@ -4,11 +4,11 @@
     <header class="hero">
       <div class="hero-kicker">
         <span class="hero-kicker__dot" aria-hidden="true"></span>
-        <span>Neuro-Symbolic Travel Planner · CP-SAT × RAG</span>
+        <span>AI 智能行程规划助手</span>
       </div>
       <h1 class="hero-title">规划你的下一段<br />真正可执行的旅程</h1>
       <p class="hero-sub">
-        选定目的地、预算与旅行节奏，由大语言模型、混合攻略检索与运筹求解器协同生成不绕路、不超预算的完整日程。
+        选定目的地、预算与旅行节奏，一键生成顺路、贴心、不超预算的完整出行日程。
       </p>
 
       <div class="popular-cities" role="group" aria-label="热门城市快速选择">
@@ -75,7 +75,7 @@
         <div class="ios-card__header">
           <div class="card-head__left">
             <span class="card-head__eyebrow">02 · Preferences & Stay</span>
-            <h2 class="card-head__title">预算、引擎与旅行偏好</h2>
+            <h2 class="card-head__title">预算、模式与旅行偏好</h2>
           </div>
           <span class="ios-muted tabular-nums">{{ hotelLevel }} · {{ travelers }} 人同行</span>
         </div>
@@ -95,13 +95,11 @@
             </select>
           </div>
           <div>
-            <label class="ios-label">生成引擎</label>
+            <label class="ios-label">规划模式</label>
             <select v-model="engine" class="ios-select">
-              <option value="g3">快速规划（CP-SAT，免费）</option>
-              <option value="hybrid">智能协同（Agent + CP-SAT，推荐）</option>
-              <option value="langgraph">LangGraph 状态图（StateGraph + CP-SAT）</option>
-              <option value="agent">Agent 模式（纯 ReAct 工具调用）</option>
-              <option value="g2">精细规划（状态机）</option>
+              <option value="g3">极速规划（秒出方案）</option>
+              <option value="hybrid">智能规划（推荐 · 更懂个性化需求）</option>
+              <option value="langgraph">深度规划（多步核验路线）</option>
             </select>
           </div>
         </div>
@@ -178,10 +176,10 @@
       <div class="ios-card">
         <div class="ios-card__header">
           <div class="card-head__left">
-            <span class="card-head__eyebrow">03 · Multimodal & Notes</span>
+            <span class="card-head__eyebrow">03 · Screenshots & Notes</span>
             <h2 class="card-head__title">聊天截图导入与补充说明</h2>
           </div>
-          <span class="ios-muted">可选增强输入</span>
+          <span class="ios-muted">选填</span>
         </div>
 
         <div class="assist-grid">
@@ -205,7 +203,7 @@
           </div>
 
           <div class="notes-zone">
-            <label class="ios-label">补充说明（每行一条软约束）</label>
+            <label class="ios-label">补充说明（每行一条想法）</label>
             <textarea
               v-model="notes"
               class="ios-textarea notes-textarea"
@@ -233,27 +231,27 @@
       </div>
     </div>
 
-    <!-- 3-Column Editorial Highlights (echoing Fig 1 3-col editorial rhythm) -->
-    <section class="pillars-section" aria-label="核心能力">
+    <!-- 3-Column Editorial Highlights -->
+    <section class="pillars-section" aria-label="产品特色">
       <div class="pillars-head">
-        <span class="eyebrow">Architecture Highlights</span>
-        <h2>更少返工，更高可行性的行程引擎</h2>
+        <span class="eyebrow">Highlights</span>
+        <h2>更顺路、更省心的出行日程</h2>
       </div>
       <div class="pillars-grid">
         <article class="pillar-item">
           <span class="pillar-num">01</span>
-          <h3>CP-SAT 精确求解排程</h3>
-          <p>联合优化开放时间、地理通勤距离、景点时长与总预算，每次产出均经过 8 类确定性硬约束校验。</p>
+          <h3>路线顺畅不绕路</h3>
+          <p>综合景点开放时间、游玩时长、点间交通与总预算，合理安排每日动线与出发节奏。</p>
         </article>
         <article class="pillar-item">
           <span class="pillar-num">02</span>
-          <h3>混合 RAG 攻略溯源</h3>
-          <p>结合城市级查询改写、BM25 与语义重排缓存，自动匹配当地真实避坑提示与可溯源攻略引用。</p>
+          <h3>当地攻略与实用贴士</h3>
+          <p>结合热门玩法、预约提醒与美食推荐，帮你提前避开闭馆踩坑和无效奔波。</p>
         </article>
         <article class="pillar-item">
           <span class="pillar-num">03</span>
-          <h3>流式多轮修订与 Diff</h3>
-          <p>支持按天局部锁定与自然语言指令修订，实时展示 Agent 决策轨迹并生成版本链与费用变化对比。</p>
+          <h3>随时按天微调行程</h3>
+          <p>想晚点起床或替换某天景点，只需一句话说明即可局部调整，其余天数保持不变。</p>
         </article>
       </div>
     </section>
@@ -262,7 +260,7 @@
     <div v-if="loading" class="loading-mask">
       <div v-if="isStreamEngine" class="stream-modal">
         <AgentStreamPanel
-          :title="engine === 'langgraph' ? 'LangGraph 状态图协同规划中（StateGraph + CP-SAT）…' : engine === 'hybrid' ? '智能协同规划中（Agent + CP-SAT）…' : 'Agent 自主规划中…'"
+          title="正在为你智能规划行程…"
           :steps="streamSteps"
           cancelable
           @cancel="cancelStream"
@@ -271,7 +269,7 @@
       <div v-else class="loading-card">
         <span class="loading-spinner"></span>
         <div class="loading-title">正在为你规划行程…</div>
-        <p class="ios-muted">正在求解景点排程、酒店住宿与预算明细，请稍候。</p>
+        <p class="ios-muted">正在安排每日景点、住宿与预算明细，请稍候。</p>
       </div>
     </div>
   </section>
@@ -325,14 +323,14 @@ const error = ref('')
 
 const engineShortLabel = computed(() => {
   const map: Partial<Record<Engine, string>> = {
-    g3: 'CP-SAT 快速规划',
-    hybrid: 'Agent + CP-SAT 智能协同',
-    langgraph: 'LangGraph StateGraph 协同',
-    agent: '纯 ReAct Agent',
-    g2: '状态机精细规划',
-    g2c: '状态机 + CP-SAT',
+    g3: '极速规划',
+    hybrid: '智能规划',
+    langgraph: '深度规划',
+    agent: '智能规划',
+    g2: '标准规划',
+    g2c: '标准规划',
   }
-  return map[engine.value] ?? engine.value
+  return map[engine.value] ?? '智能规划'
 })
 
 function formatDate(date: Date): string {

@@ -25,7 +25,7 @@
     <header class="report-hero">
       <div class="report-hero__left">
         <div class="report-hero__kicker">
-          <span class="eyebrow tabular-nums">Itinerary Report · #{{ trip.id }}</span>
+          <span class="eyebrow">Itinerary Report</span>
           <span :class="['status-pill', statusClass]">{{ statusLabel }}</span>
         </div>
         <h1 class="report-hero__title">{{ trip.request.city }} · {{ trip.request.days }} 日行程</h1>
@@ -38,12 +38,12 @@
           <strong class="tabular-nums">{{ totalSpots }}</strong>
         </div>
         <div class="kpi-item">
-          <span>预估总费用</span>
-          <strong class="tabular-nums">¥{{ totalCost }}</strong>
+          <span>美食推荐</span>
+          <strong class="tabular-nums">{{ foodCount }}</strong>
         </div>
         <div class="kpi-item">
-          <span>硬校验通过</span>
-          <strong class="tabular-nums">{{ passedChecks }}/{{ trip.checks.length }}</strong>
+          <span>预估总费用</span>
+          <strong class="tabular-nums">¥{{ totalCost }}</strong>
         </div>
       </div>
     </header>
@@ -52,7 +52,6 @@
       <SideNav
         :trip-id="trip.id"
         :saved-message="savedMessage"
-        :show-agent="agentTrace.length > 0"
         @save="saveTrip"
         @pdf="printPdf"
       />
@@ -69,9 +68,9 @@
               <span :class="['status-pill', statusClass]">{{ statusLabel }}</span>
             </div>
             <div class="plan-meta">
-              <div class="meta-item"><span>行程 ID</span><strong class="tabular-nums">#{{ trip.id }}</strong></div>
-              <div class="meta-item"><span>出行日期</span><strong class="tabular-nums">{{ dateRange }}</strong></div>
               <div class="meta-item"><span>目的地</span><strong>{{ trip.request.city }}</strong></div>
+              <div class="meta-item"><span>出行日期</span><strong class="tabular-nums">{{ dateRange }}</strong></div>
+              <div class="meta-item"><span>同行人数</span><strong class="tabular-nums">{{ trip.request.travelers || 1 }} 人</strong></div>
             </div>
             <p class="plan-summary">{{ summary }}</p>
             <div class="tips-box">
@@ -80,10 +79,6 @@
                 <li v-for="(tip, index) in tips" :key="index">{{ tip }}</li>
               </ul>
             </div>
-            <details class="checks">
-              <summary class="tabular-nums">行程硬校验 · 通过 {{ passedChecks }}/{{ trip.checks.length }}</summary>
-              <CheckList :checks="trip.checks" />
-            </details>
             <ViolationBanner :violations="trip.violations" />
           </section>
 
@@ -131,55 +126,25 @@
             <WeatherPanel :city="trip.request.city" />
           </section>
 
-          <!-- 攻略引用 -->
+          <!-- 攻略参考 -->
           <section class="ios-card full">
             <div class="ios-card__header">
               <div class="card-head__left">
-                <span class="card-head__eyebrow">RAG Grounding</span>
+                <span class="card-head__eyebrow">Travel Guides</span>
                 <h2 class="card-head__title">攻略参考</h2>
               </div>
-              <span class="ios-muted">本地知识库 / 小红书</span>
             </div>
             <GuideEvidence :hits="guides" />
-          </section>
-
-          <!-- Agent 过程 -->
-          <section v-if="agentTrace.length" id="agent" class="ios-card full">
-            <div class="ios-card__header">
-              <div class="card-head__left">
-                <span class="card-head__eyebrow">Agent Execution Trace</span>
-                <h2 class="card-head__title">Agent 规划过程</h2>
-              </div>
-              <span class="ios-muted tabular-nums">{{ agentTrace.length }} 步 · {{ toolCallCount }} 次工具调用</span>
-            </div>
-            <div class="agent-timeline">
-              <div
-                v-for="step in agentTrace"
-                :key="`${step.step}-${step.node}-${step.tool}`"
-                :class="['agent-step', { 'agent-step--fail': !step.ok }]"
-              >
-                <div class="agent-step__dot tabular-nums">{{ step.step }}</div>
-                <div class="agent-step__body">
-                  <div class="agent-step__head">
-                    <strong>{{ traceTitle(step) }}</strong>
-                    <span :class="['status-pill', step.ok ? 'status-pill--success' : 'status-pill--partial']">
-                      {{ step.ok ? '完成' : '待处理' }}
-                    </span>
-                  </div>
-                  <p>{{ traceDetail(step) }}</p>
-                </div>
-              </div>
-            </div>
           </section>
 
           <!-- 智能调整 -->
           <section id="adjust" class="ios-card full">
             <div class="ios-card__header">
               <div class="card-head__left">
-                <span class="card-head__eyebrow">Iterative Revision</span>
+                <span class="card-head__eyebrow">Adjust Itinerary</span>
                 <h2 class="card-head__title">智能调整行程</h2>
               </div>
-              <span class="ios-muted">局部锁定 + 实时流式修订</span>
+              <span class="ios-muted">按天或整体微调</span>
             </div>
             <div class="adjust-grid">
               <div>
@@ -189,16 +154,8 @@
                   <option v-for="day in trip.itinerary.days" :key="day.day">第{{ day.day }}天</option>
                 </select>
               </div>
-              <div>
-                <label class="ios-label">修订引擎</label>
-                <select v-model="adjustEngine" class="ios-select">
-                  <option value="hybrid">智能协同（Agent + CP-SAT）</option>
-                  <option value="langgraph">LangGraph 状态图（StateGraph + CP-SAT）</option>
-                  <option value="agent">纯 Agent（ReAct）</option>
-                </select>
-              </div>
               <button type="button" class="ios-btn ios-btn--primary adjust-btn" :disabled="revising" @click="revise">
-                {{ revising ? '流式调整中…' : '让 Agent 调整' }}
+                {{ revising ? '调整中…' : '应用调整' }}
               </button>
             </div>
             <label class="ios-label" style="margin-top: 16px">调整说明</label>
@@ -210,7 +167,7 @@
             />
             <div v-if="revising" style="margin-top: 16px">
               <AgentStreamPanel
-                title="正在流式修订行程…"
+                title="正在为你调整行程…"
                 :steps="reviseSteps"
                 cancelable
                 @cancel="cancelRevise"
@@ -226,7 +183,6 @@
                 <span class="card-head__eyebrow">Daily Expenses</span>
                 <h2 class="card-head__title">每天花费</h2>
               </div>
-              <span class="ios-muted">费用估算</span>
             </div>
             <div class="table-wrap">
               <table class="cost-table tabular-nums">
@@ -245,7 +201,7 @@
                 </tbody>
               </table>
             </div>
-            <p class="table-note">费用为估算，实际以预订信息为准。</p>
+            <p class="table-note">费用仅供参考，实际以预订信息为准。</p>
           </section>
 
           <!-- 重点景点明细 -->
@@ -296,7 +252,6 @@
               :local-transport-per-day="localTransportPerDay"
               :total-days="trip.itinerary.days.length"
               :transit-legs="transitLegsForDay(day.day)"
-              :transit-source-label="breakdown?.local_transport_source_label"
             />
           </section>
         </div>
@@ -313,7 +268,6 @@ import { toApiError } from '../api/client'
 import { getTrip, reviseTripStream } from '../api/trip'
 import AgentStreamPanel from '../components/AgentStreamPanel.vue'
 import AmapTripMap, { type MapPoint } from '../components/AmapTripMap.vue'
-import CheckList from '../components/CheckList.vue'
 import CostPanel from '../components/CostPanel.vue'
 import DayPlanCard from '../components/DayPlanCard.vue'
 import GuideEvidence from '../components/GuideEvidence.vue'
@@ -331,14 +285,11 @@ const loading = ref(true)
 const error = ref('')
 const revising = ref(false)
 const reviseSteps = ref<AgentTraceStep[]>([])
-const adjustEngine = ref<'hybrid' | 'agent' | 'langgraph'>('hybrid')
 let reviseController: AbortController | null = null
 const savedMessage = ref('')
 const adjustScope = ref('全部行程')
 const adjustNote = ref('')
 const adjustError = ref('')
-const agentTrace = computed<AgentTraceStep[]>(() => trip.value?.agent_trace ?? [])
-const toolCallCount = computed(() => agentTrace.value.filter((step) => step.node === 'tool').length)
 
 const breakdown = computed(() => trip.value?.itinerary.budget_breakdown)
 const hotelName = computed(() => breakdown.value?.hotel_name || undefined)
@@ -349,7 +300,6 @@ const ticketTotal = computed(() =>
   trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').reduce((s, spot) => s + (spot.ticket_cny || 0), 0), 0) ?? 0,
 )
 const totalCost = computed(() => breakdown.value?.total ?? ticketTotal.value)
-const passedChecks = computed(() => trip.value?.checks.filter((item) => item.ok).length ?? 0)
 const statusClass = computed(() => {
   const status = trip.value?.status ?? ''
   if (status === 'success') return 'status-pill--success'
@@ -357,7 +307,7 @@ const statusClass = computed(() => {
   return 'status-pill--error'
 })
 const statusLabel = computed(() => {
-  const map: Record<string, string> = { success: '可行', partial: '部分可行', error: '失败', honest_fail: '诚实拒绝' }
+  const map: Record<string, string> = { success: '已就绪', partial: '待完善', error: '失败', honest_fail: '无法满足' }
   return map[trip.value?.status ?? ''] ?? trip.value?.status ?? ''
 })
 const dateRange = computed(() => {
@@ -497,7 +447,7 @@ const highlights = computed<NonNullable<ReturnType<typeof highlightForDay>>[]>((
 function saveTrip() {
   if (!trip.value) return
   localStorage.setItem('last_trip_id', String(trip.value.id))
-  savedMessage.value = `已保存行程 #${trip.value.id}`
+  savedMessage.value = '已保存到历史行程'
 }
 
 function printPdf() {
@@ -537,97 +487,6 @@ async function load() {
   }
 }
 
-const TOOL_LABELS: Record<string, string> = {
-  search_pois: '搜索景点',
-  get_weather: '查询天气',
-  search_guides: '检索攻略',
-  get_hotels: '查询酒店',
-  optimize_schedule: 'CP-SAT 求解排程',
-  submit_itinerary: '提交校验',
-  preflight: '请求预检',
-  mcp_pool: '动态挂载 MCP',
-  context: '上下文压缩',
-  llm: '模型规划',
-}
-
-function toolLabel(name: string): string {
-  if (TOOL_LABELS[name]) return TOOL_LABELS[name]
-  if (name.startsWith('mcp__')) {
-    const parts = name.split('__')
-    return `MCP:${parts[1] || 'ext'}/${parts[2] || name}`
-  }
-  return name
-}
-
-function traceTitle(step: AgentTraceStep): string {
-  if (step.node === 'preflight') return '请求预检护栏'
-  if (step.node === 'mcp_discover') return '动态发现 MCP 工具'
-  if (step.node === 'context_trim') return '上下文窗口压缩'
-  if (step.node === 'plan') {
-    const calls = (step.detail?.tool_calls as string[] | undefined) ?? []
-    return calls.length ? `决定调用：${calls.map(toolLabel).join('、')}` : '模型规划'
-  }
-  if (step.node === 'tool') return toolLabel(step.tool)
-  if (step.node === 'guardrail') return '自动补全与去重'
-  if (step.node === 'max_steps') return '达到最大步数'
-  if (step.node === 'error') return '执行失败'
-  return step.node
-}
-
-function traceDetail(step: AgentTraceStep): string {
-  const detail = (step.detail ?? {}) as Record<string, any>
-  if (step.node === 'preflight') return String(detail.message || '预检未通过')
-  if (step.node === 'mcp_discover') {
-    const tools = (detail.tools as string[] | undefined) ?? []
-    return `已挂载 ${tools.length} 个 MCP 工具：${tools.join('、')}`
-  }
-  if (step.node === 'context_trim') {
-    return `折叠 ${detail.compressed_count ?? 0} 条早期观察（${detail.chars_before} → ${detail.chars_after} 字符）`
-  }
-  if (step.node === 'plan') {
-    const calls = (detail.tool_calls as string[] | undefined) ?? []
-    return calls.length ? `工具：${calls.length} 个` : '继续规划'
-  }
-  if (step.tool === 'search_pois') {
-    const names = (detail.names as string[] | undefined) ?? []
-    return `「${detail.keyword || '全部'}」返回 ${detail.count ?? 0} 个点位${names.length ? `：${names.slice(0, 3).join('、')}` : ''}`
-  }
-  if (step.tool === 'get_weather') return `${detail.city || ''} 未来 ${detail.days ?? 0} 天天气`
-  if (step.tool === 'get_hotels') {
-    const hotels = (detail.hotels as string[] | undefined) ?? []
-    return `${detail.level || ''} · ${hotels.slice(0, 3).join(' / ') || '暂无酒店'}`
-  }
-  if (step.tool === 'search_guides') return `检索「${detail.query || ''}」· ${detail.count ?? 0} 条攻略`
-  if (step.tool === 'optimize_schedule') {
-    if (step.ok) {
-      return `CP-SAT 求解 ${detail.solve_ms ?? 0}ms（出发 ${detail.earliest_start || '09:00'}）· 硬校验 ${detail.checks_passed ?? 0}/${detail.checks_total ?? 8}`
-    }
-    const diag = (detail.diagnosis as { message?: string } | undefined)?.message
-    return diag || '求解冲突，等待 Agent 松弛约束'
-  }
-  if (step.tool === 'submit_itinerary') {
-    if (detail.ok || step.ok) return detail.use_solved ? '使用 CP-SAT 求解结果直接提交，8 类硬校验全通过' : '8 类硬校验全部通过'
-    const violations = (detail.violations as Array<{ check?: string; detail?: string }> | undefined) ?? []
-    return violations.length
-      ? `待修复：${violations.map((item) => item.detail || item.check).slice(0, 2).join('；')}`
-      : '校验未通过，继续修复'
-  }
-  if (step.tool.startsWith('mcp__')) {
-    return step.ok ? `外部 MCP 工具 ${detail.tool || ''} 调用成功` : `降级处理：${detail.error || 'MCP 暂不可用'}`
-  }
-  if (step.node === 'max_steps') return '达到最大步数，返回最后一次可用行程'
-  if (step.node === 'guardrail') {
-    const filled = (detail.filled_days as number[] | undefined) ?? []
-    const removed = (detail.removed_duplicates as Array<{ name?: string }> | undefined) ?? []
-    const parts = []
-    if (filled.length) parts.push(`补回未修改的第 ${filled.join('、')} 天`)
-    if (removed.length) parts.push(`去除重复点位 ${removed.map((item) => item.name).filter(Boolean).join('、')}`)
-    return parts.join('；') || '自动修正后重新校验'
-  }
-  if (step.node === 'error') return String(detail.error || '执行异常')
-  return step.error_type || '完成'
-}
-
 function cancelRevise() {
   reviseController?.abort()
 }
@@ -644,7 +503,7 @@ async function revise() {
   adjustError.value = ''
   try {
     reviseController = new AbortController()
-    const response = await reviseTripStream(trip.value.id, instruction, adjustScope.value, adjustEngine.value, {
+    const response = await reviseTripStream(trip.value.id, instruction, adjustScope.value, 'hybrid', {
       signal: reviseController.signal,
       onStep: (step) => {
         reviseSteps.value = [...reviseSteps.value, step]
@@ -655,11 +514,11 @@ async function revise() {
       router.push(`/result/${response.trip_id}`)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
-      adjustError.value = 'Agent 未返回新行程'
+      adjustError.value = '未能生成调整后的行程，请换种说法再试'
     }
   } catch (err) {
     if ((err as { name?: string })?.name === 'AbortError') {
-      adjustError.value = '已取消本次修订'
+      adjustError.value = '已取消本次调整'
     } else {
       adjustError.value = toApiError(err).message
     }
@@ -879,23 +738,6 @@ onMounted(load)
   color: var(--text-secondary);
 }
 
-.checks {
-  margin-top: 14px;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 12px;
-}
-
-.checks summary {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-accent);
-  cursor: pointer;
-}
-
-.checks :deep(.check-list) {
-  margin-top: 10px;
-}
-
 /* ==========================================================================
    Adjust Panel
    ========================================================================== */
@@ -912,71 +754,6 @@ onMounted(load)
 
 .adjust-btn {
   height: 42px;
-}
-
-/* ==========================================================================
-   Agent Timeline
-   ========================================================================== */
-.agent-timeline {
-  display: grid;
-  gap: 12px;
-}
-
-.agent-step {
-  display: flex;
-  gap: 12px;
-}
-
-.agent-step__dot {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-accent-border);
-  color: var(--color-accent);
-  font-size: 11px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  margin-top: 2px;
-}
-
-.agent-step--fail .agent-step__dot {
-  background: var(--status-warning-bg);
-  border-color: var(--status-warning-border);
-  color: var(--status-warning-text);
-}
-
-.agent-step__body {
-  flex: 1;
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.agent-step:last-child .agent-step__body {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.agent-step__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.agent-step__head strong {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.agent-step__body p {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-secondary);
 }
 
 /* ==========================================================================

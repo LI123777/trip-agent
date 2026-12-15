@@ -12,7 +12,6 @@
             </svg>
           </span>
           <span class="brand__name">智旅云图</span>
-          <span class="brand__tag">Trip Agent</span>
         </RouterLink>
 
         <nav class="site-nav" aria-label="主导航">
@@ -67,18 +66,18 @@
                 <path d="M12 2L15.2 8.8L22 12L15.2 15.2L12 22L8.8 15.2L2 12L8.8 8.8L12 2Z" fill="currentColor" />
               </svg>
             </span>
-            <strong>智旅云图 · Trip Agent</strong>
+            <strong>智旅云图</strong>
           </div>
           <p class="footer-brand__desc">
-            面向复杂旅行约束的 Neuro-Symbolic 行程规划工作台，结合大语言模型、混合 RAG 与 CP-SAT 求解器输出可执行行程。
+            为你规划顺路、省心、不超预算的每日旅行日程，轻松搞定景点、美食、住宿与交通。
           </p>
         </div>
 
         <div class="footer-col">
-          <h4>核心引擎</h4>
-          <span>智能协同（Agent + CP-SAT）</span>
-          <span>快速规划（CP-SAT 运筹求解）</span>
-          <span>多轮局部锁定与版本 Diff</span>
+          <h4>核心功能</h4>
+          <span>智能路线规划</span>
+          <span>景点地图与每日交通</span>
+          <span>按天随时微调行程</span>
         </div>
 
         <div class="footer-col">
@@ -89,13 +88,13 @@
         </div>
 
         <div class="footer-col">
-          <h4>使用说明</h4>
-          <span>行程与费用由 AI 及数据模型估算，开放时间、余票与房态请以实际预订信息为准。</span>
+          <h4>温馨提示</h4>
+          <span>行程与费用仅供参考，景点开放时间、车次票价与房态请以实际预订信息为准。</span>
         </div>
       </div>
       <div class="site-footer__bottom">
-        <span>© {{ currentYear }} 智旅云图 Trip Agent</span>
-        <span>支持浅色极简 / 深空氛围双主题 · 规范见 design.md</span>
+        <span>© {{ currentYear }} 智旅云图</span>
+        <span>支持浅色极简与深空氛围双主题</span>
       </div>
     </footer>
   </div>

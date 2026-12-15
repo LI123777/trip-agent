@@ -2,30 +2,19 @@
   <div class="budget-wrap">
     <div class="budget-grid">
       <div class="budget-item">
-        <div class="budget-item__top">
-          <span class="budget-label">景点门票</span>
-          <span v-if="breakdown.ticket_source_label" class="budget-src">{{ breakdown.ticket_source_label }}</span>
-        </div>
+        <span class="budget-label">景点门票</span>
         <strong class="budget-value tabular-nums">¥{{ breakdown.tickets }}</strong>
       </div>
       <div class="budget-item">
-        <div class="budget-item__top">
-          <span class="budget-label">酒店住宿</span>
-          <span v-if="breakdown.hotel_source_label" class="budget-src">{{ breakdown.hotel_source_label }}</span>
-        </div>
+        <span class="budget-label">酒店住宿</span>
         <strong class="budget-value tabular-nums">¥{{ breakdown.hotel }}</strong>
       </div>
       <div class="budget-item">
-        <div class="budget-item__top">
-          <span class="budget-label">餐饮费用</span>
-        </div>
+        <span class="budget-label">餐饮费用</span>
         <strong class="budget-value tabular-nums">¥{{ breakdown.meals }}</strong>
       </div>
       <div class="budget-item">
-        <div class="budget-item__top">
-          <span class="budget-label">交通费用</span>
-          <span v-if="transportSourceLabel" class="budget-src">{{ transportSourceLabel }}</span>
-        </div>
+        <span class="budget-label">交通费用</span>
         <strong class="budget-value tabular-nums">¥{{ transportTotal }}</strong>
       </div>
     </div>
@@ -50,7 +39,7 @@
       <div class="rail-panel__head">
         <div class="rail-panel__left">
           <span class="rail-chip tabular-nums">{{ recommendedTrain.trip }}</span>
-          <span class="rail-source">{{ breakdown.intercity_source_label || 'MCP 实时铁路车次' }}</span>
+          <span class="rail-source">推荐车次</span>
         </div>
         <strong v-if="recommendedTrain.one_way_cny != null" class="rail-price tabular-nums">
           单程 ¥{{ recommendedTrain.one_way_cny }}
@@ -113,13 +102,6 @@ const altTrains = computed<TrainSchedule[]>(() => {
   const mainTrip = recommendedTrain.value?.trip
   return list.filter((item) => item.trip !== mainTrip).slice(0, 2)
 })
-const transportSourceLabel = computed(() => {
-  const inter = breakdown.value.intercity_source_label
-  const local = breakdown.value.local_transport_source_label
-  if (breakdown.value.intercity_transport > 0 && inter && inter !== '本地估算') return inter
-  if (local && local !== '本地估算') return local
-  return inter || local || ''
-})
 
 function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -151,26 +133,10 @@ function formatDuration(minutes: number): string {
   border-radius: 12px;
 }
 
-.budget-item__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
 .budget-label {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.budget-src {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

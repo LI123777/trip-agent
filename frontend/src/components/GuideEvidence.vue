@@ -3,12 +3,6 @@
     <article v-for="(hit, index) in displayHits" :key="hit.hit.id ?? index" class="guide-item">
       <div class="guide-text">{{ hit.cleanText.slice(0, 160) }}{{ hit.cleanText.length > 160 ? '…' : '' }}</div>
       <div class="guide-meta">
-        <span
-          v-if="hit.hit.metadata?.platform"
-          :class="['guide-platform', hit.hit.metadata.platform === '本地数据' ? 'guide-platform--local' : 'guide-platform--xhs']"
-        >
-          {{ hit.hit.metadata.platform }}
-        </span>
         <span class="guide-title">{{ cleanTitle(hit.hit.metadata?.title || hit.hit.metadata?.source || '攻略') }}</span>
         <span v-if="hit.hit.metadata?.city">· {{ hit.hit.metadata.city }}</span>
         <a v-if="hit.hit.metadata?.source_url" :href="hit.hit.metadata.source_url" target="_blank" rel="noreferrer" class="guide-link">
@@ -88,26 +82,6 @@ const displayHits = computed(() => {
 .guide-title {
   color: var(--text-primary);
   font-weight: 500;
-}
-
-.guide-platform {
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid transparent;
-}
-
-.guide-platform--xhs {
-  background: var(--status-danger-bg);
-  color: var(--status-danger-text);
-  border-color: var(--status-danger-border);
-}
-
-.guide-platform--local {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  border-color: var(--color-accent-border);
 }
 
 .guide-link {

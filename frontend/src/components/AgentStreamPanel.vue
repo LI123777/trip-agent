@@ -17,17 +17,16 @@
         :key="`${idx}-${step.step}-${step.node}-${step.tool}`"
         :class="['stream-item', { 'stream-item--fail': !step.ok }]"
       >
-        <span class="stream-item__badge tabular-nums">{{ step.step }}</span>
+        <span class="stream-item__badge tabular-nums">{{ idx + 1 }}</span>
         <div class="stream-item__content">
           <div class="stream-item__row">
             <strong>{{ labelOf(step) }}</strong>
-            <span v-if="step.latency_ms" class="stream-item__ms tabular-nums">{{ step.latency_ms }}ms</span>
           </div>
           <p>{{ detailOf(step) }}</p>
         </div>
       </div>
     </div>
-    <p v-else class="stream-empty">正在连接规划引擎并准备上下文…</p>
+    <p v-else class="stream-empty">正在为你整理行程信息…</p>
   </div>
 </template>
 
@@ -47,76 +46,61 @@ const elapsedSec = ref(0)
 let timer: number | null = null
 
 const TOOL_LABELS: Record<string, string> = {
-  search_pois: '搜索景点 POI',
-  get_weather: '查询天气',
-  search_guides: '检索 RAG 攻略',
-  get_hotels: '查询真实酒店',
-  optimize_schedule: 'CP-SAT 精确求解排程',
-  submit_itinerary: '提交并执行 8 类硬校验',
-  preflight: '请求预检护栏',
-  mcp_pool: '动态挂载 MCP 工具',
-  context: '上下文压缩',
-  merge_days: '确定性护栏补全',
-  llm: '模型规划决策',
+  search_pois: '筛选当地景点',
+  get_weather: '查看天气预报',
+  search_guides: '参考旅行攻略',
+  get_hotels: '挑选合适酒店',
+  optimize_schedule: '智能编排路线与时间',
+  submit_itinerary: '核对行程与预算',
+  preflight: '核对出行需求',
+  mcp_pool: '准备实时出行信息',
+  context: '整理行程信息',
+  merge_days: '补全每日行程',
+  llm: '构思行程方案',
 }
 
 function toolDisplayName(name: string): string {
   if (TOOL_LABELS[name]) return TOOL_LABELS[name]
-  if (name.startsWith('mcp__')) {
-    const parts = name.split('__')
-    return `外部 MCP (${parts[1] || 'ext'}:${parts[2] || name})`
-  }
-  return name
+  if (name.startsWith('mcp__')) return '查询实时出行信息'
+  return '处理行程信息'
 }
 
 function labelOf(step: AgentTraceStep): string {
-  if (step.node === 'preflight') return '请求预检拦截'
-  if (step.node === 'mcp_discover') return '动态挂载 MCP 工具'
-  if (step.node === 'context_trim') return '上下文窗口压缩'
-  if (step.node === 'guardrail') return '确定性护栏修正'
+  if (step.node === 'preflight') return '核对出行需求'
+  if (step.node === 'mcp_discover') return '准备实时出行信息'
+  if (step.node === 'context_trim') return '整理行程信息'
+  if (step.node === 'guardrail') return '补全每日行程'
   if (step.node === 'plan') {
     const calls = (step.detail?.tool_calls as string[] | undefined) ?? []
-    return calls.length ? `模型决定调用：${calls.map(toolDisplayName).join('、')}` : '模型规划中'
+    return calls.length ? `正在进行：${calls.map(toolDisplayName).join('、')}` : '正在规划方案'
   }
   if (step.node === 'tool') return toolDisplayName(step.tool)
-  if (step.node === 'error') return '执行异常'
-  return step.node
+  if (step.node === 'error') return '规划遇到一点问题'
+  return '处理中'
 }
 
 function detailOf(step: AgentTraceStep): string {
   const detail = (step.detail ?? {}) as Record<string, any>
-  if (step.node === 'preflight') return String(detail.message || '请求未通过预检')
-  if (step.node === 'mcp_discover') {
-    const tools = (detail.tools as string[] | undefined) ?? []
-    return `已发现 ${tools.length} 个 MCP 工具：${tools.join('、')}`
-  }
-  if (step.node === 'context_trim') {
-    return `折叠 ${detail.compressed_count ?? 0} 条历史工具结果（${detail.chars_before} → ${detail.chars_after} 字符）`
-  }
-  if (step.node === 'plan') {
-    const calls = (detail.tool_calls as string[] | undefined) ?? []
-    return calls.length > 1 ? `本轮将并行/顺序执行 ${calls.length} 个工具` : '等待工具执行结果'
-  }
+  if (step.node === 'preflight') return String(detail.message || '请检查输入信息后重试')
+  if (step.node === 'mcp_discover') return '已接入实时交通与票务查询'
+  if (step.node === 'context_trim') return '已精简历史记录，继续为您优化'
+  if (step.node === 'plan') return '正在结合您的偏好安排行程'
   if (step.tool === 'search_pois') {
     const names = (detail.names as string[] | undefined) ?? []
-    return `「${detail.keyword || detail.category || '全部'}」命中 ${detail.count ?? 0} 个点位${names.length ? `：${names.slice(0, 3).join('、')}` : ''}`
+    return names.length ? `已筛选：${names.slice(0, 3).join('、')} 等 ${detail.count ?? names.length} 处` : `找到 ${detail.count ?? 0} 处候选景点`
   }
   if (step.tool === 'optimize_schedule') {
-    if (step.ok) {
-      return `CP-SAT 求解完成（${detail.solve_ms ?? 0}ms），出发 ${detail.earliest_start || '09:00'}，硬校验 ${detail.checks_passed ?? 0}/${detail.checks_total ?? 8}`
-    }
-    const diag = (detail.diagnosis as { message?: string } | undefined)?.message
-    return diag || '求解约束冲突，Agent 正在根据诊断松弛重试'
+    if (step.ok) return `已生成顺路日程（每日 ${detail.earliest_start || '09:00'} 后出发）`
+    return '正在为您重新权衡时间与景点组合'
   }
   if (step.tool === 'submit_itinerary') {
-    if (step.ok) return detail.use_solved ? '使用 CP-SAT 最优解直接提交，8/8 硬校验通过' : '8/8 硬校验全部通过'
-    const violations = (detail.violations as Array<{ detail?: string; check?: string }> | undefined) ?? []
-    return violations.length ? `待修复：${violations.map((v) => v.detail || v.check).slice(0, 2).join('；')}` : '校验未通过，继续修复'
+    if (step.ok) return '时间、路线与预算均已核对通过'
+    return '发现细节可进一步优化，正在微调'
   }
   if (step.tool.startsWith('mcp__')) {
-    return step.ok ? `MCP 工具 ${detail.tool || ''} 返回成功` : `已降级：${detail.error || 'MCP 暂不可用'}`
+    return step.ok ? '已获取最新出行参考' : '实时查询暂不可用，已切换常规方案'
   }
-  return step.ok ? '完成' : String(detail.error || step.error_type || '失败')
+  return step.ok ? '已完成' : '正在自动调整方案'
 }
 
 onMounted(() => {

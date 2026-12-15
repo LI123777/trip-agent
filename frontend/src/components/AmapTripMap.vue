@@ -21,17 +21,14 @@
         </button>
       </div>
 
-      <div class="map-toolbar__right">
+      <div v-if="canToggleBubbleDensity" class="map-toolbar__right">
         <button
-          v-if="canToggleBubbleDensity"
           type="button"
           class="map-pill map-pill--subtle"
           @click="showAllBubbles = !showAllBubbles"
         >
           {{ showAllBubbles ? '仅看每日重点气泡' : '显示全部照片气泡' }}
         </button>
-        <span v-if="useLiveAmap" class="map-mode-badge map-mode-badge--live">高德实时底图</span>
-        <span v-else class="map-mode-badge" :title="fallbackHint">示意底图</span>
       </div>
     </div>
 
@@ -44,7 +41,7 @@
     <!-- 模式 1：真实高德 JS API 2.0 交互地图（与 zhilv-yuntu-main 同款双层标点 + 照片气泡 + 方向虚线 + InfoWindow） -->
     <div v-else-if="useLiveAmap" class="trip-map__live-wrap">
       <div ref="mapContainer" class="trip-map__canvas"></div>
-      <div v-if="scriptLoading" class="map-loading">正在加载高德地图底图…</div>
+      <div v-if="scriptLoading" class="map-loading">正在加载地图…</div>
     </div>
 
     <!-- 模式 2：未配置 VITE_AMAP_JS_KEY 或加载失败时的同款交互示意底图 -->
@@ -152,7 +149,6 @@
 
       <div class="map-legend">
         <span class="tabular-nums">共 {{ filteredPoints.length }} 个点位 · 点击旗帜或气泡查看详情</span>
-        <span class="map-legend__hint">{{ fallbackHint }}</span>
       </div>
 
       <div class="fallback-grid">
@@ -274,11 +270,6 @@ function shouldShowBubble(point: MapPoint): boolean {
 }
 
 const useLiveAmap = computed(() => Boolean(amapKey) && !loadError.value && validPoints.value.length > 0)
-
-const fallbackHint = computed(() => {
-  if (loadError.value) return loadError.value
-  return '配置 VITE_AMAP_JS_KEY（高德 Web 端 JS API Key）后自动切换高德实时交互底图'
-})
 
 const activePoint = computed(() => filteredPoints.value.find((point) => point.key === activePointKey.value) ?? null)
 
@@ -610,7 +601,7 @@ async function initMap() {
   try {
     await ensureMapScript()
     if (!window.AMap || !mapContainer.value) {
-      loadError.value = '高德地图初始化失败，已自动切换示意底图'
+      loadError.value = 'map_init_failed'
       return
     }
     mapInstance.value = new window.AMap.Map(mapContainer.value, {
@@ -621,7 +612,7 @@ async function initMap() {
     })
     renderOverlays()
   } catch {
-    loadError.value = '高德实时地图加载失败（请检查 VITE_AMAP_JS_KEY 或网络），已自动切换示意底图'
+    loadError.value = 'map_load_failed'
   } finally {
     scriptLoading.value = false
   }
