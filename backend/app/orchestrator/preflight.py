@@ -28,6 +28,7 @@ CONFLICT_PROMPT = """你是行程可行性审查员。只输出 JSON。
 
 
 def _constraint_text(request: dict) -> str:
+    """合并请求中的约束文本、兴趣标签与同行人群，供越界词和提示词注入预检统一扫描。"""
     parts = [str(constraint.get("text") or "") for constraint in request.get("constraints") or []]
     parts.extend(str(item) for item in request.get("interests") or [])
     if request.get("group"):
@@ -36,6 +37,7 @@ def _constraint_text(request: dict) -> str:
 
 
 def missing_fields(request: dict) -> list[str]:
+    """检查请求是否缺少 city 或 days 等核心必填项，用于触发追问澄清。"""
     missing = []
     if not request.get("city"):
         missing.append("city")
@@ -45,6 +47,7 @@ def missing_fields(request: dict) -> list[str]:
 
 
 def has_hard_constraints(request: dict) -> bool:
+    """判断请求是否显式包含非空 hard 约束，避免对纯软约束请求额外触发 LLM 冲突审查。"""
     return any(
         isinstance(item, dict) and item.get("kind") == "hard" and str(item.get("text") or "").strip()
         for item in (request.get("constraints") or [])
@@ -136,6 +139,7 @@ async def check_hard_conflict(request: dict, chat_fn=None) -> dict | None:
 
 
 async def _conflict_check(request: dict, chat_fn) -> dict:
+    """调用轻量语义审查提示词判断硬约束间是否存在逻辑冲突，解析失败时默认放行避免误杀。"""
     user = json.dumps({"request": request}, ensure_ascii=False)
     result = await chat_fn(CONFLICT_PROMPT, user, CONFLICT_PROMPT_VERSION)
     try:

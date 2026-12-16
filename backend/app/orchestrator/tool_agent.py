@@ -180,6 +180,7 @@ TOOLS: list[dict] = [
 
 
 def _compact_poi(poi: dict) -> dict:
+    """裁剪 POI 非决策字段（如图片 URL / 经纬度），仅保留供 LLM 筛选与排程的核心属性以节省 Prompt Token。"""
     return {
         "poi_id": poi.get("id"),
         "name": poi.get("name"),
@@ -204,6 +205,7 @@ def _trace_step(
     tokens: dict | None = None,
     error_type: str = "",
 ) -> dict:
+    """构造统一格式的 Agent 轨迹步骤事件，供 SSE 实时推送、数据库落盘与离线评测复用。"""
     return {
         "step": step,
         "node": node,
@@ -217,6 +219,7 @@ def _trace_step(
 
 
 def _extract_json(text: str) -> dict | None:
+    """容错解析模型正文中直接输出的 JSON 对象（先去代码块围栏，再正则兜底提取最外层对象）。"""
     if not text:
         return None
     cleaned = re.sub(r"```(?:json)?", "", text).replace("```", "").strip()
@@ -262,6 +265,7 @@ class AgentToolbox:
         self.summary_note: str = ""
 
     async def call(self, name: str, arguments: dict) -> dict:
+        """按工具名分发内置工具或动态挂载的 MCP 工具；捕获异常转为 observation 返还给模型自主恢复。"""
         handlers = {
             "search_pois": self._search_pois,
             "get_weather": self._get_weather,
@@ -284,6 +288,7 @@ class AgentToolbox:
             return {"ok": False, "error": f"{name} failed: {exc}"}
 
     def _search_pois(self, args: dict) -> dict:
+        """按类别和关键词过滤城市 POI 库，并按评分降序/名称升序稳定排序返回紧凑候选项。"""
         keyword = str(args.get("keyword") or "").strip().lower()
         category = str(args.get("category") or "").strip()
         try:
@@ -306,6 +311,7 @@ class AgentToolbox:
         return {"ok": True, "count": len(selected), "total": len(items), "pois": [_compact_poi(poi) for poi in selected]}
 
     async def _get_weather(self, args: dict) -> dict:
+        """查询目的地未来 5 天天气预报（供模型判断是否需要触发雨天避开户外约束）。"""
         from app.tools.weather import get_weather
 
         city = str(args.get("city") or self.request.get("city") or "")
@@ -326,6 +332,7 @@ class AgentToolbox:
         return {"ok": True, "city": city, "days": compact}
 
     async def _search_guides(self, args: dict) -> dict:
+        """调用混合 RAG 检索目标城市 Top-3 攻略片段，并将单条正文截断至 500 字符控上下文成本。"""
         from app.rag.retriever import retrieve
 
         query = str(args.get("query") or self.request.get("city") or "")
@@ -344,6 +351,7 @@ class AgentToolbox:
         }
 
     async def _get_hotels(self, args: dict) -> dict:
+        """按档次与入住晚数/人数在线程池查询候选酒店列表，避免文件/网络 I/O 阻塞协程调度。"""
         from app.hotels.catalog import list_hotels
 
         level = str(args.get("level") or self.request.get("hotel_level") or "舒适型")
@@ -365,6 +373,7 @@ class AgentToolbox:
         return {"ok": True, "city": city, "level": level, "hotels": options, "recommended": (result.get("recommended") or {}).get("name")}
 
     def _resolve_locked_days(self, args: dict) -> dict[int, list[dict]]:
+        """解析局部修订需要保持原样不变的天号映射（优先使用模型显式传入的 locked_days，否则回退默认锁天）。"""
         if "locked_days" in args and isinstance(args.get("locked_days"), list) and self.current_itinerary:
             day_nos = set()
             for item in args["locked_days"]:
@@ -468,6 +477,7 @@ class AgentToolbox:
         }
 
     async def _call_mcp_tool(self, namespaced_name: str, arguments: dict) -> dict:
+        """路由调用动态发现的外部 MCP 工具；发生超时或熔断时返回 degraded=True 供模型降级处理。"""
         server_name, orig_name, command = self.mcp_routing[namespaced_name]
         try:
             payload = await asyncio.to_thread(
@@ -489,6 +499,7 @@ class AgentToolbox:
             }
 
     async def _submit_itinerary(self, args: dict) -> dict:
+        """行程最终提交门禁：支持 use_solved 零抄写复用 CP-SAT 解，经结构校验与 8 类硬断言全通过后才放行。"""
         if args.get("summary_note"):
             self.summary_note = str(args.get("summary_note") or "").strip()[:500]
 
@@ -579,6 +590,7 @@ class AgentToolbox:
 
 
 def default_tool_chat(llm: LLMClient | None = None) -> ChatFn:
+    """构造默认的 OpenAI 兼容工具调用回调，便于单测和评测 Runner 注入 Mock 或缓存包装器。"""
     client = llm or LLMClient()
 
     async def _chat(messages: list[dict], tools: list[dict]) -> dict:
@@ -596,6 +608,7 @@ def _build_user_message(
     revision_history: list[dict] | None = None,
     locked_days: dict[int, list[dict]] | None = None,
 ) -> str:
+    """组装首轮用户消息：拼装旅行需求、压缩后的原行程、锁定天提示、历史修订摘要与本次指令。"""
     parts = [
         "旅行需求：",
         json.dumps(request, ensure_ascii=False),
@@ -627,6 +640,7 @@ def _build_user_message(
 
 
 async def _emit(on_event: EventCallback | None, event: dict) -> None:
+    """安全触发同步或异步流式事件回调，屏蔽推送异常以免干扰 Agent 主流程。"""
     if on_event is None:
         return
     try:
@@ -893,6 +907,7 @@ async def run_tool_agent(
 
 
 def _tool_detail(tool_name: str, args: dict, result: dict) -> dict:
+    """按工具类型提取面向轨迹面板与 SSE 的精简摘要字段，避免整段工具 JSON 膨胀事件流。"""
     if tool_name == "search_pois":
         return {
             "keyword": args.get("keyword", ""),

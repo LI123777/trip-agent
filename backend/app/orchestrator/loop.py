@@ -16,6 +16,7 @@ TEMPERATURE = 0.1
 
 
 def default_chat_fn(llm: LLMClient | None = None, temperature: float = TEMPERATURE):
+    """构造 G2/G2c 状态机专用的 JSON 模式单轮对话回调（返回 content、token 用量与耗时）。"""
     client = llm or LLMClient()
 
     async def _chat(system: str, user: str, prompt_version: str) -> dict:
@@ -39,6 +40,7 @@ def default_chat_fn(llm: LLMClient | None = None, temperature: float = TEMPERATU
 
 
 def _accumulate(usage: dict, result: dict | None) -> None:
+    """累加状态机单步 LLM 调用的 Token、耗时、调用次数与缓存命中统计。"""
     if not result:
         return
     usage["prompt_tokens"] = usage.get("prompt_tokens", 0) + int(result.get("prompt_tokens", 0) or 0)
@@ -49,6 +51,7 @@ def _accumulate(usage: dict, result: dict | None) -> None:
 
 
 def _trace(trace, **kwargs) -> None:
+    """在提供 TraceWriter 时安全写入单步状态机轨迹，否则静默忽略。"""
     if trace is not None:
         trace.write(**kwargs)
 

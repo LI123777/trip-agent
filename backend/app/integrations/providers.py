@@ -65,17 +65,20 @@ SOURCE_LABELS = {
 
 
 def _realtime_enabled() -> bool:
+    """检查 COST_REALTIME 环境变量开关，决定是否允许访问外部实时票价/房价数据源。"""
     raw = os.getenv("COST_REALTIME", "1").lower()
     return raw not in ("0", "false", "no", "off")
 
 
 def _effective_cmd(env_name: str, fallback: str) -> str:
+    """读取外部 MCP 启动命令（优先实时环境变量，允许显式设空字符串覆盖配置默认值）。"""
     if env_name in os.environ:
         return os.getenv(env_name, "").strip()
     return (fallback or "").strip()
 
 
 def _use_live_travel_mcp() -> bool:
+    """判断是否同时启用内置实时出行 MCP 开关且配置了可用的高德 Web Service Key。"""
     if "USE_LIVE_TRAVEL_MCP" in os.environ:
         enabled = os.getenv("USE_LIVE_TRAVEL_MCP", "1").lower() not in ("0", "false", "no", "off")
     else:
@@ -85,12 +88,14 @@ def _use_live_travel_mcp() -> bool:
 
 
 def _live_travel_mcp_cmd() -> list[str] | None:
+    """在实时模式与高德 Key 均就绪时返回内置 mcp_travel_server 启动命令，否则返回 None。"""
     if not _realtime_enabled() or not _use_live_travel_mcp():
         return None
     return [sys.executable, "-m", "app.integrations.mcp_travel_server"]
 
 
 def _cache_get(key: str) -> dict | None:
+    """读取 30 分钟 TTL 内存价格/车次缓存，过期条目自动剔除。"""
     item = _CACHE.get(key)
     if item is None:
         return None
@@ -112,6 +117,7 @@ def clear_cache() -> None:
 # ---------------- 城际路费（12306 MCP / 高德铁路 MCP / 高德驾车 / 估算） ----------------
 
 def _tier_estimate(distance_km: float) -> dict:
+    """按城际直线距离分档（<=700km 高铁 / <=1600km 高铁或飞机 / >1600km 飞机）估算单程基础票价。"""
     if distance_km <= 700:
         mode, rate, minimum = "高铁", 0.45, 60.0
     elif distance_km <= 1600:
@@ -123,6 +129,7 @@ def _tier_estimate(distance_km: float) -> dict:
 
 
 def _extract_travel_date(raw: Any) -> str:
+    """从请求 dates 字段提取不早于今天的 YYYY-MM-DD 出行日；缺失或已过期时默认取明天。"""
     text = str(raw or "")
     match = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", text)
     today = dt.date.today()
@@ -200,6 +207,7 @@ def _parse_12306_station_codes(payload: Any, origin: str, destination: str) -> t
 
 
 def _parse_duration_min(text: str, dep_time: str, arr_time: str) -> int:
+    """解析车次历时为分钟数（依次兼容中文小时分、HH:MM 历时及发到时刻跨午夜差值）。"""
     m_cn = re.search(r"(\d+)\s*(?:小时|时)\s*(\d+)?\s*(?:分|分钟)?", text)
     if m_cn:
         return int(m_cn.group(1)) * 60 + int(m_cn.group(2) or 0)
@@ -421,6 +429,7 @@ def _railway_12306_mcp(request: dict) -> dict | None:
 
 
 def _normalize_mcp_travel(payload: dict, request: dict) -> dict:
+    """将各类交通 MCP 返回（结构化 JSON 或 12306 纯文本）统一规范为标准城际路费结构。"""
     travelers = max(int(request.get("travelers") or 1), 1)
     if isinstance(payload, dict) and set(payload.keys()) == {"text"}:
         parsed_12306 = _parse_12306_tickets(
@@ -471,6 +480,7 @@ def _http_get_json(url: str, params: dict, headers: dict, timeout: float = 5.0) 
 
 
 def _amap_route(request: dict) -> dict | None:
+    """调用高德驾车路径规划获取城际实际公路里程，用于 MCP 不可用时的里程折算降级。"""
     if not settings.amap_api_key:
         return None
     origin_center = city_center(str(request.get("origin_city") or ""))
@@ -531,6 +541,7 @@ def _amap_route(request: dict) -> dict | None:
 
 
 def get_travel_cost(request: dict) -> dict:
+    """获取城际往返路费（30m 缓存 + 5 级优雅降级：12306 MCP -> 自定义交通 MCP -> 内置高德铁路 MCP -> 高德里程 -> 球面距离估算）。"""
     origin = str(request.get("origin_city") or "").strip()
     destination = str(request.get("city") or "").strip()
     travelers = max(int(request.get("travelers") or 1), 1)
@@ -795,6 +806,7 @@ def _hotel_nights(request: dict) -> int:
 
 
 def _hotel_estimate(request: dict) -> dict:
+    """离线保底酒店估算：按档次基准价 × 城市物价系数 × 房间数 × 入住晚数计算住宿费用。"""
     level = clamp_hotel_level(request.get("hotel_level"))
     nights = _hotel_nights(request)
     guests = max(int(request.get("travelers") or 1), 1)
@@ -901,6 +913,7 @@ def _extract_prices(payload: Any) -> list[dict]:
 
 
 def _ctrip_hotel(request: dict) -> dict | None:
+    """查询配置的携程/OTA 酒店 HTTP API，从返回报价中取最低单晚价计算住宿总费用。"""
     if not settings.ctrip_hotel_api_url or not settings.ctrip_hotel_api_key:
         return None
     level = clamp_hotel_level(request.get("hotel_level"))
@@ -964,6 +977,7 @@ def _hotel_mcp(
     tool: str | None = None,
     server_name: str = "hotel",
 ) -> dict | None:
+    """通过 MCP 连接池调用外部或内置酒店检索工具，兼容结构化数组与任意嵌套/文本价格提取。"""
     target_cmd = cmd or _effective_cmd("HOTEL_MCP_CMD", settings.hotel_mcp_cmd)
     if not target_cmd:
         return None
@@ -1037,6 +1051,7 @@ def _hotel_mcp(
 
 
 def get_hotel_price(request: dict) -> dict:
+    """获取住宿费用（30m 缓存 + 5 级优雅降级：携程 API -> 外部酒店 MCP -> 内置高德酒店 MCP -> 本地酒店名录 -> 档次估算）。"""
     nights = _hotel_nights(request)
     if nights <= 0:
         return {
@@ -1098,6 +1113,7 @@ def get_hotel_price(request: dict) -> dict:
 
 
 def provider_status() -> dict:
+    """汇总当前所有外部数据提供方开关、已挂载 MCP 池状态与降级链配置（供 /integrations/status 返回）。"""
     railway_cmd = _effective_cmd("RAILWAY_MCP_CMD", settings.railway_mcp_cmd)
     travel_cmd = _effective_cmd("TRAVEL_MCP_CMD", settings.travel_mcp_cmd)
     hotel_cmd = _effective_cmd("HOTEL_MCP_CMD", settings.hotel_mcp_cmd)

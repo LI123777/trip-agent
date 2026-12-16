@@ -355,6 +355,7 @@ function dayThemeLabel(day: DayPlan): string {
   return '城市漫游'
 }
 
+/** 提取行程中所有非美食景点并附上日期与当日主题，组装供地图组件渲染的点位数组。 */
 const mapPoints = computed<MapPoint[]>(() => {
   const points: MapPoint[] = []
   const startRaw = trip.value?.request.dates
@@ -393,6 +394,7 @@ const localTransportPerDay = computed(() => {
   const days = trip.value?.request.days || 1
   return Math.round((breakdown.value?.local_transport ?? 0) / Math.max(days, 1))
 })
+/** 按天分摊费用账单：餐饮与市内交通按天均摊，城际往返路费计入第 1 天，住宿仅计入过夜天。 */
 const dailyCosts = computed(() => {
   const days = trip.value?.itinerary.days ?? []
   const b = breakdown.value
@@ -418,6 +420,7 @@ const CATEGORY_INFO: Record<string, { label: string; emoji: string; gradient: st
 function categoryInfo(category?: string) {
   return CATEGORY_INFO[category ?? ''] ?? CATEGORY_INFO.attraction
 }
+/** 为单日行程挑选 1 处最具代表性的重点景点（优先有实景图且评分最高者）用于画廊展示。 */
 function highlightForDay(day: DayPlan) {
   const candidates = day.spots.filter((spot) => spot.category !== 'food')
   const withPhoto = candidates.filter((spot) => spot.photo)
@@ -491,6 +494,7 @@ function cancelRevise() {
   reviseController?.abort()
 }
 
+/** 发起流式局部行程修订：支持按范围锁定其余天数、实时更新等待进度，成功后跳转到新版本结果页。 */
 async function revise() {
   if (!trip.value) return
   const instruction = adjustNote.value.trim()

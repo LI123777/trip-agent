@@ -53,6 +53,7 @@ def _amap_key() -> str:
 
 
 def _http_get(url: str, params: dict[str, Any], timeout: float = 6.0) -> dict[str, Any]:
+    """同步发起带超时的 HTTP GET 请求并返回 JSON 对象字典。"""
     with httpx.Client(timeout=timeout) as client:
         resp = client.get(url, params=params)
         resp.raise_for_status()
@@ -61,6 +62,7 @@ def _http_get(url: str, params: dict[str, Any], timeout: float = 6.0) -> dict[st
 
 
 def _parse_positive_float(raw: Any) -> float | None:
+    """从含货币符号或单位的字符串/数值中提取大于 0 的浮点数，非法或非正值返回 None。"""
     if raw in (None, "", [], {}):
         return None
     text = str(raw).replace("¥", "").replace("元", "").replace(",", "").strip()
@@ -75,6 +77,7 @@ def _parse_positive_float(raw: Any) -> float | None:
 
 
 def _fmt_amap_hhmm(raw: Any) -> str:
+    """将高德 4 位发到时刻（如 '0830'）格式化为标准 'HH:MM'。"""
     text = str(raw or "").strip()
     if len(text) == 4 and text.isdigit():
         return f"{text[:2]}:{text[2:]}"
@@ -82,6 +85,7 @@ def _fmt_amap_hhmm(raw: Any) -> str:
 
 
 def _pick_railway_fare(railway: dict[str, Any], transit_fee: float | None) -> tuple[float | None, list[dict[str, Any]]]:
+    """从高德铁路席别列表中按常用优先级（二等座 > 硬座 > 一等座 > 卧铺）选取代表单程票价。"""
     spaces_out: list[dict[str, Any]] = []
     for item in railway.get("spaces") or []:
         if not isinstance(item, dict):
@@ -103,6 +107,7 @@ def _pick_railway_fare(railway: dict[str, Any], transit_fee: float | None) -> tu
 
 
 def _parse_railway_transits(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """解析高德跨城公交/铁路路径响应，提取去重后的车次号、发到站、历时与席别票价列表。"""
     route = payload.get("route") or {}
     transits = route.get("transits") or []
     trains: list[dict[str, Any]] = []
@@ -709,6 +714,7 @@ def _error(request_id: Any, message: str) -> None:
 
 
 def handle(message: dict[str, Any]) -> None:
+    """MCP JSON-RPC 2.0 请求分发器：处理 initialize、tools/list 与 tools/call 并回写标准响应。"""
     method = message.get("method")
     request_id = message.get("id")
     if method == "initialize":
@@ -745,6 +751,7 @@ def handle(message: dict[str, Any]) -> None:
 
 
 def main() -> int:
+    """stdio MCP Server 主循环：逐行读取 stdin JSON-RPC 消息并交由 handle 处理。"""
     for line in sys.stdin:
         line = line.strip()
         if not line:

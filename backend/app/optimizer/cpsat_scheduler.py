@@ -34,6 +34,7 @@ INTEREST_CATEGORIES = {
 
 
 def _travel_minutes(poi_a: dict, poi_b: dict) -> int:
+    """计算两点间保守通勤分钟数（以 STRICT_ROAD_FACTOR=1.5 放大路网系数，确保通过独立严格时间校验）。"""
     distance = haversine_km(poi_a["lat"], poi_a["lon"], poi_b["lat"], poi_b["lon"])
     return travel_minutes(distance * STRICT_ROAD_FACTOR / 1.35)
 
@@ -215,6 +216,7 @@ def _fallback(request: dict, candidates: list[dict], pois: dict) -> dict | None:
 
 
 def _parse_start_min(options: dict) -> int:
+    """从 solver_options 解析每日最早出发分钟数（钳制在 06:00–18:00，非法或缺失时回退默认 09:00）。"""
     raw = options.get("earliest_start_min")
     if isinstance(raw, (int, float)):
         return max(6 * 60, min(int(raw), 18 * 60))

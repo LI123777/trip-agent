@@ -36,6 +36,7 @@ def _tokenize_list(text: str) -> list[str]:
 
 
 def _tokenize(text: str) -> set[str]:
+    """返回去重后的中英混合分词集合（供旧版词重叠基线计算交集）。"""
     return set(_tokenize_list(text))
 
 
@@ -66,6 +67,7 @@ class _BM25Index:
         }
 
     def search(self, query: str, *, city: str | None = None, top_k: int = 8) -> list[dict]:
+        """执行 Okapi BM25 词法打分：先按 city 元数据硬过滤，再累加词项 Lucene-IDF 得分取 Top-K。"""
         query_terms = _tokenize_list(query)
         if not query_terms or self.doc_count == 0:
             return []
@@ -105,6 +107,7 @@ _BM25_CACHE: tuple[int, int, _BM25Index] | None = None
 
 
 def _get_bm25_index(chunks: list[dict]) -> _BM25Index:
+    """按语料列表对象标识与长度缓存 BM25 内存倒排索引，避免每次检索重复分词建索引。"""
     global _BM25_CACHE
     cache_key = (id(chunks), len(chunks))
     if _BM25_CACHE is not None and _BM25_CACHE[0] == cache_key[0] and _BM25_CACHE[1] == cache_key[1]:
@@ -187,6 +190,7 @@ def rrf_fuse(
 
 
 async def vector_search(query: str, city: str | None = None, top_k: int = 8) -> list[dict]:
+    """执行语义向量召回：计算查询向量并在线程池查 ChromaStore，将余弦距离转为 [0, 1] 相似度分。"""
     if not settings.embedding_api_key:
         return []
     embedding = (await embed_texts([query]))[0]

@@ -23,6 +23,7 @@ _CACHE_STATS = {"hits": 0, "misses": 0, "mem_hits": 0, "redis_hits": 0}
 
 
 def rerank_enabled() -> bool:
+    """判断是否启用精排开关且已配置 RERANK_API_KEY。"""
     raw = os.getenv("RERANK_ENABLED", "1" if settings.rerank_enabled else "0").lower()
     if raw in ("0", "false", "no", "off"):
         return False
@@ -47,12 +48,14 @@ def clear_rerank_cache() -> None:
 
 
 def rerank_cache_stats() -> dict[str, int | float]:
+    """返回精排双级缓存（L1 内存 / L2 Redis）的命中次数、未命中次数与命中率快照。"""
     total = _CACHE_STATS["hits"] + _CACHE_STATS["misses"]
     hit_rate = round(_CACHE_STATS["hits"] / total, 4) if total else 0.0
     return {**_CACHE_STATS, "total": total, "hit_rate": hit_rate}
 
 
 def _mem_get(key: str) -> list[dict] | None:
+    """读取 L1 进程内 LRU 精排缓存并将命中键移至最近使用端。"""
     cached = _MEM_CACHE.get(key)
     if cached is not None:
         _MEM_CACHE.move_to_end(key)
@@ -60,6 +63,7 @@ def _mem_get(key: str) -> list[dict] | None:
 
 
 def _mem_set(key: str, value: list[dict]) -> None:
+    """写入 L1 进程内 LRU 精排缓存，超容量上限时淘汰最久未用项。"""
     _MEM_CACHE[key] = value
     _MEM_CACHE.move_to_end(key)
     while len(_MEM_CACHE) > RERANK_MEM_CACHE_MAX:
@@ -72,6 +76,7 @@ def _apply_cached_scores(
     *,
     top_k: int,
 ) -> list[dict]:
+    """将全量缓存的精排分重新映射回当前候选列表并按分降序切片，使同一缓存可复用于不同 top_k。"""
     by_id = {str(item.get("id") or idx): item for idx, item in enumerate(hits)}
     out: list[dict] = []
     for entry in scored_entries:

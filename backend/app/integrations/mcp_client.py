@@ -40,9 +40,11 @@ class MCPClient:
         return self._process.pid if self._process is not None else None
 
     def is_alive(self) -> bool:
+        """检查底层 MCP 子进程是否仍在运行。"""
         return self._process is not None and self._process.poll() is None
 
     def open(self) -> "MCPClient":
+        """拉起 MCP stdio 子进程、启动读写守护线程并完成 JSON-RPC initialize 握手。"""
         if self.is_alive():
             return self
         self.close()
@@ -87,6 +89,7 @@ class MCPClient:
         return self.open()
 
     def close(self) -> None:
+        """优雅终止 MCP 子进程（超时则强制 kill）并释放进程句柄。"""
         if self._process is None:
             return
         try:
@@ -105,22 +108,26 @@ class MCPClient:
 
     # ---------- 读写 ----------
     def _read_stdout(self) -> None:
+        """后台守护线程：持续按行读取子进程 stdout 并投递到响应队列，EOF 时写入 None 哨兵。"""
         assert self._process and self._process.stdout
         for line in self._process.stdout:
             self._queue.put(line)
         self._queue.put(None)
 
     def _read_stderr(self) -> None:
+        """后台守护线程：消费子进程 stderr 日志，避免缓冲区写满导致子进程阻塞。"""
         assert self._process and self._process.stderr
         for line in self._process.stderr:
             print(f"[mcp stderr] {line.rstrip()}", file=sys.stderr, flush=True)
 
     def _send(self, payload: dict) -> None:
+        """将 JSON-RPC 消息按行序列化写入子进程 stdin 并立即刷新。"""
         assert self._process and self._process.stdin
         self._process.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
         self._process.stdin.flush()
 
     def _read_response(self, request_id: int, deadline: float) -> dict | None:
+        """在截止时间前从响应队列筛选与 request_id 匹配的 JSON-RPC 回复，忽略非 JSON 噪声行。"""
         while time.time() < deadline:
             try:
                 line = self._queue.get(timeout=max(0.05, deadline - time.time()))
@@ -140,6 +147,7 @@ class MCPClient:
         return None
 
     def _request(self, method: str, params: dict | None = None) -> dict | None:
+        """加锁发送带递增 id 的 JSON-RPC 请求并阻塞等待响应；若返回 error 字段则抛出 MCPError。"""
         with self._lock:
             request_id = self._next_id
             self._next_id += 1
@@ -153,14 +161,17 @@ class MCPClient:
         return response.get("result")
 
     def _notify(self, method: str, params: dict | None = None) -> None:
+        """发送无需回复的 JSON-RPC 单向通知（如 notifications/initialized）。"""
         self._send({"jsonrpc": "2.0", "method": method, "params": params or {}})
 
     # ---------- 工具 ----------
     def list_tools(self) -> list[dict]:
+        """向 MCP Server 请求 tools/list，返回工具元数据与 JSON Schema 定义列表。"""
         result = self._request("tools/list", {})
         return (result or {}).get("tools") or []
 
     def call_tool(self, name: str, arguments: dict) -> dict:
+        """调用指定 MCP 工具并将文本 JSON 或 structuredContent 统一规范化为 dict 返回。"""
         result = self._request("tools/call", {"name": name, "arguments": arguments})
         if result is None:
             raise MCPError(f"tool {name} timeout")

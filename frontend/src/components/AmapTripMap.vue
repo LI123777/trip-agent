@@ -262,6 +262,7 @@ const canToggleBubbleDensity = computed(
   () => selectedDay.value === 0 && filteredPoints.value.length > dayNumbers.value.length && filteredPoints.value.length > 4,
 )
 
+/** 控制照片气泡显示密度：查看“全部天”且点位较多时默认仅展开每日精选点位，防止地图过度拥挤。 */
 function shouldShowBubble(point: MapPoint): boolean {
   if (selectedDay.value !== 0) return true
   if (filteredPoints.value.length <= 4) return true
@@ -297,7 +298,10 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;')
 }
 
-// 示意底图坐标布局：预留右侧 26% 宽度给 112px 照片气泡，避免边缘裁切
+/**
+ * 示意底图坐标布局：将经纬度归一化到画布并预留右侧 26% 宽度给 112px 照片气泡，
+ * 随后执行 8 轮轻量排斥迭代缓解远郊离群点导致的市区点位堆叠。
+ */
 const schematic = computed(() => {
   const list = filteredPoints.value
   if (!list.length) return null
@@ -385,6 +389,7 @@ function clearOverlays() {
   }
 }
 
+/** 构造高德 InfoWindow 弹窗 HTML：随浅色/深空主题动态配色，并对所有点位文本做 HTML 转义防 XSS。 */
 function buildInfoWindowHtml(point: MapPoint, isDark: boolean): string {
   const bg = isDark ? '#1c1c21' : '#ffffff'
   const fg = isDark ? '#f5f5f7' : '#141416'
@@ -420,6 +425,7 @@ function buildInfoWindowHtml(point: MapPoint, isDark: boolean): string {
   `
 }
 
+/** 在高德 JS 2.0 地图上重绘双层覆盖物（🚩D1 标点、可选照片气泡、带方向虚线路径及点击弹窗）并自适应视野。 */
 function renderOverlays() {
   if (!window.AMap || !mapInstance.value) return
   clearOverlays()
@@ -561,6 +567,7 @@ function renderOverlays() {
   }
 }
 
+/** 动态注入安全密钥与高德地图 JS 2.0 脚本（复用已存在的 loader 标签，避免重复挂载）。 */
 function ensureMapScript(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.AMap) {
@@ -587,6 +594,7 @@ function ensureMapScript(): Promise<void> {
   })
 }
 
+/** 初始化高德交互地图实例并同步当前浅色/深空底图样式；加载失败时自动降级到示意底图。 */
 async function initMap() {
   if (!amapKey || validPoints.value.length === 0) return
   await nextTick()

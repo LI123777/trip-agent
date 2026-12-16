@@ -89,6 +89,7 @@ class _GraphRuntime:
 
 
 def _get_runtime(config: RunnableConfig) -> _GraphRuntime:
+    """从 RunnableConfig.configurable 中提取本次运行的非序列化依赖（chat_fn / toolbox / SSE 回调），保证 State 纯可序列化。"""
     configurable = (config or {}).get("configurable") or {}
     runtime = configurable.get("runtime")
     if not isinstance(runtime, _GraphRuntime):

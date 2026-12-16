@@ -21,6 +21,7 @@ from app.integrations.mcp_client import MCPClient, MCPError, parse_command
 
 
 def _safe_identifier(raw: str) -> str:
+    """将服务名或工具名清洗为仅含字母数字下划线的合法 OpenAI tool 标识符片段。"""
     cleaned = re.sub(r"[^a-zA-Z0-9_]+", "_", str(raw or "mcp")).strip("_")
     return cleaned or "mcp"
 
@@ -36,6 +37,7 @@ class CircuitBreaker:
 
     @property
     def state(self) -> str:
+        """返回熔断器当前三态：closed（正常）/ open（冷却快失败）/ half_open（冷却到期允许试探）。"""
         if self.opened_at is None:
             return "closed"
         if time.time() - self.opened_at >= self.recovery_timeout_sec:
@@ -43,14 +45,17 @@ class CircuitBreaker:
         return "open"
 
     def allow_request(self) -> bool:
+        """判断当前是否放行请求（仅熔断 open 期内直接拒绝）。"""
         return self.state != "open"
 
     def record_success(self) -> None:
+        """记录成功调用并重置连续失败计数与熔断时间戳（恢复 closed）。"""
         self.total_calls += 1
         self.consecutive_failures = 0
         self.opened_at = None
 
     def record_failure(self) -> None:
+        """记录失败调用；连续失败达到阈值时开启熔断进入冷却期。"""
         self.total_calls += 1
         self.total_failures += 1
         self.consecutive_failures += 1
@@ -77,11 +82,13 @@ class MCPConnectionPool:
         self._slots: dict[tuple[str, ...], _ServerSlot] = {}
 
     def _normalize_command(self, command: str | list[str] | tuple[str, ...]) -> tuple[str, ...]:
+        """将命令字符串或参数列表规范化为可哈希元组，用作连接池槽位缓存键。"""
         if isinstance(command, str):
             return tuple(parse_command(command))
         return tuple(str(part) for part in command)
 
     def _get_slot(self, command: str | list[str] | tuple[str, ...], *, name: str = "", timeout: float = 6.0) -> _ServerSlot:
+        """线程安全获取或创建指定命令对应的常驻服务槽位（含独立互斥锁与熔断器）。"""
         key = self._normalize_command(command)
         with self._guard:
             slot = self._slots.get(key)
@@ -101,6 +108,7 @@ class MCPConnectionPool:
             return slot
 
     def _ensure_client(self, slot: _ServerSlot) -> MCPClient:
+        """确保槽位内存在存活的 MCPClient；若原进程已退出则清理并重建握手。"""
         if slot.client is not None and slot.client.is_alive():
             return slot.client
         if slot.client is not None:
@@ -111,6 +119,7 @@ class MCPConnectionPool:
         return client
 
     def _run_with_reconnect(self, slot: _ServerSlot, fn):
+        """在槽位锁与熔断保护下执行 MCP 操作：首次失败自动关闭并重连试一次，二次失败计入熔断。"""
         with slot.lock:
             if not slot.breaker.allow_request():
                 raise MCPError(f"MCP server '{slot.name}' circuit breaker is open")
@@ -140,6 +149,7 @@ class MCPConnectionPool:
         timeout: float = 6.0,
         refresh: bool = False,
     ) -> list[dict]:
+        """获取指定 MCP Server 的工具清单，进程存活期间优先命中槽位内存缓存。"""
         slot = self._get_slot(command, name=server_name, timeout=timeout)
         if not refresh and slot.tools_cache is not None and slot.client is not None and slot.client.is_alive():
             return list(slot.tools_cache)
@@ -156,6 +166,7 @@ class MCPConnectionPool:
         server_name: str = "",
         timeout: float = 6.0,
     ) -> dict:
+        """通过连接池复用常驻进程调用指定 MCP 工具（自带断线重连与熔断保护）。"""
         slot = self._get_slot(command, name=server_name, timeout=timeout)
         return self._run_with_reconnect(slot, lambda client: client.call_tool(tool_name, arguments))
 
@@ -199,6 +210,7 @@ class MCPConnectionPool:
         return schemas, routing
 
     def status(self) -> dict:
+        """汇总所有已登记 MCP 槽位的存活状态、PID、熔断状态与累计调用统计（供监控端点展示）。"""
         with self._guard:
             slots = list(self._slots.values())
         servers_info = []
@@ -218,6 +230,7 @@ class MCPConnectionPool:
         return {"connected_servers": sum(1 for item in servers_info if item["alive"]), "servers": servers_info}
 
     def close_all(self) -> None:
+        """关闭连接池内全部常驻 MCP 子进程并清空槽位缓存（应用退出或测试清理时调用）。"""
         with self._guard:
             slots = list(self._slots.values())
             self._slots.clear()

@@ -36,6 +36,7 @@ DEFAULT_TRAVELERS = 1
 
 
 def clamp_hotel_level(value: str | None) -> str:
+    """将酒店档次规范化为合法枚举（经济型 / 舒适型 / 豪华型），非法值回退舒适型。"""
     return value if value in HOTEL_LEVELS else DEFAULT_HOTEL_LEVEL
 
 
@@ -102,6 +103,7 @@ def intercity_estimate(request: dict) -> dict:
 
 
 def _resolve_spot_geo(spot: dict, poi_map: dict | None) -> dict | None:
+    """从点位自身或城市 POI 映射中解析名称与经纬度，用于计算段间市内公交/地铁换乘。"""
     poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
     lat = spot.get("lat") if spot.get("lat") is not None else poi.get("lat")
     lon = spot.get("lon") if spot.get("lon") is not None else poi.get("lon")
@@ -115,6 +117,7 @@ def _resolve_spot_geo(spot: dict, poi_map: dict | None) -> dict | None:
 
 
 def _collect_local_transit_legs(city: str, itinerary: dict | None, poi_map: dict | None) -> list[dict]:
+    """按天串联相邻景点并调用实时公交/地铁查询；跳过 <250m 步行段且受 MAX_LIVE_TRANSIT_LEGS 上限控耗时。"""
     if not city or not itinerary:
         return []
     from app.integrations.providers import get_local_transit

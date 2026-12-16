@@ -9,6 +9,7 @@ export interface StreamCallbacks {
   signal?: AbortSignal
 }
 
+/** 同步 POST 生成行程（适用于快速规划等非流式引擎）。 */
 export async function generateTrip(request: TravelRequest, engine: Engine = 'g3'): Promise<GenerateResponse> {
   const { data } = await client.post<GenerateResponse>('/trip/generate', request, { params: { engine } })
   return data
@@ -19,6 +20,7 @@ export async function getTrip(id: number | string): Promise<TripDetail> {
   return data
 }
 
+/** 消费后端 SSE 事件流：按双换行分块解析 start / step / done / error，实时回调每步进度并返回最终行程。 */
 async function consumeSse(url: string, body: unknown, callbacks: StreamCallbacks = {}): Promise<GenerateResponse> {
   const response = await fetch(url, {
     method: 'POST',
@@ -84,6 +86,7 @@ async function consumeSse(url: string, body: unknown, callbacks: StreamCallbacks
   return finalResponse
 }
 
+/** 流式生成行程：实时推送预检、检索与路线编排步骤，并支持通过 AbortSignal 中断。 */
 export async function generateTripStream(
   request: TravelRequest,
   engine: Engine = 'hybrid',
@@ -92,6 +95,7 @@ export async function generateTripStream(
   return consumeSse(`/api/trip/generate/stream?engine=${encodeURIComponent(engine)}`, request, callbacks)
 }
 
+/** 流式多轮修订行程：提交局部调整范围与自然语言指令，返回新版本行程与变更 Diff。 */
 export async function reviseTripStream(
   id: number | string,
   instruction: string,

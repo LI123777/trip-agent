@@ -23,6 +23,7 @@ class EmbeddingClient:
         self.client = AsyncOpenAI(api_key=settings.embedding_api_key, base_url=self.base_url)
 
     def _effective_batch_size(self, requested: int) -> int:
+        """按服务商约束裁剪单批大小：阿里云百炼 text-embedding-v* 单批硬上限为 10 条，避免 HTTP 400。"""
         base = (self.base_url or "").lower()
         model = (self.model or "").lower()
         if "dashscope" in base or "aliyuncs.com" in base or model.startswith("text-embedding-v"):
@@ -30,6 +31,7 @@ class EmbeddingClient:
         return max(1, requested)
 
     async def embed(self, texts: list[str], batch_size: int = 32) -> list[list[float]]:
+        """分批生成文本向量并逐批上报 rag_embedding Token 与耗时指标到遥测上下文。"""
         vectors: list[list[float]] = []
         step = self._effective_batch_size(batch_size)
         for start in range(0, len(texts), step):
@@ -52,4 +54,5 @@ class EmbeddingClient:
 
 
 async def embed_texts(texts: list[str]) -> list[list[float]]:
+    """便捷入口：使用默认 EmbeddingClient 批量计算文本向量。"""
     return await EmbeddingClient().embed(texts)

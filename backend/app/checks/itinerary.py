@@ -7,6 +7,7 @@ DAY_LIMIT_MIN = 600  # 10 小时
 
 
 def schema_valid(itinerary: dict) -> dict:
+    """校验行程基础结构完整性（city / days / day / spots / poi_id / name 必备字段）。"""
     if not isinstance(itinerary, dict):
         return {"ok": False, "error_type": "schema", "detail": "not an object"}
     if "city" not in itinerary or "days" not in itinerary:
@@ -21,6 +22,7 @@ def schema_valid(itinerary: dict) -> dict:
 
 
 def city_consistency(itinerary: dict, pois: dict) -> dict:
+    """校验跨城一致性：已存在的每个点位所属城市必须与行程目标城市一致，防跨城幻觉。"""
     city = itinerary.get("city")
     for day in itinerary.get("days", []):
         for spot in day.get("spots", []):
@@ -31,6 +33,7 @@ def city_consistency(itinerary: dict, pois: dict) -> dict:
 
 
 def poi_exists(itinerary: dict, pois: dict) -> dict:
+    """校验点位真实性：所有 poi_id 均须存在于当前城市 POI 目录，杜绝编造景点。"""
     for day in itinerary.get("days", []):
         for spot in day.get("spots", []):
             if spot["poi_id"] not in pois:
@@ -39,6 +42,7 @@ def poi_exists(itinerary: dict, pois: dict) -> dict:
 
 
 def day_count_ok(itinerary: dict, request: dict) -> dict:
+    """校验行程天数是否与用户请求的 days 严格一致（多轮修订防丢天）。"""
     expected = request["days"]
     actual = len(itinerary.get("days", []))
     if actual != expected:
@@ -47,6 +51,7 @@ def day_count_ok(itinerary: dict, request: dict) -> dict:
 
 
 def no_duplicate(itinerary: dict) -> dict:
+    """校验全局去重：跨所有天数不得重复安排同一 poi_id。"""
     seen = set()
     for day in itinerary.get("days", []):
         for spot in day.get("spots", []):
@@ -57,6 +62,7 @@ def no_duplicate(itinerary: dict) -> dict:
 
 
 def budget_ok(itinerary: dict, request: dict, pois: dict) -> dict:
+    """校验全费用预算约束：门票 + 酒店 + 餐饮 + 市内交通 + 城际路费 <= budget_cny，并在 detail 中附明细。"""
     budget = request.get("budget_cny")
     if budget is None:
         return {"ok": True}
@@ -83,6 +89,7 @@ def budget_ok(itinerary: dict, request: dict, pois: dict) -> dict:
 
 
 def interest_match(itinerary: dict, request: dict, pois: dict) -> dict:
+    """校验兴趣覆盖率：请求含兴趣标签时，命中至少一个兴趣的点位占比须 >= 60%。"""
     interests = set(request.get("interests", []))
     if not interests:
         return {"ok": True}
@@ -97,6 +104,7 @@ def interest_match(itinerary: dict, request: dict, pois: dict) -> dict:
 
 
 def _parse_hhmm(value: object) -> int | None:
+    """严格解析 HH:MM 时间字符串为当日分钟数（0..1439），非法格式返回 None。"""
     if not isinstance(value, str):
         return None
     text = value.strip()
@@ -112,6 +120,7 @@ def _parse_hhmm(value: object) -> int | None:
 
 
 def time_feasible(itinerary: dict, pois: dict, limit_h: float = 10.0) -> dict:
+    """校验每日时空可行性：顺序核验时间段格式、无重叠、点间通勤足够、营业时间窗及单日跨度 <= limit_h。"""
     for day in itinerary.get("days", []):
         clock = 9 * 60
         day_start: int | None = None
@@ -188,6 +197,7 @@ CHECKS = (
 
 
 def run_all(itinerary: dict, request: dict, pois: dict) -> list[dict]:
+    """依次执行全部 8 类硬断言并隔离单条异常，返回供 Agent 自修复与评测消费的统一检查列表。"""
     results = []
     for name, check in CHECKS:
         try:

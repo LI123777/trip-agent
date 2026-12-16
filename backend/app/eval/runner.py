@@ -98,6 +98,7 @@ SYSTEM_G1 = (
 
 
 def cache_key(*, model: str, prompt_version: str, messages: list[dict], thinking: str, seed: int | None = None) -> str:
+    """计算评测响应的 SHA-256 缓存键（绑定模型/提示词版本/消息体/thinking 开关/seed，防换模型串缓存）。"""
     payload = json.dumps(
         {"model": model, "prompt_version": prompt_version, "messages": messages, "thinking": thinking, "seed": seed},
         ensure_ascii=False,
@@ -107,6 +108,7 @@ def cache_key(*, model: str, prompt_version: str, messages: list[dict], thinking
 
 
 def load_requests(path: str | Path, split: str = "all") -> list[dict]:
+    """从 JSONL 评测集加载请求样本，并按 split（all / dev / test）过滤。"""
     items = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
     if split != "all":
         items = [item for item in items if item.get("split") == split]
@@ -122,6 +124,7 @@ class _CachedChat:
         self.temperature = temperature
 
     async def __call__(self, system: str, user: str, prompt_version: str) -> dict:
+        """执行带本地文件缓存的单轮 JSON 对话：命中 fixtures 直接复放，未命中时调用 LLM 并落盘。"""
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user},
@@ -184,6 +187,7 @@ class _CachedToolChat:
         self.total_calls = 0
 
     async def __call__(self, messages: list[dict], tools: list[dict]) -> dict:
+        """执行带本地文件缓存的多轮工具调用（按工具清单分桶并保留 DeepSeek reasoning_content）。"""
         self.total_calls += 1
         tool_names = [t.get("function", {}).get("name", "") for t in tools]
         key = cache_key(
@@ -229,6 +233,7 @@ class _CachedToolChat:
 
 
 def weather_summary(result) -> str:
+    """将和风天气工具返回的前 3 天预报压缩为单行文本，供 G1 基线拼入提示词。"""
     if not getattr(result, "ok", False):
         return "天气不可用（忽略）"
     days = (result.data or {}).get("days") or []
@@ -240,6 +245,7 @@ def weather_summary(result) -> str:
 
 
 def build_messages(config: str, request: dict, pois: list[dict], context: dict | None = None) -> tuple[str, str]:
+    """按基线配置（g0 / g0plus / g1）组装 (system, user) 提示词对。"""
     user_request = json.dumps(request, ensure_ascii=False)
     if config == "g0":
         return SYSTEM_G0, f"用户需求：{user_request}"
@@ -260,6 +266,7 @@ def build_messages(config: str, request: dict, pois: list[dict], context: dict |
 
 
 async def prepare_g1_context(request: dict, pois: list[dict], trace: TraceWriter) -> dict:
+    """为 G1 工具增强基线顺序准备候选 POI、天气摘要与点间交通矩阵，并记录 JSONL 轨迹。"""
     city = request.get("city", "")
     step = 1
 
@@ -309,6 +316,7 @@ async def prepare_g1_context(request: dict, pois: list[dict], trace: TraceWriter
 
 
 def classify(parse_ok: bool, checks: list[dict]) -> str:
+    """按 JSON 解析与 8 类硬校验结果归类单条评测状态（silent_fail / success / partial）。"""
     if not parse_ok:
         return "silent_fail"
     if checks and all(item["ok"] for item in checks):
@@ -324,6 +332,7 @@ async def run_one(
     cache_dir: Path,
     semaphore: asyncio.Semaphore,
 ) -> dict:
+    """按 config 分发单条评测样本（g3 / g2 / agent / hybrid / langgraph / g0-g1）并返回标准化指标行。"""
     request = item["request"]
     city = request.get("city")
     pois = pois_by_city.get(city, [])
@@ -671,6 +680,7 @@ async def run_config(
     concurrency: int,
     cache_dir: Path,
 ) -> list[dict]:
+    """在指定并发度下跑完单一引擎配置的全部评测样本，按配置与样本 ID 稳定排序返回。"""
     llm = None if config == "g3" else LLMClient()
     cities = sorted({item["request"].get("city") for item in items if item["request"].get("city")}) or ["北京", "成都"]
     pois_by_city = {city: load_city_pois(city) for city in cities}
@@ -695,6 +705,7 @@ class EvalRunner:
     verify_cache: bool = False
 
     async def run(self, requests_path: str, configs: list[str] | None = None) -> list[dict]:
+        """按顺序运行多组评测配置并合并返回所有样本行。"""
         items = load_requests(requests_path, split=self.split)
         rows: list[dict] = []
         for config in configs or ["g0", "g0plus"]:
@@ -703,6 +714,7 @@ class EvalRunner:
 
 
 def _current_git_sha() -> str:
+    """读取当前仓库短提交哈希用于评测 manifest 溯源，无 git 环境时返回 unknown。"""
     try:
         return subprocess.check_output(
             ["git", "rev-parse", "--short", "HEAD"],
@@ -715,6 +727,7 @@ def _current_git_sha() -> str:
 
 
 def write_manifest(path: Path, rows: list[dict], meta: dict) -> None:
+    """将本次评测的 git_sha、模型名、温度、定价假设与提示词版本写入 manifest JSON 便于审计复现。"""
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_sha": _current_git_sha(),
@@ -736,6 +749,7 @@ def write_manifest(path: Path, rows: list[dict], meta: dict) -> None:
 
 
 async def main_async(args: argparse.Namespace) -> int:
+    """评测 CLI 异步主流程：加载请求、并发跑各引擎配置、落盘 JSONL/Manifest 并生成 Markdown 汇总表。"""
     requests_path = Path(args.requests)
     items = load_requests(requests_path, split=args.split)
     if args.limit:
@@ -775,6 +789,7 @@ async def main_async(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
+    """评测命令行入口：解析 --configs / --split / --concurrency 等参数并启动评测。"""
     parser = argparse.ArgumentParser(prog="app.eval.runner")
     parser.add_argument("--configs", nargs="+", default=["g0", "g0plus", "g1", "g2", "g2c", "g3"],
                         choices=list(ALL_CONFIGS))

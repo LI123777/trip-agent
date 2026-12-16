@@ -18,6 +18,7 @@ _RULES_CACHE: dict[str, tuple[tuple[int, int], dict]] = {}
 
 
 def clear_rules_cache() -> None:
+    """清空检索规则内存缓存，供测试或规则热重载后强制刷新。"""
     _RULES_CACHE.clear()
 
 
@@ -44,6 +45,7 @@ def load_retrieval_rules(path: Path | None = None) -> dict:
 
 
 def _iter_valid_rules(items: object) -> list[dict[str, list[str]]]:
+    """防御式校验并清洗规则条目，过滤非字符串/空触发词或空扩展词等非法配置。"""
     if not isinstance(items, list):
         return []
     valid: list[dict[str, list[str]]] = []
@@ -114,6 +116,7 @@ def rule_rewrite_query(
 
 
 def llm_rewrite_enabled() -> bool:
+    """检查是否开启 RAG_LLM_REWRITE 且配置了可用的 LLM Key。"""
     raw = os.getenv("RAG_LLM_REWRITE", "1" if settings.rag_llm_rewrite else "0").lower()
     if raw not in ("1", "true", "yes", "on"):
         return False

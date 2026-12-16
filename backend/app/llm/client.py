@@ -59,6 +59,7 @@ class LLMClient:
         thinking: str | None = None,
         max_retries: int = 2,
     ) -> LLMResult:
+        """执行单轮文本/JSON 对话：自动附带服务商思考模式参数并按指数退避重试瞬时故障。"""
         last_error: Exception | None = None
         for attempt in range(max_retries + 1):
             try:
@@ -88,6 +89,7 @@ class LLMClient:
         raise RuntimeError(f"LLM 调用失败（已重试 {max_retries} 次）：{last_error}")
 
     async def chat_json(self, *, system: str, user: str, **kwargs) -> tuple[dict, LLMResult]:
+        """以 JSON 模式调用对话接口并宽松解析返回对象，确保输出为 dict 类型。"""
         result = await self.chat(system=system, user=user, json_mode=True, **kwargs)
         parsed = parse_json_loose(result.content)
         if not isinstance(parsed, dict):
@@ -197,6 +199,7 @@ class LLMClient:
         raise RuntimeError(f"视觉模型调用失败（已重试 {max_retries} 次）：{last_error}")
 
     def image_client_ready(self) -> bool:
+        """判断当前环境是否具备视觉理解能力（已配独立视觉模型，或主模型原生支持多模态）。"""
         return bool(settings.vision_model or supports_native_vision(self.model))
 
 

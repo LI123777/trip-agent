@@ -35,6 +35,7 @@ STATUS_MAP = {
 
 
 async def _emit(on_event: EventCallback | None, event: dict) -> None:
+    """安全触发同步或异步 SSE 事件回调，隔离推送错误以免中断主业务。"""
     if on_event is None:
         return
     try:
@@ -55,6 +56,7 @@ def _record_solver_trace(tracker: UsageTracker, trace: list[dict]) -> None:
 
 
 def _build_token_usage(tracker: UsageTracker) -> TokenUsage:
+    """汇总 UsageTracker 中各阶段（LLM / RAG / 求解器）用量，构造标准 TokenUsage 响应。"""
     prompt_sum, completion_sum, total_sum = tracker.totals()
     stages = {name: StageUsage(**bucket) for name, bucket in tracker.to_stages_dict().items()}
     return TokenUsage(
@@ -66,6 +68,7 @@ def _build_token_usage(tracker: UsageTracker) -> TokenUsage:
 
 
 def _to_violation(item: dict) -> Violation:
+    """将硬断言失败项字典转换为 API 输出所需的 Violation 结构。"""
     return Violation(
         type=str(item.get("error_type") or item.get("check") or "unknown"),
         severity="high",
@@ -114,6 +117,7 @@ class TripService:
         revision_note: str = "",
         on_event: EventCallback | None = None,
     ) -> GenerateResponse:
+        """预检拦截统一出口：记录 preflight 轨迹与 honest_fail 响应、落盘 SQLite 并推送 SSE 结束事件。"""
         elapsed_ms = int((time.time() - started) * 1000)
         step = {
             "step": 0,
@@ -293,6 +297,7 @@ class TripService:
         return response
 
     def _load_trip_with_history(self, trip_id: int) -> tuple[TravelRequest, dict, str, list[dict]]:
+        """加载待修订行程及其所属 session_id 的完整版本链；旧记录若缺 session_id 会自动补写并提交。"""
         from app.core.errors import AppError
 
         with SessionLocal() as db:
@@ -309,6 +314,7 @@ class TripService:
             return request, current_itinerary, session_id, revisions
 
     def _session_revisions_in_db(self, db, session_id: str) -> list[dict]:
+        """按主键升序查询同会话全部历史行程，生成带版本号与变更摘要的血缘列表。"""
         if not session_id:
             return []
         rows = db.scalars(select(Trip).where(Trip.session_id == session_id).order_by(Trip.id.asc())).all()
@@ -331,6 +337,7 @@ class TripService:
         return items
 
     async def list_revisions(self, trip_id: int) -> list[dict]:
+        """异步查询某条行程所在会话的全部多轮修订版本链（无 session_id 时返回单版本记录）。"""
         def _query() -> list[dict]:
             from app.core.errors import AppError
 
@@ -519,6 +526,7 @@ class TripService:
         return response
 
     def _get_trip_sync(self, trip_id: int) -> dict:
+        """同步读取单条行程详情：补全 POI 坐标/图片、重算最新费用明细与硬校验结果并附同会话修订链。"""
         with SessionLocal() as db:
             trip = db.get(Trip, trip_id)
             if trip is None:
@@ -572,9 +580,11 @@ class TripService:
             }
 
     async def get_trip(self, trip_id: int) -> dict:
+        """在线程池异步获取行程完整详情，避免 SQLite 查询与费用估算阻塞事件循环。"""
         return await asyncio.to_thread(self._get_trip_sync, trip_id)
 
     def _save(self, request: TravelRequest, response: GenerateResponse) -> int:
+        """将生成的行程、违规项、Token 用量、Agent 轨迹及修订 Diff 持久化到 SQLite 并返回 trip_id。"""
         with SessionLocal() as db:
             trip = Trip(
                 request_json=request.model_dump_json(),
@@ -598,4 +608,5 @@ class TripService:
 
 
 def get_trip_service() -> TripService:
+    """FastAPI 依赖注入工厂：返回 TripService 实例。"""
     return TripService()
