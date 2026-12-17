@@ -17,7 +17,7 @@
   "open_source": "amap",
   "open_raw": "08:30-17:00(周一闭馆)；法定节假日及孙中山先生诞辰、逝世纪念日正常开放,墓室仅周二至周五开放(数据来源:江苏省文旅厅公共服务平台苏心游)",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.9,
   "business_area": "",
   "tel": "025-85769047",
@@ -29,8 +29,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/46bf800a21c42453ff756fc2b77c710f",
@@ -48,7 +47,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费预约"
  },
  {
   "id": "amap:B001907TGR",
@@ -68,7 +69,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.9,
   "business_area": "月牙湖",
   "tel": "025-84807923",
@@ -80,8 +81,7 @@
    "历史"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/6d9679442d9f514b78d55213b43d9417",
@@ -99,7 +99,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费预约"
  },
  {
   "id": "amap:B0KRJA8KZL",
@@ -119,7 +121,7 @@
   "open_source": "amap",
   "open_raw": "24小时营业",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.9,
   "business_area": "",
   "tel": "",
@@ -131,8 +133,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/413affea1c1fdccd0000009292336249?type=pic",
@@ -150,7 +151,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "开放道路免费"
  },
  {
   "id": "amap:B00191437W",
@@ -170,7 +173,7 @@
   "open_source": "amap",
   "open_raw": "09:00-22:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.9,
   "business_area": "夫子庙",
   "tel": "025-52209788",
@@ -184,8 +187,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/9e64a8689c6b079d5f0b86a354274188",
@@ -203,7 +205,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "开放街区免费（大成殿等小景点另计）"
  },
  {
   "id": "amap:B00190BMRC",
@@ -223,7 +227,7 @@
   "open_source": "amap",
   "open_raw": "08:30-17:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 35,
   "rating": 4.9,
   "business_area": "梅园",
   "tel": "025-84578716;025-84578888",
@@ -236,8 +240,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://aos-cdn-image.amap.com/sns/ugccomment/21acde57-d540-4737-974a-11b6c69d23de.jpg",
@@ -255,7 +258,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "成人票 35"
  },
  {
   "id": "amap:B0FFIWL1DU",
@@ -275,7 +280,7 @@
   "open_source": "amap",
   "open_raw": "周二至周日 09:00-17:00,节假日以官方通知为准",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "大行宫",
   "tel": "025-58598353",
@@ -291,8 +296,7 @@
    "艺术"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://aos-comment.amap.com/B0FFIWL1DU/comment/353036790d8bac02bcbc8c84bbac1ecf_2048_2048_80.jpg",
@@ -310,7 +314,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费预约"
  },
  {
   "id": "amap:B00190ANHZ",
@@ -330,7 +336,7 @@
   "open_source": "amap",
   "open_raw": "09:00-22:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "夫子庙",
   "tel": "025-52209788",
@@ -344,8 +350,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/8fd02cf1c04a8a5a91e32a5354d7a023",
@@ -363,7 +368,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "开放街区免费（大成殿等小景点另计）"
  },
  {
   "id": "amap:B0FFH62KNA",
@@ -383,7 +390,7 @@
   "open_source": "amap_split",
   "open_raw": "07:00-17:00；月初周一、15开放时间为:05:30-17:00,16:45停止入园,2026年春节期间07:00-18:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 10,
   "rating": 4.8,
   "business_area": "九华山",
   "tel": "025-57715595",
@@ -399,8 +406,7 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/query_pic?id=st653d2760-3b45-47e5-ad2c-7a027aea5997&user=search&operate=original",
@@ -418,7 +424,9 @@
     "title": "鸡鸣寺[南京市玄武区鸡鸣寺]"
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "香花券 10"
  },
  {
   "id": "amap:B0FFF90J6O",
@@ -450,10 +458,10 @@
    "美食"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFFFKG55",
@@ -473,7 +481,7 @@
   "open_source": "amap_split",
   "open_raw": "1月,12月 周一至周日 07:00-17:30；2月至11月 周一至周日 06:30-18:30；明孝陵博物馆:周二–周日09:00–17:00（16:30停止入馆），周一闭馆",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 70,
   "rating": 4.8,
   "business_area": "",
   "tel": "025-84431174",
@@ -489,8 +497,7 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/a9d8eb4d58561ffda8bb4ff08c8a4d2c",
@@ -508,7 +515,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "成人票 70"
  },
  {
   "id": "amap:B00190D1I8",
@@ -528,7 +537,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 90,
-  "ticket_cny": 40,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "大行宫",
   "tel": "025-89610840;025-89610845",
@@ -541,8 +550,7 @@
    "亲子"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:25:32.953413+00:00",
   "photo": "https://aos-comment.amap.com/B00190D1I8/comment/content_media_external_file_116029_ss__1771478710907_09039225.jpg",
@@ -560,7 +568,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B00190BJ76",
@@ -580,7 +590,7 @@
   "open_source": "assumed",
   "open_raw": "",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "热河南路",
   "tel": "025-84649423",
@@ -595,8 +605,7 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/ba2f0b3864e26b9c95b30c1e787f7b90",
@@ -614,7 +623,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B00190BBCZ",
@@ -634,7 +645,7 @@
   "open_source": "amap",
   "open_raw": "24小时营业",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "玄武湖",
   "tel": "025-83614286",
@@ -647,8 +658,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/ff2f4114639e0110ae96ae76ad0c0287",
@@ -666,7 +676,9 @@
     "title": "春季"
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B0019067HC",
@@ -686,7 +698,7 @@
   "open_source": "amap_split",
   "open_raw": "4月至10月 周一至周日 06:00-22:00；11月至12月,1月至3月 周一至周日 06:00-21:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "玄武湖",
   "tel": "025-83614286;025-85410103",
@@ -701,8 +713,7 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/530151b4f1816cfaea51b0b6c4a78577",
@@ -720,7 +731,9 @@
     "title": "情侣园"
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B00190BSET",
@@ -740,7 +753,7 @@
   "open_source": "amap",
   "open_raw": "09:00-22:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "夫子庙",
   "tel": "",
@@ -753,8 +766,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/2b5070db544281e34500647f99447487",
@@ -772,7 +784,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "沿岸免费（游船另计）"
  },
  {
   "id": "amap:B001905DFY",
@@ -792,7 +806,7 @@
   "open_source": "amap",
   "open_raw": "08:30-16:30",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 40,
   "rating": 4.8,
   "business_area": "红山",
   "tel": "025-85638430",
@@ -807,8 +821,7 @@
    "亲子"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/b3ffaac9ba7ae8c5b15ef439a76ed5e0",
@@ -826,7 +839,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "成人票 40"
  },
  {
   "id": "amap:B00190BU4S",
@@ -846,7 +861,7 @@
   "open_source": "amap",
   "open_raw": "24小时营业",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "中华门",
   "tel": "025-58776699;025-58776868",
@@ -859,8 +874,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/69e7ca3e4d0357955c61d1ec1682a587",
@@ -878,7 +892,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "开放街区免费"
  },
  {
   "id": "amap:B00190CS6P",
@@ -898,7 +914,7 @@
   "open_source": "amap",
   "open_raw": "24小时营业",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.8,
   "business_area": "",
   "tel": "025-84431174",
@@ -911,8 +927,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/72c44f5fd1da65af6128fdae808d237d",
@@ -930,7 +945,9 @@
     "title": "紫金山"
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "大景区开放免费（内部明孝陵/美龄宫等另计）"
  },
  {
   "id": "amap:B0K1VHTDRF",
@@ -962,10 +979,10 @@
    "美食"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFG7LRXG",
@@ -985,7 +1002,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "江北新区",
   "tel": "025-58154909",
@@ -1015,7 +1032,9 @@
     "url": "https://aos-comment.amap.com/B0FFG7LRXG/comment/BC6EC5CE_311F_4E3A_BAE7_F9D7DD6A3E22_L0_001_2048_115_1753415344146_65654265.jpg",
     "title": ""
    }
-  ]
+  ],
+  "ticket_source": "rule_free",
+  "ticket_note": "夜景街区/观景点通常免费"
  },
  {
   "id": "amap:B00190AMPR",
@@ -1050,8 +1069,7 @@
    "亲子"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/c6fc8d9abde53360671e66f795dd6408",
@@ -1069,7 +1087,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "成人票 50"
  },
  {
   "id": "amap:B0KUO6U0QZ",
@@ -1089,7 +1109,7 @@
   "open_source": "amap",
   "open_raw": "09:00-22:00",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 50,
   "rating": 4.7,
   "business_area": "夫子庙",
   "tel": "025-86626556;025-86626653",
@@ -1103,8 +1123,7 @@
    "亲子"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:22:18.232984+00:00",
   "photo": "https://store.is.autonavi.com/showpic/f5bea28c1ade934769756aaa80cdf653",
@@ -1122,7 +1141,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "成人票 50"
  },
  {
   "id": "amap:B0019135C5",
@@ -1142,7 +1163,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:30",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 30,
   "rating": 4.7,
   "business_area": "梅园",
   "tel": "025-52326032",
@@ -1174,7 +1195,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B0FFIARZOY",
@@ -1206,10 +1229,10 @@
    "历史"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFMC8III",
@@ -1229,7 +1252,7 @@
   "open_source": "amap",
   "open_raw": "09:00-21:00",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.7,
   "business_area": "夫子庙",
   "tel": "",
@@ -1259,7 +1282,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B001907K76",
@@ -1279,7 +1304,7 @@
   "open_source": "amap",
   "open_raw": "8:30-17:30（17:00停止售票）(数据来源:江苏省文旅厅公共服务平台苏心游)",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 30,
   "rating": 4.7,
   "business_area": "",
   "tel": "025-84347062;025-84347188",
@@ -1311,7 +1336,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "植物园参考价"
  },
  {
   "id": "amap:B00190BD4M",
@@ -1331,7 +1358,7 @@
   "open_source": "amap_split",
   "open_raw": "周三至周五:09:30-16:30(16:00停止入馆),周六至周日:09:00-16:30(16:00停止入馆)；周一、周二闭馆,法定节假日开放时间另行通知；节假日营业时间以官方通知为准",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "梅园",
   "tel": "025-51816587;025-84813754",
@@ -1365,7 +1392,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B0H3XR19VD",
@@ -1385,7 +1414,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.7,
   "business_area": "中华门",
   "tel": "025-83217710",
@@ -1415,7 +1444,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B001909FV4",
@@ -1435,7 +1466,7 @@
   "open_source": "amap_split",
   "open_raw": "08:30-17:00 17:00-21:00",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 30,
   "rating": 4.7,
   "business_area": "",
   "tel": "025-83608359",
@@ -1469,7 +1500,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "景区参考票价"
  },
  {
   "id": "amap:B00190B8ZD",
@@ -1489,7 +1522,7 @@
   "open_source": "amap",
   "open_raw": "周二至周日 09:00-18:00开放（17:00停止入园）；周一 闭馆（国家法定节假日正常开放）；具体开放时间以官方通知为准",
   "duration_min": 120,
-  "ticket_cny": 50,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "止马营",
   "tel": "025-84466460",
@@ -1519,7 +1552,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B00190BBS0",
@@ -1572,7 +1607,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B001912D6Z",
@@ -1592,7 +1629,7 @@
   "open_source": "amap",
   "open_raw": "08:00-21:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "玄武湖",
   "tel": "025-84876162",
@@ -1623,7 +1660,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "开放街区/广场/水岸通常免费"
  },
  {
   "id": "amap:B001909RYT",
@@ -1658,10 +1697,10 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFHGN4O3",
@@ -1692,10 +1731,10 @@
    "美食"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFKXA92Z",
@@ -1715,7 +1754,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 90,
-  "ticket_cny": 40,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "双龙大道",
   "tel": "",
@@ -1745,7 +1784,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "开放街区/广场/水岸通常免费"
  },
  {
   "id": "amap:B0FFG943VH",
@@ -1779,10 +1820,10 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B00190978N",
@@ -1832,7 +1873,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "展馆参考票价"
  },
  {
   "id": "amap:B00190517A",
@@ -1852,7 +1895,7 @@
   "open_source": "amap_split",
   "open_raw": "1月至2月,12月 周一至周日 06:00-21:00；3月至11月 周一至周日 06:00-22:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.7,
   "business_area": "九华山",
   "tel": "025-85408062",
@@ -1888,7 +1931,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B00190B3YG",
@@ -1940,7 +1985,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0FFF2HTMT",
@@ -1990,7 +2037,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "展馆参考票价"
  },
  {
   "id": "amap:B00190ABT2",
@@ -2044,7 +2093,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B00190682O",
@@ -2064,7 +2115,7 @@
   "open_source": "amap",
   "open_raw": "09:00-18:00",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.6,
   "business_area": "汉中门",
   "tel": "025-86611377;025-86518580",
@@ -2096,7 +2147,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B001915DQ7",
@@ -2116,7 +2169,7 @@
   "open_source": "amap",
   "open_raw": "10:00-17:00",
   "duration_min": 90,
-  "ticket_cny": 40,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "江北新区直管区",
   "tel": "",
@@ -2147,7 +2200,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "开放街区/广场/水岸通常免费"
  },
  {
   "id": "amap:B00190513A",
@@ -2199,7 +2254,9 @@
     "title": "外景图"
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0FFHB821F",
@@ -2219,7 +2276,7 @@
   "open_source": "amap_split",
   "open_raw": "全年 08:30-22:00开放、神策门-太平门段:日场:08:30-17:00,(11月-3月):17:00-21:00,(4月-10月):17:00-22:00；注:日间开放神策门-太平门段,间开放解放门-临湖厅段,游客可从解放门票口登城。东水关-集庆门段:日场:08:30-17:00,(12月-3月,节假日另行通知):17:00-21:00,(2026年2月17日-2026年2月23日):17:00-22:00注间开放仅中华门",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "九华山",
   "tel": "",
@@ -2251,7 +2308,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "夜景街区/观景点通常免费"
  },
  {
   "id": "amap:B0FFF4O5KL",
@@ -2271,7 +2330,7 @@
   "open_source": "amap_split",
   "open_raw": "周二至周日:08:30-12:00,14:00-17:30(17:00停止入馆)；周二至周五仅对校内团队开放预约参观，周六日对校外人员开放预约参观；节假日营业时间以官方通知为准",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.6,
   "business_area": "孝陵卫",
   "tel": "025-84315769",
@@ -2305,7 +2364,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B0H017SB12",
@@ -2359,7 +2420,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B0FFLMQVCL",
@@ -2379,7 +2442,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:30",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.6,
   "business_area": "",
   "tel": "025-52663633",
@@ -2412,7 +2475,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B0FFFA1XAH",
@@ -2448,10 +2513,10 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B00190BS7S",
@@ -2471,7 +2536,7 @@
   "open_source": "amap_split",
   "open_raw": "周二-周日 09:00-17:00开放（16:30停止入园）；周一 不开放；5月18日 09:00-17:00开放（16:30停止入园）；清明节,劳动节,端午节,中秋节,国庆节 09:00-17:00开放（16:30停止入园）；具体开放时间以官方通知为准",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 30,
   "rating": 4.6,
   "business_area": "",
   "tel": "025-84430117",
@@ -2504,7 +2569,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "专题展馆参考票价"
  },
  {
   "id": "amap:B00190BC3R",
@@ -2555,7 +2622,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0J1XZSC28",
@@ -2587,10 +2656,10 @@
    "历史"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFFDUCR9",
@@ -2610,7 +2679,7 @@
   "open_source": "amap",
   "open_raw": "09:00-17:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "江北新区",
   "tel": "025-58228507;025-58656666",
@@ -2640,7 +2709,9 @@
     "url": "https://aos-comment.amap.com/B0FFFDUCR9/comment/content_media_external_file_100018622_1764750096777_97310197.jpg",
     "title": ""
    }
-  ]
+  ],
+  "ticket_source": "rule_free",
+  "ticket_note": "夜景街区/观景点通常免费"
  },
  {
   "id": "amap:B0FFGCWU2G",
@@ -2660,7 +2731,7 @@
   "open_source": "amap",
   "open_raw": "周二至周日09:00-17:00(16:30 停止入馆),周一闭馆(法定节假日除外),(数据来源:江苏省文旅厅公共服务平台苏心游)",
   "duration_min": 90,
-  "ticket_cny": 40,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "梅园",
   "tel": "025-84506789;025-86643757",
@@ -2690,7 +2761,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B0G2Z5F4AE",
@@ -2743,7 +2816,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0J1YZLVB8",
@@ -2776,10 +2851,10 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0FFF0FJG0",
@@ -2799,7 +2874,7 @@
   "open_source": "amap_split",
   "open_raw": "5月至9月 周一至周日 06:30-22:00；10月至12月,1月至4月 周一至周日 06:30-21:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "玄武湖",
   "tel": "025-83614286",
@@ -2812,8 +2887,7 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
   "collected_at": "2026-11-10T10:25:32.953413+00:00",
   "photo": "https://aos-comment.amap.com/B0FFF0FJG0/comment/FF050E56_1607_48F1_8587_A025C13F2992_L0_001_1290_173_1769677630291_07698047.jpg",
@@ -2831,7 +2905,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B00190BBS8",
@@ -2851,7 +2927,7 @@
   "open_source": "amap",
   "open_raw": "07:00-21:00",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "玄武湖",
   "tel": "025-83614286",
@@ -2864,8 +2940,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:25:32.953413+00:00",
   "photo": "https://store.is.autonavi.com/showpic/5bb9dc5982ca414b0000004946606083?type=pic",
@@ -2883,7 +2958,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B0FFG4QV41",
@@ -2903,7 +2980,7 @@
   "open_source": "amap",
   "open_raw": "24小时营业",
   "duration_min": 90,
-  "ticket_cny": 30,
+  "ticket_cny": 0,
   "rating": 4.6,
   "business_area": "玄武湖",
   "tel": "025-83614286",
@@ -2916,8 +2993,7 @@
    "自然"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
   "collected_at": "2026-11-10T10:25:32.953413+00:00",
   "photo": "https://aos-comment.amap.com/B0FFG4QV41/comment/content_media_external_file_558574_ss__1754576560334_35543863.jpg",
@@ -2935,7 +3011,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "catalog_verified",
+  "ticket_note": "免费开放"
  },
  {
   "id": "amap:B0FFFAPZYQ",
@@ -2987,7 +3065,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0HUTSX7X4",
@@ -3021,10 +3101,10 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B0LRAHZ4MK",
@@ -3073,7 +3153,9 @@
     "url": "https://aos-comment.amap.com/B0LRAHZ4MK/comment/content_media_external_images_media_1000043086_ss__1761466928909_61646507.jpg",
     "title": ""
    }
-  ]
+  ],
+  "ticket_source": "rule_estimated",
+  "ticket_note": "展馆参考票价"
  },
  {
   "id": "amap:B0G14OFH7O",
@@ -3123,7 +3205,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_estimated",
+  "ticket_note": "展馆参考票价"
  },
  {
   "id": "amap:B00190B58H",
@@ -3176,7 +3260,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B0FFGLXR2H",
@@ -3228,7 +3314,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "城市公园通常免费开放"
  },
  {
   "id": "amap:B0019067DD",
@@ -3248,7 +3336,7 @@
   "open_source": "amap_split",
   "open_raw": "01-01至06-17 周一 全天关闭；01-01至09-23 周二至周四,周日 09:00-17:30 最晚进入17:00；01-01至09-23 周五至周六 09:00-21:00 最晚进入20:30；06-18至08-31 周一 09:00-17:30 最晚进入17:00；09-01至09-23 周一 全天关闭；09-24至09-24 周一至周日 09:00-21:00 最晚进入20:30；09-25至09-26 周一至周日 08:30-21:00 最晚进入20:30；09-27至09-27 周一至周日 08:30-18:00 最晚进入17:30；09-28至09-30 周一 全天关闭；09-28至09-30 周二至周四,周日 09:00-17:30 最晚进入17:00；09-28至09-30 周五至周六 09:00-21:00 最晚进入20:30；10-01至10-06 周一至周日 08:30-21:00 最晚进入20:30；10-07至10-07 周一至周日 08:30-18:00 最晚进入17:30；10-08至12-31 周一 全天关闭；10-08至12-31 周二至周四,周日 09:00-17:30 最晚进入17:00；10-08至12-31 周五至周六 09:00-21:00 最晚进入20:30；日场09:00-17:30（17:00停止售票），夜场:周五周六17:00-21:00（20:30停止售票） 节假日日场08:30-18:00（17:30停止售票），夜场:周五周六17:30-21:00（20:30停止售票）",
   "duration_min": 150,
-  "ticket_cny": 60,
+  "ticket_cny": 0,
   "rating": 4.5,
   "business_area": "升州路",
   "tel": "025-86628704",
@@ -3280,7 +3368,9 @@
     "title": ""
    }
   ],
-  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00"
+  "photo_updated_at": "2026-11-11T08:47:35.530818+00:00",
+  "ticket_source": "rule_free",
+  "ticket_note": "公办文化场馆通常免费预约"
  },
  {
   "id": "amap:B00190BOYF",
@@ -3314,10 +3404,10 @@
   "assumed_fields": [
    "close",
    "duration_min",
-   "open",
-   "ticket_cny"
+   "open"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  },
  {
   "id": "amap:B001909H6P",
@@ -3348,9 +3438,9 @@
    "美食"
   ],
   "assumed_fields": [
-   "duration_min",
-   "ticket_cny"
+   "duration_min"
   ],
-  "collected_at": "2026-11-10T10:25:32.953413+00:00"
+  "collected_at": "2026-11-10T10:25:32.953413+00:00",
+  "ticket_source": "free_food"
  }
 ]

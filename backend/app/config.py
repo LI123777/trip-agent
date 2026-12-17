@@ -110,6 +110,10 @@ class Settings:
     use_live_travel_mcp: bool = field(
         default_factory=lambda: os.getenv("USE_LIVE_TRAVEL_MCP", "1").lower() not in ("0", "false", "no", "off")
     )
+    ticket_web_search: bool = field(
+        default_factory=lambda: os.getenv("TICKET_WEB_SEARCH", "0").lower() in ("1", "true", "yes", "on")
+    )
+    ticket_search_model: str = field(default_factory=lambda: os.getenv("TICKET_SEARCH_MODEL", "qwen-plus"))
     mcp_timeout_sec: float = field(default_factory=lambda: float(os.getenv("MCP_TIMEOUT_SEC", "10")))
     agent_mcp_servers: str = field(default_factory=lambda: os.getenv("AGENT_MCP_SERVERS", ""))
     agent_enable_demo_mcp: bool = field(

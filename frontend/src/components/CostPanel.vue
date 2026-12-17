@@ -2,7 +2,9 @@
   <div class="budget-wrap">
     <div class="budget-grid">
       <div class="budget-item">
-        <span class="budget-label">景点门票</span>
+        <span class="budget-label">
+          景点门票<span v-if="showPerPersonTicket" class="budget-label__sub tabular-nums"> · ¥{{ perPersonTicket }}/人</span>
+        </span>
         <strong class="budget-value tabular-nums">¥{{ breakdown.tickets }}</strong>
       </div>
       <div class="budget-item">
@@ -93,6 +95,14 @@ const fallback: BudgetBreakdown = {
 }
 const breakdown = computed<BudgetBreakdown>(() => props.itinerary.budget_breakdown ?? fallback)
 const remaining = computed(() => (breakdown.value.budget_cny ?? 0) - breakdown.value.total)
+const perPersonTicket = computed(() => {
+  if (typeof breakdown.value.tickets_per_person === 'number') {
+    return Math.round(breakdown.value.tickets_per_person)
+  }
+  const t = Math.max(1, breakdown.value.travelers || 1)
+  return Math.round((breakdown.value.tickets || 0) / t)
+})
+const showPerPersonTicket = computed(() => (breakdown.value.travelers || 1) > 1 && (breakdown.value.tickets || 0) > 0)
 const transportTotal = computed(() => (breakdown.value.intercity_transport || 0) + (breakdown.value.local_transport || 0))
 const recommendedTrain = computed<TrainSchedule | null>(
   () => breakdown.value.intercity_recommended_train ?? breakdown.value.intercity_trains?.[0] ?? null,
@@ -138,6 +148,12 @@ function formatDuration(minutes: number): string {
   font-weight: 500;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.budget-label__sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .budget-value {

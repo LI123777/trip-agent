@@ -14,6 +14,7 @@ backend/data/build_all_cities.log
 backend/data/app.db
 backend/data/app.db-wal
 backend/data/app.db-shm
+backend/data/ticket_web_cache.json
 backend/data/vision/images/
 backend/data/vision_eval/images/
 backend/results/figs/

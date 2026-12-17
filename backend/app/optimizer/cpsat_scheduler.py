@@ -58,6 +58,7 @@ def build_selection_model(
     fixed_cost: int = 0,
     must_visit_ids: set[str] | None = None,
     min_non_food_per_day: int = 0,
+    travelers: int = 1,
 ):
     """阶段 1：布尔变量 x[p][d]。返回 (model, x)。"""
     model = cp_model.CpModel()
@@ -85,12 +86,18 @@ def build_selection_model(
         if min_non_food_per_day > 0 and non_food_indexes:
             model.Add(sum(x[index, day] for index in non_food_indexes) >= min_non_food_per_day)
 
-    # 预算：只约束门票；酒店/餐饮/交通等固定费用先扣除
+    # 预算：只约束门票（乘以同行人数，与 cost_model 全费用口径对齐）；酒店/餐饮/交通等固定费用先扣除
     if budget is not None:
         available = max(int(budget) - int(fixed_cost), 0)
+        headcount = max(int(travelers or 1), 1)
         model.Add(
-            sum(int(pois[index].get("ticket_cny") or 0) * x[index, day]
-                for index in range(len(pois)) for day in range(days))
+            sum(
+                (0 if str(pois[index].get("category") or "").lower() == "food" else int(round(float(pois[index].get("ticket_cny") or 0))))
+                * headcount
+                * x[index, day]
+                for index in range(len(pois))
+                for day in range(days)
+            )
             <= available
         )
 
@@ -244,6 +251,7 @@ def _diagnose_infeasibility(
     min_non_food_per_day: int,
     interests: set[str] | None = None,
     exclude_categories: set[str] | None = None,
+    travelers: int = 1,
 ) -> dict:
     """结构化不可行诊断：定位冲突原因并给出可执行的松弛建议，供 Agent 自主修复或诚实解释。"""
     req_interests = set(interests or set())
@@ -284,7 +292,12 @@ def _diagnose_infeasibility(
             "relaxation_hints": ["减少 must_visit_ids 数量", "调大 max_per_day（最多 4）或增加行程天数"],
         }
     if budget is not None and must_visit_ids:
-        must_tickets = sum(int(pois[pid].get("ticket_cny") or 0) for pid in must_visit_ids if pid in pois)
+        headcount = max(int(travelers or 1), 1)
+        must_tickets = sum(
+            (0 if str(pois[pid].get("category") or "").lower() == "food" else int(round(float(pois[pid].get("ticket_cny") or 0)))) * headcount
+            for pid in must_visit_ids
+            if pid in pois
+        )
         available = max(int(budget) - effective_fixed, 0)
         if must_tickets > available:
             return {
@@ -339,6 +352,7 @@ def schedule(
     started = time.time()
     options = dict(solver_options or {})
     days = int(request.get("days") or 1)
+    travelers = max(int(request.get("travelers") or 1), 1)
     budget = request.get("budget_cny")
     fixed = fixed_cost(request)
 
@@ -360,7 +374,9 @@ def schedule(
             pid = str(spot.get("poi_id") or "")
             if pid:
                 locked_poi_ids.add(pid)
-                locked_tickets += int((pois.get(pid) or {}).get("ticket_cny") or 0)
+                poi_obj = pois.get(pid) or {}
+                if str(poi_obj.get("category") or "").lower() != "food":
+                    locked_tickets += int(round(float(poi_obj.get("ticket_cny") or 0))) * travelers
             normalized_spots.append(dict(spot))
         if normalized_spots:
             locked_days[day_no] = normalized_spots
@@ -419,6 +435,7 @@ def schedule(
             min_non_food_per_day=min_non_food_per_day,
             interests=set(request.get("interests") or []),
             exclude_categories=exclude_categories,
+            travelers=travelers,
         )
         return {
             "status": "infeasible",
@@ -469,6 +486,7 @@ def schedule(
             fixed_cost=effective_fixed,
             must_visit_ids=must_visit_ids,
             min_non_food_per_day=attempt_non_food,
+            travelers=travelers,
         )
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = MAX_SOLVE_SECONDS

@@ -535,7 +535,10 @@ def search_hotels(arguments: dict[str, Any]) -> dict[str, Any]:
 
 
 def query_spot_tickets(arguments: dict[str, Any]) -> dict[str, Any]:
-    """查询景区门票价格（优先高德 business.cost 参考消费，缺失回退本地 POI 门票库）。"""
+    """查询景区门票价格（优先高德有效景区 cost，拒绝餐饮消费污染，缺失走权威门票表与智能规则）。"""
+    from app.poi_catalog import city_adcode_map
+    from app.utils.ticket_pricing import is_scenic_typecode, resolve_ticket_price
+
     city = str(arguments.get("city") or "").strip()
     raw_names = arguments.get("spot_names") or []
     if isinstance(raw_names, str):
@@ -546,12 +549,18 @@ def query_spot_tickets(arguments: dict[str, Any]) -> dict[str, Any]:
 
     local_pois = load_city_pois(city)
     local_by_name = {str(p.get("name") or "").strip(): p for p in local_pois}
+    adcodes = city_adcode_map()
+    region_code = adcodes.get(city) or adcodes.get(city.rstrip("市")) or city
     key = _amap_key()
     items: list[dict[str, Any]] = []
     live_hits = 0
 
     for name in spot_names:
         local_poi = local_by_name.get(name)
+        if local_poi and str(local_poi.get("category") or "").lower() in ("food", "美食"):
+            items.append({"name": name, "ticket_cny": 0.0, "open_hours": "", "price_source": "free_food"})
+            continue
+
         ticket_cny: float | None = None
         price_source = "poi_catalog"
         open_hours = (
@@ -565,19 +574,23 @@ def query_spot_tickets(arguments: dict[str, Any]) -> dict[str, Any]:
                     {
                         "key": key,
                         "keywords": name,
-                        "region": city,
+                        "region": region_code,
                         "city_limit": "true",
+                        "types": "110000|140100|140200|140300",
                         "page_size": "1",
                         "show_fields": "business",
                     },
                     timeout=5.0,
                 )
                 if payload.get("status") == "1" and (payload.get("pois") or []):
-                    business = (payload["pois"][0].get("business") or {})
+                    matched_poi = payload["pois"][0]
+                    matched_tc = str(matched_poi.get("typecode") or "")
+                    business = (matched_poi.get("business") or {})
                     cost_val = _parse_positive_float(business.get("cost"))
                     if business.get("opentime_today"):
                         open_hours = str(business["opentime_today"])
-                    if cost_val is not None:
+                    # 仅当 typecode 为空（兼容单测 Mock）或确属景区/文博分类时采纳高德参考价，严禁吃餐饮人均消费
+                    if cost_val is not None and (not matched_tc or is_scenic_typecode(matched_tc)):
                         ticket_cny = round(cost_val, 1)
                         price_source = "amap_business_cost"
                         live_hits += 1
@@ -585,12 +598,15 @@ def query_spot_tickets(arguments: dict[str, Any]) -> dict[str, Any]:
                 pass
 
         if ticket_cny is None:
-            if local_poi is not None:
-                ticket_cny = float(local_poi.get("ticket_cny") or 0)
-                price_source = "poi_catalog"
-            else:
-                ticket_cny = 0.0
-                price_source = "unknown_default_free"
+            resolved_price, resolved_src, _ = resolve_ticket_price(
+                city,
+                name,
+                str((local_poi or {}).get("category") or ""),
+                amap_type=str((local_poi or {}).get("amap_type") or ""),
+                typecode=str((local_poi or {}).get("typecode") or ""),
+            )
+            ticket_cny = resolved_price
+            price_source = resolved_src
 
         items.append(
             {
@@ -610,9 +626,9 @@ def query_spot_tickets(arguments: dict[str, Any]) -> dict[str, Any]:
         "source": "mcp:amap_tickets" if live_hits else "mcp:catalog_tickets",
         "source_label": "MCP 高德参考门票" if live_hits else "MCP 景点门票库",
         "note": (
-            f"命中 {live_hits}/{len(items)} 个高德参考消费价，其余取本地 POI 门票库"
+            f"命中 {live_hits}/{len(items)} 个高德参考消费价，其余取权威门票库与规则"
             if live_hits
-            else "高德未公开该组景区实时票价，已取本地 POI 门票库（接入飞猪/携程门票 MCP 可获实时动态票价）"
+            else "已取权威景区门票库与免费场馆规则（接入外部 OTA 门票 MCP 可获实时动态票价）"
         ),
     }
 

@@ -450,7 +450,8 @@ def test_cost_model_integrates_live_rail_transit_and_tickets(monkeypatch: pytest
     assert len(bd["local_transit_legs"]) == 1
     assert bd["local_transport"] == round((5.0 + 6.0) * 2)
     assert bd["ticket_source"] == "mcp_ticket"
-    assert bd["tickets"] == 90  # 60 (MCP override) + 30
+    assert bd["tickets_per_person"] == 90  # 60 (MCP override) + 30
+    assert bd["tickets"] == 180  # 90 × 2 travelers
     assert bd["total"] == bd["tickets"] + bd["hotel"] + bd["meals"] + bd["local_transport"] + bd["intercity_transport"]
 
 

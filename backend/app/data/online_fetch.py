@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.config import DATA_DIR, settings
+from app.utils.ticket_pricing import resolve_ticket_price
 from app.utils.time_grid import haversine_km
 
 try:
@@ -148,6 +149,27 @@ def _normalize_poi(poi: dict, city: str, category: str, collected_at: str) -> di
             url = "https://" + url[len("http://"):]
         photos.append({"url": url, "title": photo.get("title") or ""})
     photos = photos[:3]
+    raw_cost: float | None = None
+    if business.get("cost") not in (None, "", []):
+        try:
+            parsed_cost = float(str(business.get("cost")).replace("¥", "").replace("元", "").strip())
+            if parsed_cost > 0:
+                raw_cost = parsed_cost
+        except ValueError:
+            raw_cost = None
+    ticket_price, ticket_source, _ = resolve_ticket_price(
+        city,
+        str(poi.get("name", "")).strip(),
+        category,
+        amap_type=str(poi.get("type") or ""),
+        typecode=str(poi.get("typecode") or ""),
+        raw_cost=raw_cost,
+    )
+    assumed = ["duration_min"]
+    if ticket_source not in ("catalog_verified", "web_search_cached", "amap_cost", "free_food"):
+        assumed.append("ticket_cny")
+    if open_source == "assumed":
+        assumed.extend(["open", "close"])
     return {
         "id": f"amap:{poi.get('id', '')}",
         "source": "amap",
@@ -166,14 +188,15 @@ def _normalize_poi(poi: dict, city: str, category: str, collected_at: str) -> di
         "open_source": open_source,
         "open_raw": business.get("opentime_today") or business.get("opentime_week") or "",
         "duration_min": DURATION_BY_CATEGORY.get(category, 90),
-        "ticket_cny": TICKET_BY_CATEGORY.get(category, 0),
+        "ticket_cny": ticket_price,
+        "ticket_source": ticket_source,
         "rating": rating,
         "business_area": business.get("business_area") or "",
         "tel": business.get("tel") or "",
         "tags": tags[:8],
         "photo": (photos[0]["url"] if photos else ""),
         "photos": photos,
-        "assumed_fields": ["duration_min", "ticket_cny", "open", "close"] if open_source == "assumed" else ["duration_min", "ticket_cny"],
+        "assumed_fields": assumed,
         "collected_at": collected_at,
     }
 

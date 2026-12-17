@@ -6,7 +6,7 @@
         <span class="day-theme">{{ theme }}</span>
       </div>
       <div class="day-head__meta tabular-nums">
-        <span>{{ mainSpots.length }} 个景点 · 门票 ¥{{ ticketTotal }}</span>
+        <span>{{ mainSpots.length }} 个景点 · {{ ticketTotal > 0 ? `门票 ¥${ticketTotal}/人` : '门票免费' }}</span>
         <span class="day-toggle">展开 / 收起 ▾</span>
       </div>
     </summary>
@@ -20,7 +20,9 @@
             <strong class="spot-name">{{ spot.name }}</strong>
             <span class="spot-tag">{{ categoryLabel(spot.category) }}</span>
             <span v-if="spot.rating" class="spot-rating tabular-nums">★ {{ spot.rating }}</span>
-            <span class="spot-ticket tabular-nums">¥{{ spot.ticket_cny }}</span>
+            <span :class="['spot-ticket', 'tabular-nums', { 'spot-ticket--free': !(spot.ticket_cny > 0) }]">
+              {{ spot.ticket_cny > 0 ? `¥${spot.ticket_cny}` : '免费' }}
+            </span>
           </div>
           <div v-if="mainSpots.length === 0" class="ios-muted">当天暂无景点安排</div>
         </div>
@@ -70,7 +72,7 @@
       </div>
       <div class="info-row">
         <span class="info-label">备注</span>
-        <div class="info-value tabular-nums">共 {{ mainSpots.length }} 个景点，门票 ¥{{ ticketTotal }}。</div>
+        <div class="info-value tabular-nums">共 {{ mainSpots.length }} 个景点，{{ ticketTotal > 0 ? `单人门票合计 ¥${ticketTotal}` : '当日景点均免费开放' }}。</div>
       </div>
     </div>
   </details>
@@ -89,9 +91,9 @@ const props = defineProps<{
   transitLegs?: LocalTransitLeg[]
 }>()
 
-const ticketTotal = computed(() => props.day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))
 const mainSpots = computed(() => props.day.spots.filter((spot) => spot.category !== 'food'))
 const foodSpots = computed(() => props.day.spots.filter((spot) => spot.category === 'food'))
+const ticketTotal = computed(() => mainSpots.value.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0))
 const addresses = computed(() => {
   const unique = Array.from(new Set(mainSpots.value.map((spot) => spot.address).filter(Boolean)))
   return unique.length ? unique.join('；') : '地址待补充'
@@ -265,6 +267,11 @@ function hideThumb(event: Event) {
 .spot-ticket {
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.spot-ticket--free {
+  color: var(--status-success-text);
+  font-weight: 500;
 }
 
 .food-line {

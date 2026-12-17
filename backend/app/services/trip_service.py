@@ -99,6 +99,17 @@ def _to_itinerary(itinerary: dict | None, request: TravelRequest, poi_map: dict)
             spot.setdefault("photo", poi.get("photo") or "")
             spot.setdefault("photos", [item.get("url") for item in (poi.get("photos") or []) if item.get("url")][:3])
     breakdown = estimate_cost(request.model_dump(), data, poi_map)
+    spot_tickets = breakdown.get("spot_tickets") or {}
+    for day in data.get("days") or []:
+        for spot in day.get("spots") or []:
+            pid = str(spot.get("poi_id") or "")
+            name = str(spot.get("name") or "")
+            if str(spot.get("category") or "").lower() in ("food", "美食"):
+                spot["ticket_cny"] = 0.0
+            elif pid in spot_tickets:
+                spot["ticket_cny"] = float(spot_tickets[pid])
+            elif name in spot_tickets:
+                spot["ticket_cny"] = float(spot_tickets[name])
     data["budget_breakdown"] = breakdown
     data["total_cost_cny"] = breakdown["total"]
     return Itinerary(**data)
@@ -554,6 +565,17 @@ class TripService:
             from app.utils.cost_model import estimate_cost
 
             breakdown = estimate_cost(request, itinerary, poi_map)
+            spot_tickets = breakdown.get("spot_tickets") or {}
+            for day in itinerary.get("days") or []:
+                for spot in day.get("spots") or []:
+                    pid = str(spot.get("poi_id") or "")
+                    name = str(spot.get("name") or "")
+                    if str(spot.get("category") or "").lower() in ("food", "美食"):
+                        spot["ticket_cny"] = 0.0
+                    elif pid in spot_tickets:
+                        spot["ticket_cny"] = float(spot_tickets[pid])
+                    elif name in spot_tickets:
+                        spot["ticket_cny"] = float(spot_tickets[name])
             itinerary["budget_breakdown"] = breakdown
             itinerary["total_cost_cny"] = breakdown["total"]
             checks = _run_all(itinerary, request, poi_map) if itinerary.get("days") else []

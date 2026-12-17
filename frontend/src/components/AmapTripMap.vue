@@ -141,7 +141,7 @@
           <div v-if="activePoint.start || activePoint.rating || activePoint.ticket != null" class="schematic-info__meta tabular-nums">
             <span v-if="activePoint.start">{{ activePoint.start }}–{{ activePoint.end || '' }}</span>
             <span v-if="activePoint.rating">★ {{ activePoint.rating }}</span>
-            <span v-if="activePoint.ticket != null">门票 ¥{{ activePoint.ticket }}</span>
+            <span v-if="activePoint.ticket != null">{{ activePoint.ticket > 0 ? `门票 ¥${activePoint.ticket}` : '免费' }}</span>
           </div>
           <div v-if="activePoint.address" class="schematic-info__addr">{{ activePoint.address }}</div>
         </div>
@@ -405,7 +405,7 @@ function buildInfoWindowHtml(point: MapPoint, isDark: boolean): string {
   const metaParts = [
     timeText,
     point.rating ? `★ ${point.rating}` : '',
-    point.ticket != null ? `¥${point.ticket}` : '',
+    point.ticket != null ? (point.ticket > 0 ? `¥${point.ticket}` : '免费') : '',
   ].filter(Boolean)
 
   const photoHtml = point.photo

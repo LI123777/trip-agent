@@ -225,7 +225,7 @@
                   <div class="highlight-meta tabular-nums">
                     <span>{{ item.categoryLabel }}</span>
                     <span v-if="item.rating">★ {{ item.rating }}</span>
-                    <span>¥{{ item.ticket }}</span>
+                    <span>{{ item.ticket > 0 ? `¥${item.ticket}` : '免费' }}</span>
                   </div>
                   <p class="highlight-address">{{ item.address }}</p>
                   <p class="highlight-desc">{{ item.description }}</p>
@@ -296,9 +296,14 @@ const hotelName = computed(() => breakdown.value?.hotel_name || undefined)
 const hotelLevel = computed(() => breakdown.value?.hotel_level || trip.value?.request.hotel_level || '舒适型')
 const totalSpots = computed(() => trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').length, 0) ?? 0)
 const foodCount = computed(() => trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category === 'food').length, 0) ?? 0)
-const ticketTotal = computed(() =>
-  trip.value?.itinerary.days.reduce((sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').reduce((s, spot) => s + (spot.ticket_cny || 0), 0), 0) ?? 0,
-)
+const ticketTotal = computed(() => {
+  const perPerson =
+    trip.value?.itinerary.days.reduce(
+      (sum, day) => sum + day.spots.filter((spot) => spot.category !== 'food').reduce((s, spot) => s + (spot.ticket_cny || 0), 0),
+      0,
+    ) ?? 0
+  return Math.round(perPerson * Math.max(1, trip.value?.request.travelers || 1))
+})
 const totalCost = computed(() => breakdown.value?.total ?? ticketTotal.value)
 const statusClass = computed(() => {
   const status = trip.value?.status ?? ''
@@ -394,16 +399,20 @@ const localTransportPerDay = computed(() => {
   const days = trip.value?.request.days || 1
   return Math.round((breakdown.value?.local_transport ?? 0) / Math.max(days, 1))
 })
-/** 按天分摊费用账单：餐饮与市内交通按天均摊，城际往返路费计入第 1 天，住宿仅计入过夜天。 */
+/** 按天分摊费用账单：门票按非美食点位乘以同行人数计，餐饮与市内交通按天均摊，城际往返路费计入第 1 天，住宿仅计入过夜天。 */
 const dailyCosts = computed(() => {
   const days = trip.value?.itinerary.days ?? []
   const b = breakdown.value
   if (!b || days.length === 0) return []
+  const travelers = Math.max(1, b.travelers || trip.value?.request.travelers || 1)
   const mealPerDay = Math.round(b.meals / days.length)
   const transportPerDay = Math.round(b.local_transport / days.length)
   const hotelPerNight = b.hotel_nights > 0 ? Math.round(b.hotel / b.hotel_nights) : 0
   return days.map((day: DayPlan, index: number) => {
-    const ticket = day.spots.reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0)
+    const perPersonTicket = day.spots
+      .filter((spot) => spot.category !== 'food')
+      .reduce((sum, spot) => sum + (spot.ticket_cny || 0), 0)
+    const ticket = Math.round(perPersonTicket * travelers)
     const hotel = index < b.hotel_nights ? hotelPerNight : 0
     const transport = transportPerDay + (index === 0 ? b.intercity_transport : 0)
     return { day: day.day, ticket, meals: mealPerDay, transport, hotel, total: ticket + mealPerDay + transport + hotel }

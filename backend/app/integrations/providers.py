@@ -721,7 +721,15 @@ def _parse_ticket_mcp_payload(payload: Any, spot_names: list[str]) -> list[dict[
 
 
 def get_spot_tickets(city: str, spot_names: list[str]) -> dict | None:
-    """批量查询景区实时门票价格；离线返回 None，由调用方保留本地 POI 门票库。"""
+    """批量查询景区实时门票价格（外部门票 MCP -> 内置高德/权威表 MCP -> 百炼联网核价 + 14 天缓存）；离线返回 None。"""
+    from app.utils.ticket_pricing import (
+        lookup_catalog_ticket,
+        lookup_web_cached_ticket,
+        ticket_web_search_enabled,
+        upsert_db_tickets_batch,
+        web_search_spot_tickets,
+    )
+
     if not _realtime_enabled() or not city or not spot_names:
         return None
     cleaned = []
@@ -735,10 +743,11 @@ def get_spot_tickets(city: str, spot_names: list[str]) -> dict | None:
 
     ticket_cmd = _effective_cmd("TICKET_MCP_CMD", settings.ticket_mcp_cmd)
     live_cmd = _live_travel_mcp_cmd()
-    if not ticket_cmd and not live_cmd:
+    web_search_on = ticket_web_search_enabled()
+    if not ticket_cmd and not live_cmd and not web_search_on:
         return None
 
-    key = f"tickets:{city}:{'|'.join(cleaned)}:{ticket_cmd}:{bool(live_cmd)}"
+    key = f"tickets:{city}:{'|'.join(cleaned)}:{ticket_cmd}:{bool(live_cmd)}:{web_search_on}"
     cached = _cache_get(key)
     if cached is not None:
         return cached
@@ -754,6 +763,19 @@ def get_spot_tickets(city: str, spot_names: list[str]) -> dict | None:
             )
             items = _parse_ticket_mcp_payload(payload, cleaned)
             if items:
+                upsert_db_tickets_batch(
+                    city,
+                    [
+                        {
+                            "name": it["name"],
+                            "price_cny": it["ticket_cny"],
+                            "note": it.get("open_hours") or "",
+                            "source": "mcp_ticket",
+                        }
+                        for it in items
+                    ],
+                    default_source="mcp_ticket",
+                )
                 result = {
                     "city": city,
                     "tickets": items,
@@ -768,6 +790,10 @@ def get_spot_tickets(city: str, spot_names: list[str]) -> dict | None:
         except Exception as exc:  # noqa: BLE001
             print(f"[provider] ticket MCP failed, fallback: {type(exc).__name__}: {exc}", flush=True)
 
+    verified: dict[str, float] = {}
+    items: list[dict[str, Any]] = []
+    amap_hits = 0
+
     if live_cmd:
         try:
             payload = mcp_pool.call_tool(
@@ -778,25 +804,63 @@ def get_spot_tickets(city: str, spot_names: list[str]) -> dict | None:
                 timeout=settings.mcp_timeout_sec,
             )
             items = _parse_ticket_mcp_payload(payload, cleaned)
-            verified = {
-                it["name"]: it["ticket_cny"]
-                for it in items
-                if it.get("price_source") == "amap_business_cost"
-            }
-            result = {
-                "city": city,
-                "tickets": items,
-                "verified_prices": verified,
-                "live_hits": len(verified),
-                "source": "mcp:amap_tickets" if verified else "poi_catalog",
-                "source_label": SOURCE_LABELS["mcp:amap_tickets"] if verified else "本地 POI 门票库",
-                "note": str(payload.get("note") or ""),
-            }
-            _cache_set(key, result)
-            return result
+            amap_to_persist: list[dict[str, Any]] = []
+            for it in items:
+                src = it.get("price_source")
+                if src == "amap_business_cost":
+                    verified[it["name"]] = it["ticket_cny"]
+                    amap_hits += 1
+                    amap_to_persist.append(
+                        {"name": it["name"], "price_cny": it["ticket_cny"], "note": "高德景区参考价", "source": "amap_cost"}
+                    )
+                elif src in ("catalog_verified", "web_search_cached", "rule_free"):
+                    verified[it["name"]] = it["ticket_cny"]
+            if amap_to_persist:
+                upsert_db_tickets_batch(city, amap_to_persist, default_source="amap_cost")
         except Exception as exc:  # noqa: BLE001
             print(f"[provider] live ticket MCP failed: {type(exc).__name__}: {exc}", flush=True)
-    return None
+
+    unresolved_for_web: list[str] = []
+    for name in cleaned:
+        if name in verified:
+            continue
+        cat_hit = lookup_catalog_ticket(city, name)
+        if cat_hit is not None:
+            verified[name] = round(cat_hit[0], 1)
+            continue
+        web_hit = lookup_web_cached_ticket(city, name)
+        if web_hit is not None:
+            verified[name] = web_hit[0]
+            continue
+        unresolved_for_web.append(name)
+
+    web_hits = 0
+    if web_search_on and unresolved_for_web:
+        web_results = web_search_spot_tickets(city, unresolved_for_web)
+        for name, info in web_results.items():
+            verified[name] = float(info["price_cny"])
+            web_hits += 1
+
+    if not verified and not items:
+        return None
+
+    source = "mcp:amap_tickets" if amap_hits else ("web_search_tickets" if web_hits else "poi_catalog")
+    source_label = (
+        SOURCE_LABELS["mcp:amap_tickets"]
+        if amap_hits
+        else ("联网核验门票" if web_hits else "权威景区门票库")
+    )
+    result = {
+        "city": city,
+        "tickets": items,
+        "verified_prices": verified,
+        "live_hits": amap_hits + web_hits,
+        "source": source,
+        "source_label": source_label,
+        "note": f"已核验 {len(verified)}/{len(cleaned)} 个景点参考票价",
+    }
+    _cache_set(key, result)
+    return result
 
 
 # ---------------- 酒店（携程 API / 外部酒店 MCP / 高德实时 MCP / 本地名录） ----------------
@@ -1114,6 +1178,8 @@ def get_hotel_price(request: dict) -> dict:
 
 def provider_status() -> dict:
     """汇总当前所有外部数据提供方开关、已挂载 MCP 池状态与降级链配置（供 /integrations/status 返回）。"""
+    from app.utils.ticket_pricing import get_ticket_cache_stats, ticket_web_search_enabled
+
     railway_cmd = _effective_cmd("RAILWAY_MCP_CMD", settings.railway_mcp_cmd)
     travel_cmd = _effective_cmd("TRAVEL_MCP_CMD", settings.travel_mcp_cmd)
     hotel_cmd = _effective_cmd("HOTEL_MCP_CMD", settings.hotel_mcp_cmd)
@@ -1126,6 +1192,8 @@ def provider_status() -> dict:
         "travel_mcp": bool(travel_cmd),
         "hotel_mcp": bool(hotel_cmd),
         "ticket_mcp": bool(ticket_cmd),
+        "ticket_web_search": ticket_web_search_enabled(),
+        "ticket_cache": get_ticket_cache_stats(),
         "live_travel_mcp": live_active,
         "use_live_travel_mcp": _use_live_travel_mcp(),
         "travel_tool": settings.travel_mcp_tool,

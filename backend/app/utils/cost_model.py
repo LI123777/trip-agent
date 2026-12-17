@@ -198,45 +198,76 @@ def estimate_cost(request: dict, itinerary: dict | None = None, poi_map: dict | 
         local_transport_source_label = "本地估算"
         local_transport_note = f"¥{LOCAL_TRANSPORT_PER_DAY[level]}/人/天 × {travelers} 人 × {days} 天"
 
-    # 景点门票：优先采纳外部门票 MCP 或高德有效 business.cost，缺失保持本地 POI 门票库
+    # 景点门票：严格跳过美食点（food / 美食）；优先外部门票 MCP / 高德有效景区票价 / 权威门票库 / 联网缓存，最后回退 POI 门票并按同行人数折算总价
+    from app.utils.ticket_pricing import lookup_catalog_ticket, lookup_web_cached_ticket
+
     scenic_names: list[str] = []
     if itinerary:
         for day in itinerary.get("days") or []:
             for spot in day.get("spots") or []:
                 poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
-                category = str(spot.get("category") or poi.get("category") or "")
+                category = str(spot.get("category") or poi.get("category") or "").strip().lower()
                 name = str(spot.get("name") or poi.get("name") or "").strip()
-                if name and category != "美食" and name not in scenic_names:
+                if name and category not in ("food", "美食") and name not in scenic_names:
                     scenic_names.append(name)
 
     ticket_resp = get_spot_tickets(city, scenic_names) if (itinerary and scenic_names) else None
     verified_tickets: dict[str, float] = (ticket_resp or {}).get("verified_prices") or {}
 
-    tickets = 0.0
+    tickets_per_person_raw = 0.0
+    spot_tickets: dict[str, float] = {}
     if itinerary:
         for day in itinerary.get("days") or []:
             for spot in day.get("spots") or []:
-                poi = (poi_map or {}).get(spot.get("poi_id"), {}) if poi_map is not None else {}
+                pid = str(spot.get("poi_id") or "")
+                poi = (poi_map or {}).get(pid, {}) if poi_map is not None else {}
+                category = str(spot.get("category") or poi.get("category") or "").strip().lower()
                 name = str(spot.get("name") or poi.get("name") or "").strip()
+                if category in ("food", "美食"):
+                    if pid:
+                        spot_tickets[pid] = 0.0
+                    if name:
+                        spot_tickets[name] = 0.0
+                    continue
+
                 if name in verified_tickets:
-                    tickets += float(verified_tickets[name])
-                elif poi_map is not None:
-                    tickets += float(poi.get("ticket_cny") or 0)
+                    unit_ticket = float(verified_tickets[name])
                 else:
-                    tickets += float(spot.get("ticket_cny") or 0)
-    tickets = round(tickets)
+                    # 即使历史行程或离线单测未走 MCP，若命中权威门票表/14 天联网缓存也优先修正假票价
+                    cat_hit = lookup_catalog_ticket(city, name) if (city and name) else None
+                    web_hit = lookup_web_cached_ticket(city, name) if (cat_hit is None and city and name) else None
+                    if cat_hit is not None:
+                        unit_ticket = float(cat_hit[0])
+                    elif web_hit is not None:
+                        unit_ticket = float(web_hit[0])
+                    elif poi_map is not None:
+                        unit_ticket = float(poi.get("ticket_cny") or 0)
+                    else:
+                        unit_ticket = float(spot.get("ticket_cny") or 0)
+
+                unit_ticket = round(max(unit_ticket, 0.0), 1)
+                tickets_per_person_raw += unit_ticket
+                if pid:
+                    spot_tickets[pid] = unit_ticket
+                if name:
+                    spot_tickets[name] = unit_ticket
+
+    tickets_per_person = round(tickets_per_person_raw)
+    tickets = round(tickets_per_person_raw * travelers)
     ticket_source = (ticket_resp or {}).get("source", "poi_catalog") if verified_tickets else "poi_catalog"
-    ticket_source_label = (ticket_resp or {}).get("source_label", "本地 POI 门票库") if verified_tickets else "本地 POI 门票库"
+    ticket_source_label = (ticket_resp or {}).get("source_label", "权威景区门票库") if verified_tickets else "权威景区门票库"
     ticket_note = (
         str((ticket_resp or {}).get("note") or "")
         if verified_tickets
-        else "本地 POI 景区门票库（配置 TICKET_MCP_CMD 可接入 OTA 实时动态票价）"
+        else f"单人门票约 ¥{tickets_per_person} × {travelers} 人"
     )
 
     total = tickets + hotel + meals + local_transport + intercity["cost"]
     budget = request.get("budget_cny")
     return {
         "tickets": tickets,
+        "tickets_per_person": tickets_per_person,
+        "spot_tickets": spot_tickets,
         "ticket_source": ticket_source,
         "ticket_source_label": ticket_source_label,
         "ticket_note": ticket_note,

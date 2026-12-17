@@ -73,6 +73,8 @@ export interface LocalTransitLeg {
 
 export interface BudgetBreakdown {
   tickets: number
+  tickets_per_person?: number
+  spot_tickets?: Record<string, number>
   ticket_source?: string
   ticket_source_label?: string
   ticket_note?: string
