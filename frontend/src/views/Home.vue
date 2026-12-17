@@ -107,10 +107,7 @@
         <div class="form-grid form-grid--3 form-row-gap">
           <div>
             <label class="ios-label">出发城市（用于估算路费）</label>
-            <select v-model="originCity" class="ios-select">
-              <option value="">不计算路费</option>
-              <option v-for="item in allCities" :key="item" :value="item">{{ item }}</option>
-            </select>
+            <CityCascader v-model="originCity" :provinces="provinces" empty-label="不计算路费" />
           </div>
           <div>
             <label class="ios-label">同行人数</label>
@@ -283,6 +280,7 @@ import { toApiError } from '../api/client'
 import { generateTrip, generateTripStream, type Engine } from '../api/trip'
 import { uploadVision } from '../api/vision'
 import AgentStreamPanel from '../components/AgentStreamPanel.vue'
+import CityCascader from '../components/CityCascader.vue'
 import HotelPicker from '../components/HotelPicker.vue'
 import type { AgentTraceStep, Constraint, TravelRequest } from '../types'
 
@@ -302,7 +300,6 @@ const originCity = ref('')
 const travelers = ref(2)
 const hotelLevel = ref<'经济型' | '舒适型' | '豪华型'>('舒适型')
 const hotelName = ref('')
-const allCities = computed(() => Object.values(provinces.value).flat())
 const isLocalCity = computed(() => localCities.value.has(city.value))
 const today = new Date()
 const startDate = ref(formatDate(new Date(today.getTime() + 2 * 86400000)))
