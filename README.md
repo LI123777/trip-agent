@@ -198,4 +198,3 @@ python backend/scripts/demo.py --config hybrid
 | **Agent 与 RAG** | [`docs/agent.md`](docs/agent.md) · [`docs/agent-loop.md`](docs/agent-loop.md) · [`docs/rag.md`](docs/rag.md) | Hybrid/ReAct 工具循环、G2 状态机、BM25+RRF+Rerank 检索管线 |
 | **评测与多模态** | [`docs/evaluation.md`](docs/evaluation.md) · [`docs/multi_agent.md`](docs/multi_agent.md) · [`docs/multimodal.md`](docs/multimodal.md) | 全成本四方对比、RAG 消融、M2 负结果、V1 截图评测与 Judge 校准 |
 | **接口与部署** | [`docs/api.md`](docs/api.md) · [`docs/integrations.md`](docs/integrations.md) · [`docs/docker.md`](docs/docker.md) · [`docs/frontend.md`](docs/frontend.md) | REST/SSE 接口契约、MCP 连接池、Docker Compose 与前端说明 |
-| **面试与作品集** | [`docs/interview.md`](docs/interview.md) · [`docs/resume_and_demo.md`](docs/resume_and_demo.md) | 20+ 高频面试深挖问答、三方向简历模板与 60 秒现场演示脚本 |

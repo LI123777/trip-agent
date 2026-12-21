@@ -36,5 +36,8 @@ pytest-cache-files-*/
 *.log
 .run/
 logs/
-backend/results/traces/
-backend/results/_vision_test/
+
+# 本地个人备考与简历笔记（仅本地保留，不推送远程）
+docs/interview.md
+docs/resume_and_demo.md
+docs/trip_interview_defense_guide.md

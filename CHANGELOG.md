@@ -9,9 +9,9 @@
 - 2026-11-26 **P0 专项增强：RAG 全链路治理闭环 + Hybrid 误差定向修复（20/20 = 100%）**
   - RAG 治理与缓存：新增版本化检索意图规则 `data/guides/retrieval_rules.json` 与 `app/rag/query_rewrite.py`（默认零延迟规则扩展 + 可选 `RAG_LLM_REWRITE=1` LLM 改写，并将全局扩展词限定在城市过滤内以杜绝跨城 Query Expansion Drift）；为 `reranker.py` 落地 Redis + 内存 LRU 双级缓存（热命中 **P50 `458.59ms → 225.88ms` [-50.7%]**）；新增离线知识库一致性门禁 `knowledge_validation.py` / `scripts/validate_knowledge_base.py` 接入 CI；`evaluate_rag.py` 独立统计 `cross_city_pollution`（33 条城市过滤查询严格 `0.000`）
   - Hybrid 误差归因与闭环修复：修复单兴趣 `["美食"]` 与 `min_non_food_per_day=2` / `_submit_itinerary` 互斥冲突、修正 CP-SAT 退避优先级（先松弛非美食偏好保住硬兴趣覆盖）、升级 `order_day()` 支持昼夜混排自动顺延首点时间以满足 ≤10h 日跨度并新增 `exclude_conflicts_with_interest` 诊断；在线复测 `eval_set_fullcost.jsonl` `test` 集（n=20，`glm-4-flash`）从 v1 `16/20 (80%)` 提升至 **`20/20 (100.0%)`**，软约束 **`21/24 (87.5%)`** 全场第一，输出 Token **`266`（较纯 ReAct -80%）**，墙钟 `201.0s`（P50 `19.4s`，4.4× 提速）；全量后端单测升至 **`178 passed`（0 warning）**
-- 2026-11-26 **第四周：作品集门面重塑、工程收口与求职交付包**
+- 2026-11-26 **第四周：工程收口与文档体系完善**
   - 轻量生产收口：新增可配置按 IP 滑动窗口限流中间件（`app/core/rate_limit.py`，`RATE_LIMIT_RPM`，默认关闭，公网保护高成本 LLM/视觉端点返回 `429` + `Retry-After`）；修复 `db_models.py` 中 `datetime.utcnow` 弃用告警（pytest 0 warning）；清理仓库本机绝对路径
-  - 演示与文档全面升级：升级 `backend/scripts/demo.py` 支持 `g3/g2/g2c/agent/hybrid` 与全成本账单/软约束/工具轨迹打印；重构面试官视角 `README.md`；同步 `docs/architecture.md`、`docs/api.md`、`docs/integrations.md`、`docs/rag.md`；升级 `docs/interview.md` 并新增 `docs/resume_and_demo.md`（三方向简历模板 + 60 秒演示脚本）
+  - 演示与文档全面升级：升级 `backend/scripts/demo.py` 支持 `g3/g2/g2c/agent/hybrid` 与全成本账单/软约束/工具轨迹打印；重构 `README.md`；同步 `docs/architecture.md`、`docs/api.md`、`docs/integrations.md`、`docs/rag.md`
 - 2026-11-25 **第三周：工业级 RAG 管线、软约束量化、异源 Judge 与全成本四方评测**
   - 工业级 RAG：`rag/ingest.py` 去噪分块过滤纯标题与 `## 参考来源` 噪声（391 → 274 chunks）；实现纯 Python Okapi BM25（`k1=1.5, b=0.75`）+ RRF 融合（`k=60`）+ Cross-Encoder Rerank（`BAAI/bge-reranker-v2-m3`，无 Key 无感降级）；新增攻略忠实度检查 `rag/faithfulness.py` 与 36 题 RAG 评测 `evaluate_rag.py` + `GET /eval/rag`（在线 5 模式实测噪声 `34.4% → 4.4%`，Top-1 `1.000`）
   - 评测科学化：新增 6 类半结构化软约束断言 `checks/soft_constraints.py`、`judge-v2-rubric` 独立异源 Judge 与 Spearman ρ / Cohen's κ 人机校准（`scripts/calibrate_judge.py`）；构建 60 题全成本对齐集 `eval_set_fullcost.jsonl`，完成 `g3` 全量（`60/60`）与 `test` 集四方对比（`agent 0%` vs `hybrid 80%硬 / 95%软 / -60%输出token / 2.5×提速` vs `g2 95%` vs `g3 100%`）；修复 `eval/runner.py` 并发信号量排队计时偏差与 `rag/embeddings.py` 32 条分批请求
@@ -52,7 +52,7 @@
 - 2026-11-10 D5 CP-SAT 两阶段排程（选点 IP + 枚举排序）+ G3（60/60、p95 7ms、零 LLM 成本）
 - 2026-11-10 D5 数据 v2：每城 POI 40 → 68 条（补美食 12 / 艺术 8 / 夜景 8），消除 interest_match 缺口
 - 2026-11-10 D6 多智能体（M2 三角色 + 仲裁）vs best-of-3（负结果）、LLM judge、契约集预检（10/12）
-- 2026-11-10 D7 架构图（mermaid）、面试文档、演示脚本 `backend/scripts/demo.py`、GLM 全量复跑
+- 2026-11-10 D7 架构图（mermaid）、演示脚本 `backend/scripts/demo.py`、GLM 全量复跑
 - 2026-11-10 D8–D10 全栈：FastAPI 真实链路（G3/LLM 双引擎 + SQLite 历史 + Markdown 导出）、
   Vue3 三页前端（表单/时间线/历史/攻略引用）、Docker Compose（backend+frontend+redis）、
   Chroma RAG（16 chunk，按小节的切块 + 向量/词法混合检索 + Redis 缓存降级）、API 集成测试
