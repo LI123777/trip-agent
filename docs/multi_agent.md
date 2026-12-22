@@ -8,14 +8,14 @@
 - 结论：**当前 prompt 级语义 Critic 对硬指标无增量、成本高**，软约束判定不稳定；
   下一步应把可程序化的软约束规则化，或升级为结构化 judge。
 
-## M2 多候选并行 + 仲裁（D6 实验臂）
+## M2 多候选并行 + 仲裁（多智能体实验臂）
 
 - 设计：3 个角色 Planner（culture / value / relaxed）并行生成草稿 → **确定性仲裁**
   （断言通过数 > 兴趣命中数 > 评分和 > 交通更短），仲裁后统一走规则修复 + 断言。
 - 对照臂：**best-of-3** —— 同一 prompt 采样 3 次（temperature=0.7）+ 同一仲裁器。
 - 成本控制：M2/G2 用 temperature=0.1；best-of-3 用 0.7 制造采样多样性（两者生成预算相同：3 次生成）。
 
-### 实验设置（D6，GLM `glm-4-flash`）
+### 实验设置（GLM `glm-4-flash`）
 
 - 样本：test 集前 10 条；模型 GLM-4-Flash（免费）；judge 同模型（1-5 分，四维：兴趣/节奏/真实性/清晰度）。
 - 代码：`app/orchestrator/graph_multi.py`、`app/eval/judges.py`、`backend/scripts/run_d6.py`；
@@ -46,7 +46,7 @@
    若后续要用，需 rubric 化 + 强制换序 + 多次采样投票。
 4. 保留该实验臂与结论作为工程决策依据（先以对照实验验证多智能体是否值得，再决定将预算投入数据与评测）。
 
-## 后续（D7 可选）
+## 后续优化方向
 
 - 契约集标签人工复核（尤其 infeasible 类），改成“不可行 / 低质量可行”两档；
 - 用更强模型或 rubric judge 重测 M2（当前 GLM-4-Flash 判分区分度低）；

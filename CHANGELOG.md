@@ -9,17 +9,17 @@
 - 2026-11-26 **P0 专项增强：RAG 全链路治理闭环 + Hybrid 误差定向修复（20/20 = 100%）**
   - RAG 治理与缓存：新增版本化检索意图规则 `data/guides/retrieval_rules.json` 与 `app/rag/query_rewrite.py`（默认零延迟规则扩展 + 可选 `RAG_LLM_REWRITE=1` LLM 改写，并将全局扩展词限定在城市过滤内以杜绝跨城 Query Expansion Drift）；为 `reranker.py` 落地 Redis + 内存 LRU 双级缓存（热命中 **P50 `458.59ms → 225.88ms` [-50.7%]**）；新增离线知识库一致性门禁 `knowledge_validation.py` / `scripts/validate_knowledge_base.py` 接入 CI；`evaluate_rag.py` 独立统计 `cross_city_pollution`（33 条城市过滤查询严格 `0.000`）
   - Hybrid 误差归因与闭环修复：修复单兴趣 `["美食"]` 与 `min_non_food_per_day=2` / `_submit_itinerary` 互斥冲突、修正 CP-SAT 退避优先级（先松弛非美食偏好保住硬兴趣覆盖）、升级 `order_day()` 支持昼夜混排自动顺延首点时间以满足 ≤10h 日跨度并新增 `exclude_conflicts_with_interest` 诊断；在线复测 `eval_set_fullcost.jsonl` `test` 集（n=20，`glm-4-flash`）从 v1 `16/20 (80%)` 提升至 **`20/20 (100.0%)`**，软约束 **`21/24 (87.5%)`** 全场第一，输出 Token **`266`（较纯 ReAct -80%）**，墙钟 `201.0s`（P50 `19.4s`，4.4× 提速）；全量后端单测升至 **`178 passed`（0 warning）**
-- 2026-11-26 **第四周：工程收口与文档体系完善**
+- 2026-11-26 **工程收口与文档体系完善**
   - 轻量生产收口：新增可配置按 IP 滑动窗口限流中间件（`app/core/rate_limit.py`，`RATE_LIMIT_RPM`，默认关闭，公网保护高成本 LLM/视觉端点返回 `429` + `Retry-After`）；修复 `db_models.py` 中 `datetime.utcnow` 弃用告警（pytest 0 warning）；清理仓库本机绝对路径
   - 演示与文档全面升级：升级 `backend/scripts/demo.py` 支持 `g3/g2/g2c/agent/hybrid` 与全成本账单/软约束/工具轨迹打印；重构 `README.md`；同步 `docs/architecture.md`、`docs/api.md`、`docs/integrations.md`、`docs/rag.md`
-- 2026-11-25 **第三周：工业级 RAG 管线、软约束量化、异源 Judge 与全成本四方评测**
+- 2026-11-25 **工业级 RAG 管线、软约束量化、异源 Judge 与全成本四方评测**
   - 工业级 RAG：`rag/ingest.py` 去噪分块过滤纯标题与 `## 参考来源` 噪声（391 → 274 chunks）；实现纯 Python Okapi BM25（`k1=1.5, b=0.75`）+ RRF 融合（`k=60`）+ Cross-Encoder Rerank（`BAAI/bge-reranker-v2-m3`，无 Key 无感降级）；新增攻略忠实度检查 `rag/faithfulness.py` 与 36 题 RAG 评测 `evaluate_rag.py` + `GET /eval/rag`（在线 5 模式实测噪声 `34.4% → 4.4%`，Top-1 `1.000`）
   - 评测科学化：新增 6 类半结构化软约束断言 `checks/soft_constraints.py`、`judge-v2-rubric` 独立异源 Judge 与 Spearman ρ / Cohen's κ 人机校准（`scripts/calibrate_judge.py`）；构建 60 题全成本对齐集 `eval_set_fullcost.jsonl`，完成 `g3` 全量（`60/60`）与 `test` 集四方对比（`agent 0%` vs `hybrid 80%硬 / 95%软 / -60%输出token / 2.5×提速` vs `g2 95%` vs `g3 100%`）；修复 `eval/runner.py` 并发信号量排队计时偏差与 `rag/embeddings.py` 32 条分批请求
-- 2026-11-25 **第二周：Neuro-Symbolic Hybrid Agent、SSE 实时流、多轮 Diff 与 MCP 连接池**
+- 2026-11-25 **Neuro-Symbolic Hybrid Agent、SSE 实时流、多轮 Diff 与 MCP 连接池**
   - 神经符号协同：扩展 `cpsat_scheduler.py` 支持 `must_visit_ids / exclude_ids / exclude_categories / earliest_start / max_per_day / min_non_food_per_day / locked_days` 及结构化无解诊断；升级 `tool_agent.py` 新增 `mode="hybrid"`（注入 `optimize_schedule` 工具 + `submit_itinerary(use_solved=True)` 零抄写提交）
   - Context Engineering & SSE & 血缘：新增 `orchestrator/context.py`（紧凑行程摘要、结构化 Diff、消息滑动裁剪）；SQLite 扩展 `session_id / parent_trip_id / revision_note / diff_json / engine`；新增 `POST /trip/generate/stream`、`POST /trip/{id}/revise/stream`、`GET /trip/{id}/revisions`；前端新增 `AgentStreamPanel.vue` 与 `RevisionDiffCard.vue`，`frontend/nginx.conf` 配置 `proxy_buffering off`
   - MCP 工程化：新增 `integrations/mcp_pool.py` 常驻进程连接池、超时熔断与自动重连、以及 `tools/list` 动态挂载到 Agent 工具集
-- 2026-11-25 **第一周：P0 缺陷清零、Preflight 护栏、异步防阻塞与 CI**
+- 2026-11-25 **P0 缺陷清零、Preflight 护栏、异步防阻塞与 CI**
   - 修复 `tool_agent.py` 多 tool_call 并行调用循环变量泄漏并改为 `asyncio.gather`；修复 `Result.vue` 路由参数变更不刷新；`guide_service.py` 改用 SHA-256 确定性缓存键；对齐 `replanner.py` 全成本预算修复与 `checks/itinerary.py::time_feasible` 时间窗检查
   - 在线接入确定性 `preflight.py`（拦截 Prompt Injection / 越界请求 / 固定费用超预算）；同步阻塞操作迁移 `asyncio.to_thread`；新增 `X-Request-ID` 请求追踪中间件；精简冗余依赖并新增 `.github/workflows/ci.yml`
 - 2026-11-16 Docker Desktop 实测：WSL2 下 `docker compose up --build -d` 三容器 healthy，8080/8000 全链路生成通过
@@ -44,16 +44,16 @@
   前端城市搜索 + 非本地数据提示；本地攻略严格限定 58 城（10 城小红书 + 48 城本地 POI + 通用），
   非本地城市回退通用指南（123 tests passed）
 ### Added
-- 2026-11-09 项目骨架（D1–D10 计划）
-- 2026-11-09 D1 数据层：高德 POI 2.0 抓取/标准化/质量标注（40 条/城）、交通矩阵 + OSRM 抽样校验
-- 2026-11-09 D2 评测体系：60 条评测集（40 dev / 20 test 分层）、12 条行为契约、PREREG、8 类断言 + 变异体测试、G0/G0+ 基线
-- 2026-11-09 D3 工具层（poi_search / travel_time / weather / budget_check）+ JSONL trace + G1 结果
-- 2026-11-10 D4 Agent 循环（plan → compose → check → rule repair → critic → replan）+ 语义 Critic（G2c）+ 噪声底
-- 2026-11-10 D5 CP-SAT 两阶段排程（选点 IP + 枚举排序）+ G3（60/60、p95 7ms、零 LLM 成本）
-- 2026-11-10 D5 数据 v2：每城 POI 40 → 68 条（补美食 12 / 艺术 8 / 夜景 8），消除 interest_match 缺口
-- 2026-11-10 D6 多智能体（M2 三角色 + 仲裁）vs best-of-3（负结果）、LLM judge、契约集预检（10/12）
-- 2026-11-10 D7 架构图（mermaid）、演示脚本 `backend/scripts/demo.py`、GLM 全量复跑
-- 2026-11-10 D8–D10 全栈：FastAPI 真实链路（G3/LLM 双引擎 + SQLite 历史 + Markdown 导出）、
+- 2026-11-09 项目骨架初始化
+- 2026-11-09 数据层：高德 POI 2.0 抓取/标准化/质量标注（40 条/城）、交通矩阵 + OSRM 抽样校验
+- 2026-11-09 评测体系：60 条评测集（40 dev / 20 test 分层）、12 条行为契约、PREREG、8 类断言 + 变异体测试、G0/G0+ 基线
+- 2026-11-09 工具层（poi_search / travel_time / weather / budget_check）+ JSONL trace + G1 结果
+- 2026-11-10 Agent 循环（plan → compose → check → rule repair → critic → replan）+ 语义 Critic（G2c）+ 噪声底
+- 2026-11-10 CP-SAT 两阶段排程（选点 IP + 枚举排序）+ G3（60/60、p95 7ms、零 LLM 成本）
+- 2026-11-10 数据 v2：每城 POI 40 → 68 条（补美食 12 / 艺术 8 / 夜景 8），消除 interest_match 缺口
+- 2026-11-10 多智能体（M2 三角色 + 仲裁）vs best-of-3（负结果）、LLM judge、契约集预检（10/12）
+- 2026-11-10 架构图（mermaid）、演示脚本 `backend/scripts/demo.py`、GLM 全量复跑
+- 2026-11-10 全栈应用：FastAPI 真实链路（G3/LLM 双引擎 + SQLite 历史 + Markdown 导出）、
   Vue3 三页前端（表单/时间线/历史/攻略引用）、Docker Compose（backend+frontend+redis）、
   Chroma RAG（16 chunk，按小节的切块 + 向量/词法混合检索 + Redis 缓存降级）、API 集成测试
 - 2026-11-10 V1 截图 intake：GLM-4V-Flash 抽取（evidence/confidence/必填缺失才澄清）、
@@ -101,7 +101,7 @@
 
 ### Results
 - 数据 v2（deepseek-flash 历史）：G0 0%、G0+ 81.7%、G1 90%、G2 100%、G2c 100%、G3 100%；噪声底 0/10 翻转。
-- GLM-4-Flash：D6 的 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3 通过；全量 60 条复跑因免费额度限流中止。
+- GLM-4-Flash：多智能体对照 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3 通过；全量 60 条复跑因免费额度限流中止。
 - 最终数字与复现命令见 `docs/evaluation.md` 与 `results/summary_baseline.md`。
 
 

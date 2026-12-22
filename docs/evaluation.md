@@ -8,7 +8,7 @@
 - **POI 数据（v2，2026-11-10）**：北京/成都各 68 条（景点 22 + 博物馆 8 + 公园 10 + 美食 12 + 艺术 8 + 夜景 8），共 136 条；
   详见 `backend/data/README.md`。v1（每城 40 条）存在"美食/艺术/夜景"兴趣覆盖缺口，导致 18/60 请求失败。
 - **截图评测**：10 张（V1 阶段再做）
-- **RAG 检索评测**：18 条（D9 阶段再做）
+- **RAG 检索评测**：36 条（`backend/data/requests/rag_eval_set.jsonl`）
 
 ## 断言
 
@@ -22,7 +22,7 @@
 ## 工具层与 Agent 循环
 
 - 工具：`poi_search` / `travel_time`（矩阵优先、haversine 回退）/ `weather`（QWeather）/ `budget_check`；统一 `ToolResult`。
-- 循环（D4，详见 `docs/agent-loop.md`）：`compose → hard checks → rule repair（确定性）→ semantic critic（g2c）→ feedback → replan`，
+- 循环（详见 `docs/agent-loop.md`）：`compose → hard checks → rule repair（确定性）→ semantic critic（g2c）→ feedback → replan`，
   最多 3 次生成；连续两轮同一失败签名提前停止；收尾再跑一次规则修复兜底。
 - Trace：`backend/results/traces/<run_id>.jsonl`，字段 `run_id/step/node/tool/ok/error_type/detail/latency_ms/tokens/ts`。
 - G3：CP-SAT 两阶段（选点 IP + 每天枚举排序），约束含预算/营业时间/日时长/兴趣覆盖，不调用 LLM。
@@ -87,12 +87,12 @@ v1 时 G2/G3 都卡在 18 条 `interest_match` 失败（POI 库无美食/艺术/
 - 已验证：GLM 文本 JSON 模式、GLM 视觉（`glm-4v-flash`）均通过 `scripts/check_services.py`；G2 冒烟 3/3 success。
 - **GLM 全量复跑说明**：2026-11-10 尝试用 GLM-4-Flash 重跑 60 条 × 6 组，但免费额度限流严重
   （单请求 3–32s，g0 一组就跑了数分钟），为避免长时间等待而中止；因此**主表保留 deepseek-flash 历史结果**，
-  GLM 实测保留 D6 的 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3。若要统一模型，
+  GLM 实测保留多智能体对照 10 条 test（G2/G3/M2/bon3 + judge）与 G2 冒烟 3/3。若要统一模型，
   可在低峰时段以 `--concurrency 2` 后台重跑（¥0，但耗时较长），缓存按 model 分桶不会混。
 - **上表数字仍是 deepseek-flash 下产出**（历史记录）；若需全量 GLM 结果，重跑：
   `python -m app.eval.runner --configs g0 g0plus g1 g2 g2c g3 ...`（GLM-4-Flash 免费，缓存按 model 分桶）。
 
-## D6 多智能体 / LLM judge / 契约集（GLM-4-Flash，10 条 test）
+## 多智能体 / LLM judge / 契约集（GLM-4-Flash，10 条 test）
 
 实验设置：模型 GLM-4-Flash（免费）；G2/M2 温度 0.1，best-of-3 温度 0.7（3 次生成，控制变量为采样方式）；
 judge 同模型 1-5 分（兴趣/节奏/真实性/清晰度）；原始数据 `backend/results/d6_ablation.jsonl`、`d6_summary.md`。
@@ -192,7 +192,7 @@ python scripts\run_d6.py
 - 覆盖自检 `city_coverage.py` 仍只跑本地 58 城：**58/58 通过**（结果见 `results/city_coverage.md`）；
 - 本地攻略严格限定在 58 城；其余城市 RAG 回退通用指南。
 
-## 第 3 周升级：RAG 消融、全费用统一口径与软约束/Judge 校准（2026-11-25）
+## 升级：RAG 消融、全费用统一口径与软约束/Judge 校准（2026-11-25）
 
 ### 1) 全费用统一口径评测集与 `agent` / `hybrid` 实测四方消融
 - 新增 `backend/data/requests/eval_set_fullcost.jsonl`（60 条，与原 `eval_set.jsonl` 1:1 同分层，按预算档补齐 `hotel_level`：`500/天 → 经济型`、`900/天 → 舒适型`、`1800/天 → 豪华型`），解决原评测集默认舒适型导致低预算 3/4 天北京用例固定费用超标的问题。
